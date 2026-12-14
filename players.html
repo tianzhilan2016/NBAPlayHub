@@ -33,7 +33,6 @@
   <div class="grid-3" id="player-grid"></div>
   <div id="players-empty"></div>
   <div class="pagination" id="pagination"></div>
-  <div style="margin-top:32px" id="ad-1"></div>
 
 </div></main>
 <div id="site-footer"></div>
@@ -46,7 +45,6 @@
   var U = window.UI;
   var I = U.I;
   document.getElementById('search-icon').innerHTML = U.icon('search', 16);
-  document.getElementById('ad-1').innerHTML = U.adSlot();
 
   var state = { q:'', pos:'ALL', team:'ALL', health:'ALL', sort:'name', page:1, perPage:9 };
   var allPlayers = [], allStats = [];
