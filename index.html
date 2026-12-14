@@ -260,9 +260,14 @@
 
   (async function () {
     var dash = await window.DataService.getDashboard();
+    // "Current injuries" KPI reflects the real ESPN league-wide board when
+    // available; the curated 10-player seed still drives risk cards/modules.
+    var leagueInj = await window.DataService.getLeagueInjuries();
+    var leagueOut = leagueInj.filter(function (i) { return i.status === 'OUT'; }).length;
+    var latestLeague = leagueInj.slice().sort(function (a, b) { return String(b.reportedAt).localeCompare(String(a.reportedAt)); })[0] || null;
     var kpis = [
       { key:'players', label:I('Tracked players'), value:dash.playerCount, sub:I('Across all positions'), color:'var(--accent-cyan)', decimals:0 },
-      { key:'injuries', label:I('Current injuries'), value:dash.injuredCount, sub:'<b>' + dash.outCount + '</b> ' + I('listed OUT'), color:'var(--accent-rose)', decimals:0 },
+      { key:'injuries', label:I('Current injuries'), value:(leagueInj.length || dash.injuredCount), sub:'<b>' + (leagueInj.length ? leagueOut : dash.outCount) + '</b> ' + I('listed OUT'), color:'var(--accent-rose)', decimals:0 },
       { key:'transactions', label:I('Transactions'), value:dash.transactionCount, sub:I('Draft → extension events'), color:'var(--accent-blue)', decimals:0 },
       { key:'contracts', label:I('Contract value'), value:1, money:dash.totalContractValue, sub:I('tracked total'), color:'var(--accent-violet)', decimals:2 }
     ];
@@ -410,7 +415,29 @@
         note: 'Compiled from public reporting · not live · not official NBA data.',
         href: 'players.html', linkLabel: 'All players'
       },
-      injuries: {
+      injuries: leagueInj.length ? {
+        icon: 'activity', color: 'var(--accent-rose)',
+        eyebrow: 'MODULE · INJURY BOARD', title: 'Current injuries', sub: 'league-wide · ESPN',
+        stats: [
+          statCard(leagueInj.length, 'Designations'),
+          statCard(leagueOut, 'OUT'),
+          statCard(leagueInj.filter(function (i) { return i.status === 'DAY_TO_DAY'; }).length, 'Questionable'),
+          statCard(new Set(leagueInj.map(function (i) { return i.team; })).size, 'Teams affected')
+        ],
+        cols: [
+          { label: 'Player', strong: true, html: true, get: function (r) { return '<span title="' + U.esc(r.description || '') + '">' + U.esc(r.name) + '</span>'; } },
+          { label: 'Team', get: function (r) { return U.teamName(r.team); } },
+          { label: 'Status', html: true, get: function (r) { return U.statusPill(r.status); } },
+          { label: 'Body part', get: function (r) { return U.esc(r.bodyPart); } },
+          { label: 'Reported', get: function (r) { return U.fmtDate(r.reportedAt); } }
+        ],
+        rows: leagueInj.slice().sort(function (a, b) { return String(b.reportedAt).localeCompare(String(a.reportedAt)); }),
+        latestTag: 'LATEST REPORT',
+        latestText: (latestLeague ? latestLeague.name + ' · ' + latestLeague.bodyPart + ' · ' + U.fmtDate(latestLeague.reportedAt) : ''),
+        latestIndex: 0,
+        note: 'League-wide injury report refreshed from ESPN public feed. Player names and injury details are in English as published by the source.',
+        href: 'injuries.html', linkLabel: 'Injury center'
+      } : {
         icon: 'activity', color: 'var(--accent-rose)',
         eyebrow: 'MODULE · INJURY BOARD', title: 'Current injuries', sub: 'active designations',
         stats: [
@@ -522,7 +549,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDetail(); });
 
     // Observe newly inserted animated elements
-    U.observeElements(document.querySelectorAll('#insight-bars .reveal, #insight-bars .bar-fill, #module-grid .reveal, #kpi-row .reveal, #featured-grid .reveal'));
+    U.observeElements(document.querySelectorAll('#insight-bars .reveal, #insight-bars .bar-fill, #module-grid .reveal, #kpi-row .reveal, #kpi-row .count-up, #featured-grid .reveal'));
   })();
 })();
 </script>
