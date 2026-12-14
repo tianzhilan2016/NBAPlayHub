@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="Player Hub — Every NBA player. One complete data profile.">Player Hub — Every NBA player. One complete data profile.</title>
+<meta name="description" content="A structured data terminal for NBA players: injuries, transactions, contracts and career production in one profile. Sample dataset, not official NBA data.">
+<meta property="og:title" content="Player Hub — NBA Player Data Hub">
+<meta property="og:description" content="Four data dimensions. One complete player profile. A modern data terminal, not a sports portal.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="site-nav"></div>
+
+<main class="main home-main">
+<div class="container">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-copy reveal in">
+        <div class="hero-badge"><span class="dot"></span> <span data-i18n="2026-27 SEASON · INJURY INTELLIGENCE · PUBLIC REPORTING">2026-27 SEASON · INJURY INTELLIGENCE · PUBLIC REPORTING</span></div>
+        <h1><span data-i18n="Every NBA player.">Every NBA player.</span><br><span class="text-grad" data-i18n="One complete data profile.">One complete data profile.</span></h1>
+        <p class="hero-sub" data-i18n="Injuries, transactions, contracts and career production — structured, connected and readable at a glance. Built as a data product, not a sports portal.">Injuries, transactions, contracts and career production — structured, connected and readable at a glance. Built as a data product, not a sports portal.</p>
+        <div class="hero-actions">
+          <a href="players.html" class="btn btn-primary"><span data-i18n="Explore Players">Explore Players</span> <span id="hero-arrow"></span></a>
+          <a href="injuries.html" class="btn btn-ghost"><span data-i18n="Browse Injuries">Browse Injuries</span> <span id="hero-arrow2"></span></a>
+        </div>
+      </div>
+
+      <div class="sphere-wrap reveal in" data-delay="120">
+        <div class="sphere float-soft">
+          <svg viewBox="0 0 420 420" aria-label="Abstract data sphere composed of fine grid lines and glowing particles">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="420" y2="420">
+                <stop offset="0" style="stop-color:var(--accent-cyan)"/><stop offset=".5" style="stop-color:var(--accent-blue)"/><stop offset="1" style="stop-color:var(--accent-violet)"/>
+              </linearGradient>
+              <radialGradient id="coreGrad"><stop offset="0" style="stop-color:var(--accent-cyan)" stop-opacity=".95"/><stop offset=".45" style="stop-color:var(--accent-blue)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--accent-blue)" stop-opacity="0"/></radialGradient>
+              <filter id="glow"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <circle cx="210" cy="210" r="176" fill="none" style="stroke:var(--grid-line)" stroke-width="1"/>
+            <circle cx="210" cy="210" r="150" fill="none" stroke="url(#ringGrad)" stroke-width="1" stroke-dasharray="3 8" opacity=".45"/>
+            <g class="sphere-ring">
+              <ellipse cx="210" cy="210" rx="150" ry="52" fill="none" stroke="url(#ringGrad)" stroke-width="1.2" opacity=".85"/>
+              <ellipse cx="210" cy="210" rx="150" ry="104" fill="none" stroke="url(#ringGrad)" stroke-width=".8" opacity=".35"/>
+              <ellipse cx="210" cy="210" rx="150" ry="145" fill="none" stroke="url(#ringGrad)" stroke-width=".7" opacity=".22"/>
+            </g>
+            <g class="sphere-ring rev">
+              <ellipse cx="210" cy="210" rx="52" ry="150" fill="none" stroke="url(#ringGrad)" stroke-width="1.1" opacity=".75"/>
+              <ellipse cx="210" cy="210" rx="104" ry="150" fill="none" stroke="url(#ringGrad)" stroke-width=".8" opacity=".3"/>
+              <ellipse cx="210" cy="210" rx="145" ry="150" fill="none" stroke="url(#ringGrad)" stroke-width=".6" opacity=".18"/>
+            </g>
+            <g class="sphere-ring fast">
+              <ellipse cx="210" cy="210" rx="150" ry="150" fill="none" style="stroke:color-mix(in srgb, var(--accent-cyan) 32%, transparent)" stroke-width="1" transform="rotate(28 210 210)"/>
+              <circle class="sphere-orbit-dot" cx="360" cy="210" r="4" style="fill:var(--accent-cyan)" filter="url(#glow)"/>
+              <circle cx="60" cy="210" r="2.5" style="fill:var(--accent-violet)" opacity=".8"/>
+            </g>
+            <circle cx="210" cy="210" r="78" fill="url(#coreGrad)" filter="url(#glow)"/>
+            <circle cx="210" cy="210" r="31" style="fill:var(--bg-node)" stroke="url(#ringGrad)" stroke-width="1.6"/>
+            <circle cx="210" cy="210" r="8" fill="url(#ringGrad)" filter="url(#glow)"/>
+            <g style="stroke:color-mix(in srgb, var(--accent-cyan) 48%, transparent)" stroke-width=".8">
+              <line x1="210" y1="210" x2="288" y2="152"/><line x1="210" y1="210" x2="158" y2="292"/>
+              <line x1="210" y1="210" x2="330" y2="248"/><line x1="210" y1="210" x2="122" y2="158"/>
+            </g>
+            <g style="fill:var(--accent-cyan)" filter="url(#glow)">
+              <circle cx="288" cy="152" r="3.2"/><circle cx="158" cy="292" r="2.6"/><circle cx="330" cy="248" r="2.2"/><circle cx="122" cy="158" r="2.8"/>
+            </g>
+            <g style="fill:var(--accent-blue)" opacity=".9"><circle cx="252" cy="96" r="2"/><circle cx="98" cy="232" r="2"/><circle cx="270" cy="326" r="2.4"/></g>
+            <g style="fill:var(--accent-violet)" opacity=".85"><circle cx="338" cy="164" r="2"/><circle cx="148" cy="112" r="1.8"/><circle cx="198" cy="348" r="2"/></g>
+          </svg>
+          <span class="reticle tl"></span><span class="reticle tr"></span><span class="reticle bl"></span><span class="reticle br"></span>
+          <div class="star-orbit" id="star-orbit"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MODULES ================= -->
+  <section class="section">
+    <div class="section-head reveal">
+      <div><div class="eyebrow" data-i18n="Four dimensions">Four dimensions</div><h2 style="margin-top:10px" data-i18n="One connected profile">One connected profile</h2></div>
+      <p class="muted-sm" style="max-width:320px" data-i18n="Each module carries its own signal. Together they answer what a single stat line cannot.">Each module carries its own signal. Together they answer what a single stat line cannot.</p>
+    </div>
+    <div class="grid-4" id="module-grid"></div>
+  </section>
+
+  <!-- ================= KPI ================= -->
+  <section class="section">
+    <div class="section-head reveal"><div><div class="eyebrow" data-i18n="League snapshot">League snapshot</div><h2 style="margin-top:10px" data-i18n="League at a glance">League at a glance</h2></div><span class="muted-sm" data-i18n="Snapshot · 2026-12-12 · not live">Snapshot · 2026-12-12 · not live</span></div>
+    <div class="kpi-row reveal" id="kpi-row"></div>
+  </section>
+
+  <!-- ================= FEATURED PLAYERS ================= -->
+  <section class="section">
+    <div class="section-head reveal">
+      <div><div class="eyebrow" data-i18n="Featured profiles">Featured profiles</div><h2 style="margin-top:10px" data-i18n="Start with the headliners">Start with the headliners</h2></div>
+      <a href="players.html" class="btn btn-ghost btn-sm"><span data-i18n="View all players">View all players</span> <span id="all-arrow"></span></a>
+    </div>
+    <div class="grid-3" id="featured-grid"></div>
+  </section>
+
+  <!-- ================= CROSS INSIGHT ================= -->
+  <section class="section">
+    <div class="section-head reveal">
+      <div><div class="eyebrow" data-i18n="Cross insight · 01">Cross insight · 01</div><h2 style="margin-top:10px" data-i18n="Contract risk card">Contract risk card</h2></div>
+      <a href="compare.html" class="btn btn-ghost btn-sm"><span data-i18n="Open comparison">Open comparison</span> <span id="cmp-arrow"></span></a>
+    </div>
+    <div class="card panel reveal" style="padding:0;overflow:hidden">
+      <div style="padding:20px 24px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
+        <div><h3 style="font-size:16px" data-i18n="Salary, availability &amp; injury risk in one view">Salary, availability &amp; injury risk in one view</h3><p class="muted-sm" style="margin-top:5px" data-i18n="Risk = salary (30%) + games played (30%) + officially reported games missed (40%). Higher salary, fewer games and more missed games mean higher risk. Bar length is the actual score; color runs from green (low) to red (high).">Risk = salary (30%) + games played (30%) + officially reported games missed (40%). Higher salary, fewer games and more missed games mean higher risk. Bar length is the actual score; color runs from green (low) to red (high).</p></div>
+        <div class="chart-legend" style="margin:0"><span class="legend-item"><i class="legend-ramp" style="--legend-color:linear-gradient(90deg,hsl(165,70%,48%),hsl(45,88%,55%),hsl(6,88%,55%))"></i><span data-i18n="Risk · low → high">Risk · low → high</span></span></div>
+      </div>
+      <div id="insight-bars" style="padding:24px"></div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="card" style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px"><div class="eyebrow" data-i18n="Data statement">Data statement</div><p style="font-size:13px;color:var(--text-secondary);margin-top:12px;line-height:1.7"><span data-i18n="Player identity, production and contract figures are compiled from public reporting. Data as of">Player identity, production and contract figures are compiled from public reporting. Data as of</span> <b class="mono" style="color:var(--text-primary)">2026-12-12</b> <span data-i18n="and is not live. Injury designations follow the cited public reports. Not official NBA data. See">and is not live. Injury designations follow the cited public reports. Not official NBA data. See</span> <a href="methodology.html" style="color:var(--accent-cyan)" data-i18n="Methodology">Methodology</a> <span data-i18n="and">and</span> <a href="disclaimer.html" style="color:var(--accent-cyan)" data-i18n="Disclaimer">Disclaimer</a>.</p></div>
+      <a href="about.html" class="btn btn-ghost btn-sm"><span data-i18n="How this works">How this works</span></a>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<div id="site-footer"></div>
+
+<!-- ============ KPI detail panel ============ -->
+<div class="kpi-detail-overlay" id="kpi-detail" aria-hidden="true">
+  <div class="kpi-detail-modal" role="dialog" aria-modal="true" aria-labelledby="kpi-detail-title" style="--detail-color:var(--accent-cyan)">
+    <div class="kpi-detail-head">
+      <div class="kpi-detail-icon" id="kpi-detail-icon"></div>
+      <div class="kpi-detail-heading">
+        <div class="eyebrow" id="kpi-detail-eyebrow"></div>
+        <h2 id="kpi-detail-title"></h2>
+        <p class="muted-sm" id="kpi-detail-sub"></p>
+      </div>
+      <button class="icon-btn" id="kpi-detail-close" aria-label="Close">×</button>
+    </div>
+    <div class="kpi-detail-stats" id="kpi-detail-stats"></div>
+    <div class="kpi-detail-latest" id="kpi-detail-latest"></div>
+    <div class="kpi-detail-body" id="kpi-detail-body"></div>
+    <div class="kpi-detail-foot">
+      <span class="muted-sm" id="kpi-detail-note"></span>
+      <a href="players.html" class="btn btn-primary btn-sm" id="kpi-detail-link"><span id="kpi-detail-link-label"></span> <span id="kpi-detail-link-arrow"></span></a>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  var U = window.UI;
+  var I = U.I;
+  document.getElementById('hero-arrow').innerHTML = U.icon('arrowRight', 16);
+  document.getElementById('hero-arrow2').innerHTML = U.icon('arrowUpRight', 15);
+  document.getElementById('all-arrow').innerHTML = U.icon('arrowRight', 14);
+  document.getElementById('cmp-arrow').innerHTML = U.icon('arrowUpRight', 14);
+
+  // Hero dual CTA behaves like a single-select switch: hover moves the active
+  // (solid) state to the hovered button; leaving restores the default (Players).
+  var heroActions = document.querySelector('.hero-actions');
+  var heroBtns = heroActions ? Array.prototype.slice.call(heroActions.querySelectorAll('.btn')) : [];
+  function selectHero(idx) {
+    heroBtns.forEach(function (b, i) {
+      b.classList.toggle('btn-primary', i === idx);
+      b.classList.toggle('btn-ghost', i !== idx);
+    });
+  }
+  if (heroBtns.length === 2) {
+    heroBtns.forEach(function (b, i) {
+      b.addEventListener('mouseenter', function () { selectHero(i); });
+    });
+    heroActions.addEventListener('mouseleave', function () { selectHero(0); });
+  }
+
+  // Hot players orbit INSIDE the rotating data sphere — each links to its profile.
+  var starNames = [
+    { id: 'anthony-edwards', short: 'EDWARDS', zh: '爱德华兹' },
+    { id: 'kawhi-leonard', short: 'KAWHI', zh: '伦纳德' },
+    { id: 'cade-cunningham', short: 'CADE', zh: '坎宁安' },
+    { id: 'chet-holmgren', short: 'CHET', zh: '霍姆格伦' },
+    { id: 'jalen-williams', short: 'J-DUB', zh: '威廉姆斯' },
+    { id: 'paolo-banchero', short: 'BANCHERO', zh: '班凯罗' },
+    { id: 'jaren-jackson', short: 'JACKSON', zh: '杰克逊' },
+    { id: 'myles-turner', short: 'TURNER', zh: '特纳' },
+    { id: 'ben-simmons', short: 'SIMMONS', zh: '西蒙斯' },
+    { id: 'jimmy-butler', short: 'BUTLER', zh: '巴特勒' }
+  ];
+  var zhUi = U.curLang() === 'zh';
+  var orbit = document.getElementById('star-orbit');
+  if (orbit) {
+    var nodes = starNames.map(function (s) {
+      var a = document.createElement('a');
+      a.href = 'player.html?id=' + s.id;
+      a.className = 'star-node';
+      a.textContent = zhUi ? (s.zh || s.short) : s.short;
+      orbit.appendChild(a);
+      return a;
+    });
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var paused = false;
+    var spin = 0;
+    var last = 0;
+    var RADIUS = 34;    // orbit radius, % of sphere — inside the sphere body
+    var FLATTEN = 0.55; // elliptical tilt, gives the ring a 3D feel
+    var PERIOD = 30000; // one revolution, matches the SVG ring animation
+
+    function positionNodes() {
+      nodes.forEach(function (node, i) {
+        var rad = (spin + i * (360 / nodes.length)) * Math.PI / 180;
+        var x = 50 + RADIUS * Math.cos(rad);
+        var y = 50 + RADIUS * FLATTEN * Math.sin(rad);
+        var front = (Math.sin(rad) + 1) / 2; // 0 = far side, 1 = near side
+        node.style.left = x.toFixed(2) + '%';
+        node.style.top = y.toFixed(2) + '%';
+        node.style.setProperty('--ns', (0.76 + front * 0.36).toFixed(3));
+        node.style.opacity = (0.45 + front * 0.55).toFixed(2);
+        node.style.zIndex = String(2 + Math.round(front * 18));
+      });
+    }
+
+    function tick(now) {
+      if (!last) last = now;
+      var dt = Math.min(now - last, 80);
+      last = now;
+      if (!paused && !reduce && !document.hidden) spin = (spin + dt / PERIOD * 360) % 360;
+      positionNodes();
+      if (window.requestAnimationFrame) window.requestAnimationFrame(tick);
+    }
+
+    if (window.requestAnimationFrame) window.requestAnimationFrame(tick);
+    else positionNodes();
+
+    // Freeze the ring while the pointer is inside so labels stay clickable.
+    orbit.addEventListener('mouseenter', function () { paused = true; });
+    orbit.addEventListener('mouseleave', function () { paused = false; });
+  }
+
+  var modules = [
+    { key:'stats', href:'stats.html', icon:'barChart', title:'Career Stats', desc:'Season-by-season production, totals and trends across the full career arc.', label:'season rows', color:'var(--mod-stats)' },
+    { key:'contracts', href:'contracts.html', icon:'wallet', title:'Contracts', desc:'Year-by-year salary, guarantees and option structures with league context.', label:'tracked value', color:'var(--mod-contract)' },
+    { key:'injury', href:'injuries.html', icon:'activity', title:'Injuries', desc:'Current status, body part, reported timeline and games missed.', label:'listed players', color:'var(--mod-injury)' },
+    { key:'transactions', href:'transactions.html', icon:'gitBranch', title:'Transactions', desc:'Draft, trades, signings and extensions mapped across a career timeline.', label:'recorded events', color:'var(--mod-transaction)' }
+  ];
+  function renderModules(stats) {
+    document.getElementById('module-grid').innerHTML = modules.map(function (m, i) {
+      return '<a href="' + m.href + '" class="card module-card glow-top reveal" data-delay="' + (i * 60) + '" style="--module-color:' + m.color + '">' +
+        '<div class="mc-top"><div class="module-icon">' + U.icon(m.icon, 20) + '</div><span class="module-arrow">' + U.icon('arrowUpRight', 17) + '</span></div>' +
+        '<h3>' + I(m.title) + '</h3><p>' + I(m.desc) + '</p>' +
+        '<div class="mc-foot"><span class="mc-stat">' + stats[m.key] + '</span><span class="mc-stat-label">' + I(m.label) + '</span></div></a>';
+    }).join('');
+    U.observeElements(document.querySelectorAll('#module-grid .reveal'));
+  }
+
+  (async function () {
+    var dash = await window.DataService.getDashboard();
+    var kpis = [
+      { key:'players', label:I('Tracked players'), value:dash.playerCount, sub:I('Across all positions'), color:'var(--accent-cyan)', decimals:0 },
+      { key:'injuries', label:I('Current injuries'), value:dash.injuredCount, sub:'<b>' + dash.outCount + '</b> ' + I('listed OUT'), color:'var(--accent-rose)', decimals:0 },
+      { key:'transactions', label:I('Transactions'), value:dash.transactionCount, sub:I('Draft → extension events'), color:'var(--accent-blue)', decimals:0 },
+      { key:'contracts', label:I('Contract value'), value:1, money:dash.totalContractValue, sub:I('tracked total'), color:'var(--accent-violet)', decimals:2 }
+    ];
+    document.getElementById('kpi-row').innerHTML = kpis.map(function (k, i) {
+      var moneyAttr = k.money != null ? ' data-money="1" data-money-count="' + k.money + '"' : '';
+      return '<button type="button" class="kpi kpi-clickable reveal" data-delay="' + (i * 50) + '" data-kpi="' + k.key + '" aria-label="' + U.esc(k.label) + '" style="--kpi-color:' + k.color + '">' +
+        '<div class="kpi-label"><i></i>' + k.label + '<span class="kpi-more">' + U.icon('arrowUpRight', 14) + '</span></div>' +
+        '<div class="kpi-value count-up" data-count="' + k.value + '" data-decimals="' + k.decimals + '"' + moneyAttr + '>0</div>' +
+        '<div class="kpi-sub">' + k.sub + '</div></button>';
+    }).join('');
+
+    var players = await window.DataService.getPlayers();
+    var stats = await window.DataService.getSeasonStats();
+    var featured = ['anthony-edwards','cade-cunningham','paolo-banchero','chet-holmgren','jalen-williams','jimmy-butler'];
+    document.getElementById('featured-grid').innerHTML = featured.map(function (id, i) {
+      var p = players.find(function (x) { return x.id === id; });
+      var vals = stats.filter(function (s) { return s.playerId === id; }).map(function (s) { return s.ppg; });
+      return '<a href="player.html?id=' + p.id + '" class="card player-card reveal" data-delay="' + (i * 50) + '">' +
+        '<div class="pc-head"><div class="pc-avatar">' + U.esc(U.initials(p.name)) + '</div>' + U.statusPill(p.currentInjuryStatus) + '</div>' +
+        '<div class="pc-name">' + U.esc(U.pname(p)) + '</div><div class="pc-team">' + U.esc(U.teamName(p.team)) + ' · ' + U.esc(U.posName(p.position)) + '</div>' +
+        '<div class="pc-stats"><div class="pc-stat"><b>' + p.careerAvg.ppg.toFixed(1) + '</b><span>' + I('PPG') + '</span></div><div class="pc-stat"><b>' + p.careerAvg.apg.toFixed(1) + '</b><span>' + I('APG') + '</span></div><div class="pc-stat"><b>' + p.careerAvg.rpg.toFixed(1) + '</b><span>' + I('RPG') + '</span></div></div>' +
+        '<div class="pc-chart">' + U.sparkline(vals, { color: 'var(--accent-cyan)' }) + '</div>' +
+        '<div class="pc-foot"><span class="pc-salary">' + (U.curLang() === 'zh' ? '年薪：' + U.fmtMoney(p.currentSalary) : U.fmtMoney(p.currentSalary) + ' / yr') + '</span><span class="pc-view">' + I('Profile') + ' ' + U.icon('arrowRight', 13) + '</span></div></a>';
+    }).join('');
+
+    var insights = await window.DataService.getCrossInsights();
+    insights.sort(function (a,b) { return b.riskScore - a.riskScore; });
+    // Continuous hue ramp: 0→100 maps red→amber→green (higher hue = better).
+    // riskGood inverts the ramp so a high risk score reads as red.
+    function scoreHue(score, riskGood) {
+      var s = Math.max(0, Math.min(100, score));
+      var t = riskGood ? (100 - s) / 100 : s / 100;
+      // piecewise: 0→0(red), 0.5→45(amber), 1→150(green)
+      var h = t <= 0.5 ? (t / 0.5) * 45 : 45 + ((t - 0.5) / 0.5) * 105;
+      return Math.round(h);
+    }
+    function scoreBar(label, val, riskGood) {
+      var w = Math.max(0, Math.min(100, val)); // actual score, no floor
+      var h = scoreHue(val, riskGood);
+      var h2 = Math.min(160, h + 14);
+      var grad = 'linear-gradient(90deg,hsl(' + h + ',85%,48%),hsl(' + h2 + ',85%,56%))';
+      return '<div class="cr-score-row">' +
+        '<div class="cr-score-head"><span>' + I(label) + '</span><b class="mono" style="color:hsl(' + h + ',85%,48%)">' + Math.round(val) + '</b></div>' +
+        '<span class="bar-track"><span class="bar-fill bar-fill-static" data-width="' + w + '" style="width:' + w + '%;--bar-color:' + grad + ';box-shadow:0 0 12px hsl(' + h + ',85%,48% / 0.35)"></span></span></div>';
+    }
+    function riskParts(parts) {
+      if (!parts) return '';
+      return '<div class="cr-risk-parts">' +
+        '<span>' + I('Salary risk') + ' <b>' + Math.round(parts.salary || 0) + '</b></span>' +
+        '<span>' + I('Availability risk') + ' <b>' + Math.round(parts.games || 0) + '</b></span>' +
+        '<span>' + I('Injury risk') + ' <b>' + Math.round(parts.injury || 0) + '</b></span>' +
+        '</div>';
+    }
+    document.getElementById('insight-bars').innerHTML = insights.map(function (x, i) {
+      var r = Math.max(0, Math.min(100, x.riskScore));
+      var gplayed = (x.gamesPlayed != null ? x.gamesPlayed : Math.max(0, (x.snapshotGames || 22) - (x.gamesMissed || 0)));
+      var gpTotal = x.snapshotGames || 22;
+      var missed = (x.missedTotal != null ? x.missedTotal : x.gamesMissed) || 0;
+      return '<a href="player.html?id=' + x.playerId + '" class="cr-row reveal" data-delay="' + (i * 30) + '">' +
+        '<div class="cr-player">' +
+          '<span class="cr-rank mono">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
+          '<span class="cr-avatar">' + U.esc(U.initials(x.name)) + '</span>' +
+          '<span class="cr-ident"><span class="cr-name">' + U.esc(U.pname(x)) + '</span>' +
+            '<span class="cr-sub">' + U.esc(U.teamName(x.team)) + ' · ' + U.esc(U.posName(x.position)) + ' · ' + gplayed + '/' + gpTotal + ' ' + I('GP') + '</span></span>' +
+          U.statusPill(x.status) +
+        '</div>' +
+        '<div class="cr-metrics">' +
+          '<div class="cr-metric"><span>' + I('Annual salary') + '</span><b>' + U.fmtMoney(x.avgAnnual) + '</b></div>' +
+          '<div class="cr-metric"><span>' + I('Games missed (official)') + '</span><b>' + missed + '</b></div>' +
+          '<div class="cr-metric"><span>' + I('PPG') + '</span><b>' + (x.ppg || 0).toFixed(1) + '</b></div>' +
+          '<div class="cr-metric"><span>' + I('RPG') + '</span><b>' + (x.rpg || 0).toFixed(1) + '</b></div>' +
+          '<div class="cr-metric"><span>' + I('APG') + '</span><b>' + (x.apg || 0).toFixed(1) + '</b></div>' +
+        '</div>' +
+        '<div class="cr-scores">' +
+          scoreBar('Risk score', r, true) +
+          riskParts(x.riskParts) +
+        '</div>' +
+        '<span class="cr-arrow">' + U.icon('arrowUpRight', 15) + '</span>' +
+      '</a>';
+    }).join('');
+    // ===== Today's numbers → per-module detail panels =====
+    var injuries = await window.DataService.getInjuries();
+    var transactions = await window.DataService.getTransactions();
+    var contracts = await window.DataService.getContracts();
+
+    renderModules({
+      stats: stats.length,
+      contracts: U.fmtMoney(dash.totalContractValue, 2),
+      injury: (injuries.length < 10 ? '0' : '') + injuries.length,
+      transactions: transactions.length
+    });
+
+    var playerById = {};
+    players.forEach(function (p) { playerById[p.id] = p; });
+    function pLink(p) {
+      if (!p) return '—';
+      return '<a href="player.html?id=' + p.id + '" class="dt-link">' + U.esc(U.pname(p)) + ' ' + U.icon('arrowUpRight', 11) + '</a>';
+    }
+    function statCard(value, label) {
+      return '<div class="kpi-detail-stat"><b>' + value + '</b><span>' + U.esc(I(label)) + '</span></div>';
+    }
+    function buildTable(cols, rows, latestIndex) {
+      var head = '<thead><tr>' + cols.map(function (c) {
+        return '<th' + (c.num ? ' class="num"' : '') + '>' + U.esc(I(c.label)) + '</th>';
+      }).join('') + '</tr></thead>';
+      var body = '<tbody>' + rows.map(function (r, ri) {
+        var rowCls = ri === latestIndex ? ' class="is-latest"' : '';
+        return '<tr' + rowCls + '>' + cols.map(function (c) {
+          var v = c.get(r);
+          var cls = c.num ? ' class="num"' : (c.strong ? ' class="strong"' : '');
+          return '<td' + cls + '>' + (c.html ? v : U.esc(v)) + '</td>';
+        }).join('') + '</tr>';
+      }).join('') + '</tbody>';
+      return '<div class="kpi-table-wrap"><table class="data-table">' + head + body + '</table></div>';
+    }
+
+    // Latest record per module — used to surface the most recent entry in each panel.
+    var latestInj = injuries.slice().sort(function (a, b) { return new Date(b.reportedAt) - new Date(a.reportedAt); })[0];
+    var latestTr = transactions.slice().sort(function (a, b) { return new Date(b.date) - new Date(a.date); })[0];
+    var latestCt = contracts.slice().sort(function (a, b) { return String(b.startSeason).localeCompare(String(a.startSeason)); })[0];
+
+    var detailCfg = {
+      players: {
+        icon: 'users', color: 'var(--accent-cyan)',
+        eyebrow: 'MODULE · ROSTER', title: 'Tracked players', sub: 'Across all positions',
+        stats: [
+          statCard(dash.playerCount, 'Players tracked'),
+          statCard(players.filter(function (p) { return p.currentInjuryStatus === 'HEALTHY'; }).length, 'Healthy'),
+          statCard(players.filter(function (p) { return p.currentInjuryStatus !== 'HEALTHY'; }).length, 'Injured / listed'),
+          statCard(U.fmtMoney(players.reduce(function (s, p) { return s + p.currentSalary; }, 0) / players.length), 'Avg salary')
+        ],
+        cols: [
+          { label: 'Player', strong: true, html: true, get: function (r) { return pLink(r); } },
+          { label: 'Team', get: function (r) { return U.teamName(r.team); } },
+          { label: 'Position', get: function (r) { return U.posName(r.position); } },
+          { label: 'PPG', num: true, get: function (r) { return r.careerAvg.ppg.toFixed(1); } },
+          { label: 'RPG', num: true, get: function (r) { return r.careerAvg.rpg.toFixed(1); } },
+          { label: 'APG', num: true, get: function (r) { return r.careerAvg.apg.toFixed(1); } },
+          { label: 'Salary', num: true, get: function (r) { return U.fmtMoney(r.currentSalary); } }
+        ],
+        rows: players,
+        latestTag: 'SNAPSHOT',
+        latestText: '2026-12-12 · ' + dash.playerCount + ' ' + I('players'),
+        latestIndex: -1,
+        note: 'Compiled from public reporting · not live · not official NBA data.',
+        href: 'players.html', linkLabel: 'All players'
+      },
+      injuries: {
+        icon: 'activity', color: 'var(--accent-rose)',
+        eyebrow: 'MODULE · INJURY BOARD', title: 'Current injuries', sub: 'active designations',
+        stats: [
+          statCard(injuries.length, 'Designations'),
+          statCard(injuries.filter(function (i) { return i.status === 'OUT'; }).length, 'OUT'),
+          statCard(injuries.filter(function (i) { return i.status === 'QUESTIONABLE' || i.status === 'DAY_TO_DAY'; }).length, 'Questionable'),
+          statCard(injuries.reduce(function (s, i) { return s + (i.gamesMissed || 0); }, 0), 'Games missed')
+        ],
+        cols: [
+          { label: 'Player', strong: true, html: true, get: function (r) { return pLink(playerById[r.playerId]); } },
+          { label: 'Status', html: true, get: function (r) { return U.statusPill(r.status); } },
+          { label: 'Body part', get: function (r) { return I(r.bodyPart); } },
+          { label: 'Expected return', get: function (r) { return U.fmtDate(r.expectedReturn); } },
+          { label: 'Missed', num: true, get: function (r) { return r.gamesMissed == null ? '—' : r.gamesMissed; } }
+        ],
+        rows: injuries,
+        latestTag: 'LATEST REPORT',
+        latestText: U.pname(playerById[latestInj.playerId]) + ' · ' + I(latestInj.bodyPart) + ' · ' + U.fmtDate(latestInj.reportedAt),
+        latestIndex: injuries.indexOf(latestInj),
+        note: 'Compiled from public reporting · not live · not official NBA data.',
+        href: 'injuries.html', linkLabel: 'Injury center'
+      },
+      transactions: {
+        icon: 'gitBranch', color: 'var(--accent-blue)',
+        eyebrow: 'MODULE · EVENT HISTORY', title: 'Transactions', sub: 'Draft → extension events',
+        stats: [
+          statCard(transactions.length, 'Events'),
+          statCard(transactions.filter(function (t) { return t.type === 'TRADE'; }).length, 'Trade'),
+          statCard(transactions.filter(function (t) { return t.type === 'DRAFT'; }).length, 'Draft'),
+          statCard(transactions.filter(function (t) { return t.type === 'EXTENSION'; }).length, 'Extension')
+        ],
+        cols: [
+          { label: 'Player', strong: true, html: true, get: function (r) { return pLink(playerById[r.playerId]); } },
+          { label: 'Type', get: function (r) { return I(r.type); } },
+          { label: 'Date', get: function (r) { return U.fmtDate(r.date); } },
+          { label: 'From', get: function (r) { return r.fromTeam ? U.teamName(r.fromTeam) : '—'; } },
+          { label: 'To', get: function (r) { return U.teamName(r.toTeam); } }
+        ],
+        rows: transactions,
+        latestTag: 'LATEST EVENT',
+        latestText: U.pname(playerById[latestTr.playerId]) + ' · ' + I(latestTr.type) + ' · ' + U.fmtDate(latestTr.date),
+        latestIndex: transactions.indexOf(latestTr),
+        note: 'Compiled from public reporting · not live · not official NBA data.',
+        href: 'transactions.html', linkLabel: 'Transactions'
+      },
+      contracts: {
+        icon: 'wallet', color: 'var(--accent-violet)',
+        eyebrow: 'MODULE · CAP DATA', title: 'Contract value', sub: 'Billion tracked total',
+        stats: [
+          statCard(U.fmtMoney(dash.totalContractValue, 2), 'Total tracked value'),
+          statCard(contracts.length, 'Deals'),
+          statCard(U.fmtMoney(contracts.reduce(function (s, c) { return s + c.avgAnnual; }, 0) / contracts.length), 'Average annual'),
+          statCard(U.fmtMoney(Math.max.apply(null, contracts.map(function (c) { return c.avgAnnual; }))), 'Highest annual')
+        ],
+        cols: [
+          { label: 'Player', strong: true, html: true, get: function (r) { return pLink(playerById[r.playerId]); } },
+          { label: 'Team', get: function (r) { return U.teamName(r.team); } },
+          { label: 'Type', get: function (r) { return I(r.type); } },
+          { label: 'Term', get: function (r) { return r.startSeason + ' – ' + r.endSeason; } },
+          { label: 'Total value', num: true, get: function (r) { return U.fmtMoney(r.totalValue, 0); } },
+          { label: 'Annual avg', num: true, get: function (r) { return U.fmtMoney(r.avgAnnual, 0); } },
+          { label: 'Guaranteed', num: true, get: function (r) { return U.fmtMoney(r.guaranteed, 0); } }
+        ],
+        rows: contracts,
+        latestTag: 'LATEST DEAL',
+        latestText: U.pname(playerById[latestCt.playerId]) + ' · ' + I(latestCt.type) + ' · ' + latestCt.startSeason + ' → ' + latestCt.endSeason,
+        latestIndex: contracts.indexOf(latestCt),
+        note: 'Contract figures are compiled from public reporting and are provided for reference only. They are not official contract documents.',
+        href: 'contracts.html', linkLabel: 'Contracts'
+      }
+    };
+
+    var detailOverlay = document.getElementById('kpi-detail');
+    var detailModal = detailOverlay.querySelector('.kpi-detail-modal');
+    function openDetail(key) {
+      var cfg = detailCfg[key];
+      if (!cfg) return;
+      detailModal.style.setProperty('--detail-color', cfg.color);
+      document.getElementById('kpi-detail-icon').innerHTML = U.icon(cfg.icon, 22);
+      document.getElementById('kpi-detail-eyebrow').textContent = I(cfg.eyebrow);
+      document.getElementById('kpi-detail-title').textContent = I(cfg.title);
+      document.getElementById('kpi-detail-sub').textContent = I(cfg.sub);
+      document.getElementById('kpi-detail-stats').innerHTML = cfg.stats.join('');
+      document.getElementById('kpi-detail-latest').innerHTML =
+        '<span class="kdl-tag">' + U.esc(I(cfg.latestTag)) + '</span>' +
+        '<span class="kdl-text">' + U.esc(cfg.latestText) + '</span>' +
+        '<span class="kdl-hint">' + U.esc(I('As of the 2026-12-12 snapshot')) + '</span>';
+      document.getElementById('kpi-detail-body').innerHTML = buildTable(cfg.cols, cfg.rows, cfg.latestIndex);
+      document.getElementById('kpi-detail-note').textContent = I(cfg.note);
+      var link = document.getElementById('kpi-detail-link');
+      link.href = cfg.href;
+      document.getElementById('kpi-detail-link-label').textContent = I(cfg.linkLabel);
+      document.getElementById('kpi-detail-link-arrow').innerHTML = U.icon('arrowRight', 13);
+      detailOverlay.classList.add('open');
+      detailOverlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('detail-open');
+      document.getElementById('kpi-detail-close').focus();
+    }
+    function closeDetail() {
+      detailOverlay.classList.remove('open');
+      detailOverlay.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('detail-open');
+    }
+    U.$$('.kpi-clickable').forEach(function (btn) {
+      btn.addEventListener('click', function () { openDetail(btn.getAttribute('data-kpi')); });
+    });
+    document.getElementById('kpi-detail-close').addEventListener('click', closeDetail);
+    detailOverlay.addEventListener('click', function (e) { if (e.target === detailOverlay) closeDetail(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDetail(); });
+
+    // Observe newly inserted animated elements
+    U.observeElements(document.querySelectorAll('#insight-bars .bar-fill, #module-grid .reveal, #kpi-row .reveal, #featured-grid .reveal'));
+  })();
+})();
+</script>
+</body>
+</html>

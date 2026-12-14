@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="Injury Center — Player Hub">Injury Center — Player Hub</title>
+<meta name="description" content="League-wide injury board with status breakdown, body part, report time and games missed. Curated sample data.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="site-nav"></div>
+<main class="main"><div class="container">
+
+  <div class="section-head reveal"><div><div class="eyebrow" data-i18n="Module 03 · Injury board">Module 03 · Injury board</div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Injury center">Injury center</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Current designations and recent history across the tracked roster.">Current designations and recent history across the tracked roster.</p></div><span class="result-count" id="result-count"></span></div>
+
+  <div class="status-strip reveal" id="status-strip" style="margin-bottom:24px"></div>
+
+  <div class="notice amber reveal" style="margin-bottom:24px" id="notice"></div>
+
+  <div class="card reveal" style="margin-bottom:20px;padding:16px 18px">
+    <div class="toolbar" style="margin-bottom:0">
+      <div class="filter-group" id="status-filters"></div>
+      <select class="select" id="team-filter" aria-label="Filter by team"></select>
+      <span class="result-count" id="filter-count" style="margin-left:auto"></span>
+    </div>
+  </div>
+
+  <div id="table-root"></div>
+  <div class="muted-sm reveal" id="page-footnote" style="margin-top:16px" data-i18n="Sample dataset · Phase 2 will connect a compliant live injury feed. Injury information does not constitute medical advice.">Sample dataset · Phase 2 will connect a compliant live injury feed. Injury information does not constitute medical advice.</div>
+
+</div></main>
+<div id="site-footer"></div>
+
+<script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  var U = window.UI;
+  var I = U.I;
+  var DS = window.DataService;
+
+  var state = { status:'ALL', team:'ALL' };
+  var rows = [];        // normalized view rows (both data sources)
+  var isLeague = false; // true = ESPN league-wide board, false = curated 10-player seed
+
+  // Normalize either data source into one row shape so the table/filters stay
+  // identical. League rows are self-contained (name/team already resolved) and
+  // intentionally carry NO salary / games-missed and NO player-detail link.
+  function normalizeLeague(x) {
+    return {
+      playerId: null,
+      name: x.name || '',
+      team: x.team || '',
+      status: x.status || 'QUESTIONABLE',
+      bodyPart: x.bodyPart || 'Injury',
+      reportedAt: x.reportedAt || '',
+      expectedReturn: x.expectedReturn || null,
+      gamesMissed: null,
+      salary: null,
+      description: x.description || '',
+      source: 'ESPN',
+      link: null
+    };
+  }
+  function normalizeSeed(i, players) {
+    var p = players.find(function (x) { return x.id === i.playerId; }) || {};
+    return {
+      playerId: i.playerId,
+      name: U.pname(p),
+      team: p.team || '',
+      status: i.status || 'QUESTIONABLE',
+      bodyPart: i.bodyPart || 'Injury',
+      reportedAt: i.reportedAt || '',
+      expectedReturn: i.expectedReturn || null,
+      gamesMissed: i.gamesMissed,
+      salary: p.currentSalary,
+      description: i.description || '',
+      source: 'curated',
+      link: 'player.html?id=' + i.playerId
+    };
+  }
+
+  (async function () {
+    var league = await DS.getLeagueInjuries();
+    var players = await DS.getPlayers();
+    var meta = await DS.getMeta();
+
+    if (league && league.length) {
+      isLeague = true;
+      rows = league.map(normalizeLeague);
+      document.getElementById('notice').innerHTML = U.icon('info',16) + '<span>' +
+        I('League-wide injury report refreshed from ESPN public feed.') + ' ' + I('Updated') + ': <b>' + U.esc(U.fmtDate(meta && meta.lastUpdated)) + '</b>. ' +
+        I('Player names, injury details and status are in English as published by the source; salary and games-missed are not available in this feed.') + '</span>';
+      var footer = document.getElementById('page-footnote');
+      if (footer) footer.textContent = I('League-wide injury board') + ' · ' + I('Source') + ': ESPN · ' + I('Updated') + ': ' + U.fmtDate(meta && meta.lastUpdated) + ' · ' + I('Injury information does not constitute medical advice.');
+    } else {
+      var seedInj = await DS.getInjuries();
+      isLeague = false;
+      rows = seedInj.map(function (i) { return normalizeSeed(i, players); });
+      document.getElementById('notice').innerHTML = U.icon('alert',16) + '<span>' + I('Data is illustrative and as of') + ' <b>2026-12-12</b>, ' + I('not live. Status labels follow public reporting conventions and may be delayed or incomplete.') + '</span>';
+    }
+
+    var teams = Array.from(new Set(rows.map(function(r){return r.team;}).filter(Boolean))).sort();
+    document.getElementById('team-filter').innerHTML = '<option value="ALL">' + I('All teams') + '</option>' + teams.map(function(t){return '<option value="'+U.esc(t)+'">'+U.esc(U.teamName(t))+'</option>';}).join('');
+
+    var statuses = ['ALL','OUT','QUESTIONABLE','DOUBTFUL','DAY_TO_DAY','PROBABLE'];
+    var labels = { ALL:I('All'), OUT:I('Out'), QUESTIONABLE:I('Questionable'), DOUBTFUL:I('Doubtful'), DAY_TO_DAY:I('Day-to-day'), PROBABLE:I('Probable') };
+    document.getElementById('status-filters').innerHTML = statuses.map(function(s){
+      return '<button class="filter-chip' + (s==='ALL'?' active':'') + '" data-status="' + s + '">' + labels[s] + '</button>';
+    }).join('');
+
+    // Doubtful folds into the amber "Questionable" block (strip stays 4 columns).
+    var qCount = rows.filter(function(r){return r.status==='QUESTIONABLE' || r.status==='DOUBTFUL';}).length;
+    var blocks = [
+      { label:'OUT', count:rows.filter(function(r){return r.status==='OUT';}).length, color:'var(--accent-rose)' },
+      { label:'QUESTIONABLE', count:qCount, color:'var(--accent-amber)' },
+      { label:'DAY-TO-DAY', count:rows.filter(function(r){return r.status==='DAY_TO_DAY';}).length, color:'var(--accent-blue)' },
+      { label:'PROBABLE', count:rows.filter(function(r){return r.status==='PROBABLE';}).length, color:'var(--accent-cyan)' }
+    ];
+    document.getElementById('status-strip').innerHTML = blocks.map(function(b){
+      return '<div class="status-block" style="--status-color:' + b.color + '"><div class="sb-num count-up" data-count="' + b.count + '">0</div><div class="sb-label">' + I(b.label === 'DAY-TO-DAY' ? 'DAY-TO-DAY' : b.label) + '</div></div>';
+    }).join('');
+    document.getElementById('result-count').innerHTML = '<b>' + rows.length + '</b> ' + I('active designations');
+    U.observeElements(document.querySelectorAll('.status-strip .reveal, .status-block .count-up'));
+    render();
+  })();
+
+  function render() {
+    var visible = rows.filter(function (r) {
+      if (state.status !== 'ALL' && r.status !== state.status) return false;
+      if (state.team !== 'ALL' && r.team !== state.team) return false;
+      return true;
+    }).sort(function (a,b) {
+      var order = { OUT:0, DOUBTFUL:1, QUESTIONABLE:2, DAY_TO_DAY:3, PROBABLE:4, HEALTHY:5 };
+      return (order[a.status]-order[b.status]) || String(b.reportedAt).localeCompare(String(a.reportedAt));
+    });
+
+    var head = '<th class="no-sort">' + I('Player') + '</th><th class="no-sort">' + I('Team') + '</th><th class="no-sort">' + I('Status') + '</th><th class="no-sort">' + I('Body part') + '</th><th class="no-sort">' + I('Reported') + '</th><th class="no-sort">' + I('Expected return') + '</th><th class="num">' + I('Missed') + '</th><th class="num">' + I('Salary') + '</th>';
+    var body = visible.map(function (r) {
+      var playerCell = r.link
+        ? '<a class="dt-link" href="' + r.link + '">' + U.esc(r.name) + '</a>'
+        : '<span title="' + U.esc(r.description) + '">' + U.esc(r.name) + '</span>';
+      var partCell = '<span title="' + U.esc(r.description) + '">' + U.esc(isLeague ? r.bodyPart : I(r.bodyPart)) + '</span>';
+      return '<tr><td>' + playerCell + '</td>' +
+        '<td>' + U.esc(r.team ? U.teamName(r.team) : '—') + '</td><td>' + U.statusPill(r.status) + '</td><td class="strong">' + partCell + '</td>' +
+        '<td data-val="' + U.esc(r.reportedAt) + '">' + U.fmtDate(r.reportedAt) + '</td><td>' + U.fmtDate(r.expectedReturn) + '</td>' +
+        '<td class="num" style="color:var(--accent-rose)">' + (r.gamesMissed == null ? '—' : r.gamesMissed) + '</td><td class="num">' + (r.salary == null ? '—' : U.fmtMoney(r.salary)) + '</td></tr>';
+    }).join('');
+    document.getElementById('table-root').innerHTML = body
+      ? '<div class="table-wrap reveal"><div class="table-scroll"><table class="data-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div><div class="tbl-foot"><span>' + visible.length + ' ' + I('records shown') + '</span><span>' + I('Status severity → recency') + '</span></div></div>'
+      : U.emptyState(I('No injuries match'), I('Try another status or team filter.'));
+    document.getElementById('filter-count').innerHTML = '<b>' + visible.length + '</b> ' + I('shown');
+    U.observeElements(document.querySelectorAll('#table-root .reveal'));
+    U.initTableSort();
+  }
+
+  document.getElementById('status-filters').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-status]'); if (!b) return;
+    state.status = b.dataset.status;
+    document.querySelectorAll('#status-filters [data-status]').forEach(function (x) { x.classList.toggle('active', x === b); });
+    render();
+  });
+  document.getElementById('team-filter').addEventListener('change', function (e) { state.team = e.target.value; render(); });
+})();
+</script>
+</body>
+</html>

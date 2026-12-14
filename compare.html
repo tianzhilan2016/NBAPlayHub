@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="Compare Players — Player Hub">Compare Players — Player Hub</title>
+<meta name="description" content="Compare two or three NBA players side by side across production, contract and availability with a six-axis radar chart.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="site-nav"></div>
+<main class="main"><div class="container">
+
+  <div class="section-head reveal"><div><div class="eyebrow" data-i18n="Cross view">Cross view</div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Player comparison">Player comparison</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Select two or three players to compare production, contract and availability side by side.">Select two or three players to compare production, contract and availability side by side.</p></div><span class="result-count" id="count"></span></div>
+
+  <div class="card reveal" style="margin-bottom:24px;padding:16px 18px">
+    <div class="toolbar" style="margin-bottom:0">
+      <span class="muted-sm" style="font-family:var(--font-mono);font-size:11px" data-i18n="SELECT">SELECT</span>
+      <select class="select" id="sel0" aria-label="Select player 1" style="flex:1;min-width:160px"></select>
+      <select class="select" id="sel1" aria-label="Select player 2" style="flex:1;min-width:160px"></select>
+      <select class="select" id="sel2" aria-label="Select player 3" style="flex:1;min-width:160px"></select>
+    </div>
+  </div>
+
+  <div class="compare-grid" id="compare-grid"></div>
+
+  <div class="grid-2 reveal" style="margin-top:24px">
+    <div class="card panel"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px" data-i18n="Six-axis profile">Six-axis profile</h3><span class="muted-sm" data-i18n="Normalized 0–100 across sample">Normalized 0–100 across sample</span></div><div id="radar" style="margin-top:12px"></div><div id="radar-legend"></div></div>
+    <div class="card panel"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px" data-i18n="Latest season output">Latest season output</h3><span class="muted-sm" data-i18n="PPG / RPG / APG">PPG / RPG / APG</span></div><div id="cmp-chart" style="margin-top:18px"></div><div id="cmp-legend"></div></div>
+  </div>
+
+  <div class="notice cyan reveal" style="margin-top:24px" id="notice"></div>
+
+</div></main>
+<div id="site-footer"></div>
+
+<script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  var U = window.UI;
+  var I = U.I;
+  document.getElementById('notice').innerHTML = U.icon('info',16) + '<span>' + I('Comparison scores are normalized against the sample roster and are illustrative. Highlighted values lead within the selected group. Sample data, not official NBA data.') + '</span>';
+
+  var players = [], stats = [], insights = [], contracts = [];
+  var colors = ['var(--accent-cyan)','var(--accent-violet)','var(--accent-blue)'];
+  var selected = ['anthony-edwards','cade-cunningham','paolo-banchero'];
+
+  (async function () {
+    players = await window.DataService.getPlayers();
+    stats = await window.DataService.getSeasonStats();
+    insights = await window.DataService.getCrossInsights();
+    contracts = await window.DataService.getContracts();
+    var opts = '<option value="">' + I('— Empty slot —') + '</option>' + players.map(function(p){return '<option value="'+p.id+'">'+U.esc(U.pname(p))+'</option>';}).join('');
+    for (var i=0;i<3;i++) {
+      var sel = document.getElementById('sel'+i);
+      sel.innerHTML = opts;
+      sel.value = selected[i] || '';
+      sel.addEventListener('change', function (e) {
+        var idx = +e.target.id.slice(3);
+        selected[idx] = e.target.value || null;
+        render();
+      });
+    }
+    render();
+  })();
+
+  function latest(id) {
+    var rows = stats.filter(function(s){return s.playerId===id;}).sort(function(a,b){return b.season.localeCompare(a.season);});
+    return rows[0] || {};
+  }
+
+  function render() {
+    var chosen = selected.map(function(id){return id?players.find(function(p){return p.id===id;}):null;}).filter(Boolean);
+    document.getElementById('count').innerHTML = '<b>'+chosen.length+'</b> '+I('of 3 slots active');
+    if (chosen.length < 2) {
+      document.getElementById('compare-grid').innerHTML = U.emptyState(I('Select at least two players'),I('Use the dropdowns above to build a comparison.'));
+      document.getElementById('radar').innerHTML=''; document.getElementById('cmp-chart').innerHTML='';
+      return;
+    }
+    var metrics = [
+      { label:I('Team'), get:function(p){return U.teamName(p.team);}, type:'text' },
+      { label:I('Position'), get:function(p){return U.posName(p.position);}, type:'text' },
+      { label:I('Career PPG'), get:function(p){return p.careerAvg.ppg;}, type:'num', digits:1 },
+      { label:I('Career RPG'), get:function(p){return p.careerAvg.rpg;}, type:'num', digits:1 },
+      { label:I('Career APG'), get:function(p){return p.careerAvg.apg;}, type:'num', digits:1 },
+      { label:I('Latest season'), get:function(p){return latest(p.id).season||'—';}, type:'text' },
+      { label:I('Salary'), get:function(p){return U.fmtMoney(p.currentSalary);}, type:'num', raw:function(p){return p.currentSalary;} },
+      { label:I('Availability'), get:function(p){var x=insights.find(function(i){return i.playerId===p.id;});return x?x.availability+'%':'—';}, type:'num', raw:function(p){var x=insights.find(function(i){return i.playerId===p.id;});return x?x.availability:0;} },
+      { label:I('Status'), get:function(p){return I(p.currentInjuryStatus.replace('_',' '));}, type:'text' }
+    ];
+
+    document.getElementById('compare-grid').innerHTML = chosen.map(function (p, i) {
+      var rows = metrics.map(function (m) {
+        var vals = chosen.map(m.raw || m.get);
+        var best = Math.max.apply(null, vals.map(function(v){return typeof v==='number'?v:-Infinity;}));
+        var mine = m.raw ? m.raw(p) : m.get(p);
+        var better = m.type==='num' && typeof mine==='number' && mine===best;
+        return '<div class="cmp-row"><span>'+m.label+'</span><b class="'+(better?'better':'')+'">'+U.esc(m.get(p))+'</b></div>';
+      }).join('');
+      return '<div class="card compare-col reveal" data-delay="'+(i*60)+'" style="--module-color:'+colors[i]+'">' +
+        '<div class="cmp-head"><div class="cmp-avatar">'+U.esc(U.initials(p.name))+'</div><div><div class="cmp-name">'+U.esc(U.pname(p))+'</div><div class="pc-team">'+U.esc(U.teamName(p.team))+' · '+U.esc(U.posName(p.position))+'</div></div>'+
+        '<button class="cmp-remove" data-slot="'+selected.indexOf(p.id)+'" aria-label="Remove player">'+U.icon('x',15)+'</button></div>'+rows+'</div>';
+    }).join('');
+
+    // Radar — normalized against max across all sample players
+    var maxVals = { ppg:Math.max.apply(null,players.map(function(p){return p.careerAvg.ppg;})), rpg:Math.max.apply(null,players.map(function(p){return p.careerAvg.rpg;})), apg:Math.max.apply(null,players.map(function(p){return p.careerAvg.apg;})), spg:5, bpg:4, eff:100 };
+    var axes = ['PTS','REB','AST','STL','BLK','EFF'].map(function(a){return I(a);});
+    var data = chosen.map(function (p,i) {
+      var s = latest(p.id);
+      var ins = insights.find(function(x){return x.playerId===p.id;})||{};
+      var vals = [
+        p.careerAvg.ppg/maxVals.ppg*100,
+        p.careerAvg.rpg/maxVals.rpg*100,
+        p.careerAvg.apg/maxVals.apg*100,
+        (s.spg||0)/maxVals.spg*100,
+        (s.bpg||0)/maxVals.bpg*100,
+        ins.valueScore||50
+      ];
+      return {name:U.pshort(p),color:colors[i],values:vals};
+    });
+    document.getElementById('radar').innerHTML = U.radarChart(axes,data);
+    document.getElementById('radar-legend').innerHTML = U.legend(data);
+
+    document.getElementById('cmp-chart').innerHTML = U.lineChart(
+      chosen.map(function(p,i){ var s=latest(p.id); return {name:U.pshort(p),color:colors[i],values:[s.ppg||0,s.rpg||0,s.apg||0]}; }),
+      ['PPG','RPG','APG'].map(function(a){return I(a);}), {min:0,decimals:0}
+    );
+    document.getElementById('cmp-legend').innerHTML = U.legend(chosen.map(function(p,i){return {name:U.pshort(p),color:colors[i]};}));
+
+    U.observeElements(document.querySelectorAll('#compare-grid .reveal'));
+    document.querySelectorAll('.cmp-remove').forEach(function(b){b.addEventListener('click',function(){selected[+b.dataset.slot]=null;document.getElementById('sel'+b.dataset.slot).value='';render();});});
+  }
+})();
+</script>
+</body>
+</html>

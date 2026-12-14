@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="All Players — Player Hub">All Players — Player Hub</title>
+<meta name="description" content="Search, filter and sort NBA player profiles by position, team, injury status and salary. Curated sample dataset.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="site-nav"></div>
+<main class="main"><div class="container">
+
+  <div class="section-head reveal">
+    <div><div class="eyebrow" data-i18n="Directory">Directory</div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Player index">Player index</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Search across the curated sample roster. All filtering runs locally in the browser.">Search across the curated sample roster. All filtering runs locally in the browser.</p></div>
+    <span class="result-count" id="result-count"></span>
+  </div>
+
+  <div class="card reveal" style="margin-bottom:24px;padding:18px">
+    <div class="toolbar" style="margin-bottom:0">
+      <div class="search-box"><span id="search-icon"></span><input id="q" type="text" data-i18n-placeholder data-i18n="Search by player or team..." placeholder="Search by player or team..." aria-label="Search players"></div>
+      <div class="filter-group" id="pos-filters"></div>
+      <select class="select" id="team-filter" aria-label="Filter by team"></select>
+      <select class="select" id="health-filter" aria-label="Filter by injury status">
+        <option value="ALL" data-i18n="All availability">All availability</option><option value="true" data-i18n="Injured / listed">Injured / listed</option><option value="false" data-i18n="Healthy">Healthy</option>
+      </select>
+      <select class="select" id="sort-select" aria-label="Sort players">
+        <option value="name" data-i18n="Sort: Name">Sort: Name</option><option value="ppg" data-i18n="Sort: Career PPG">Sort: Career PPG</option><option value="salary" data-i18n="Sort: Salary">Sort: Salary</option><option value="impact" data-i18n="Sort: Impact">Sort: Impact</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid-3" id="player-grid"></div>
+  <div id="players-empty"></div>
+  <div class="pagination" id="pagination"></div>
+  <div style="margin-top:32px" id="ad-1"></div>
+
+</div></main>
+<div id="site-footer"></div>
+
+<script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  var U = window.UI;
+  var I = U.I;
+  document.getElementById('search-icon').innerHTML = U.icon('search', 16);
+  document.getElementById('ad-1').innerHTML = U.adSlot();
+
+  var state = { q:'', pos:'ALL', team:'ALL', health:'ALL', sort:'name', page:1, perPage:9 };
+  var allPlayers = [], allStats = [];
+
+  var positions = ['ALL','PG','SG','SF','PF','C'];
+  document.getElementById('pos-filters').innerHTML = positions.map(function (p) {
+    return '<button class="filter-chip' + (p === 'ALL' ? ' active' : '') + '" data-pos="' + p + '"' + (p === 'ALL' ? '' : ' title="' + p + '"') + '>' + (p === 'ALL' ? I('All') : U.esc(U.posShort(p))) + '</button>';
+  }).join('');
+
+  (async function () {
+    allPlayers = await window.DataService.getPlayers();
+    allStats = await window.DataService.getSeasonStats();
+    var teams = Array.from(new Set(allPlayers.map(function (p) { return p.team; }))).sort();
+    document.getElementById('team-filter').innerHTML = '<option value="ALL">' + I('All teams') + '</option>' + teams.map(function (t) { return '<option value="' + t + '">' + U.esc(U.teamName(t)) + '</option>'; }).join('');
+    render();
+  })();
+
+  function filtered() {
+    var q = state.q.toLowerCase();
+    var list = allPlayers.filter(function (p) {
+      if (!U.pmatch(p, state.q)) return false;
+      if (state.pos !== 'ALL' && p.position !== state.pos) return false;
+      if (state.team !== 'ALL' && p.team !== state.team) return false;
+      if (state.health === 'true' && p.currentInjuryStatus === 'HEALTHY') return false;
+      if (state.health === 'false' && p.currentInjuryStatus !== 'HEALTHY') return false;
+      return true;
+    });
+    var key = { name:function(p){return U.pname(p);}, ppg:function(p){return p.careerAvg.ppg;}, salary:function(p){return p.currentSalary;}, impact:function(p){return p.impact;} }[state.sort];
+    list.sort(function (a,b) { var av=key(a),bv=key(b); return typeof av==='string'?av.localeCompare(bv):bv-av; });
+    return list;
+  }
+
+  // Compact 3-season scoring trend for player cards: one line, white dot + value per season, X-axis only (no vertical axis).
+  function cardTrend(pid) {
+    var rows = allStats.filter(function (s) { return s.playerId === pid; })
+      .sort(function (a,b) { return a.season.localeCompare(b.season); }).slice(-3);
+    if (!rows.length) return '';
+    var w = 300, h = 108, ml = 16, mr = 16, mt = 26, mb = 20;
+    var iw = w - ml - mr, ih = h - mt - mb;
+    var vals = rows.map(function (s) { return s.ppg; });
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var pad = Math.max(2, (max - min) * 0.4);
+    var lo = Math.max(0, Math.floor(min - pad)), hi = Math.ceil(max + pad);
+    if (hi <= lo) hi = lo + 5;
+    var span = hi - lo;
+    function X(i) { return ml + (rows.length === 1 ? iw / 2 : iw * i / (rows.length - 1)); }
+    function Y(v) { return mt + ih - ((v - lo) / span) * ih; }
+    var xlabs = rows.map(function (s, i) {
+      return '<text x="' + X(i) + '" y="' + (h - 5) + '" text-anchor="middle">' + U.esc(s.season.slice(2)) + '</text>';
+    }).join('');
+    var pts = rows.map(function (s, i) { return X(i) + ',' + Y(s.ppg); });
+    var dpath = 'M' + pts.join(' L');
+    var dots = rows.map(function (s, i) {
+      var x = X(i), y = Y(s.ppg);
+      return '<circle class="pg-dot" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="#ffffff" stroke="var(--accent-cyan)" stroke-width="2"/>' +
+        '<text class="pg-val" x="' + x.toFixed(1) + '" y="' + (y - 9).toFixed(1) + '" text-anchor="middle">' + s.ppg.toFixed(1) + '</text>';
+    }).join('');
+    return '<svg class="ppg-trend" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + I('Scoring trend') + '">' +
+      '<path d="' + dpath + '" fill="none" stroke="var(--accent-cyan)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<g class="chart-axis">' + xlabs + '</g>' + dots +
+      '</svg>';
+  }
+
+  function card(p, i) {
+    return '<a href="player.html?id=' + p.id + '" class="card player-card reveal" data-delay="' + Math.min(i,8)*40 + '">' +
+      '<div class="pc-head"><div class="pc-avatar">' + U.esc(U.initials(p.name)) + '</div>' + U.statusPill(p.currentInjuryStatus) + '</div>' +
+      '<div class="pc-name">' + U.esc(U.pname(p)) + '</div><div class="pc-team">' + U.esc(U.teamName(p.team)) + ' · ' + U.esc(U.posName(p.position)) + '</div>' +
+      '<div class="pc-stats"><div class="pc-stat"><b>' + p.careerAvg.ppg.toFixed(1) + '</b><span>' + I('PPG') + '</span></div><div class="pc-stat"><b>' + p.careerAvg.apg.toFixed(1) + '</b><span>' + I('APG') + '</span></div><div class="pc-stat"><b>' + p.careerAvg.rpg.toFixed(1) + '</b><span>' + I('RPG') + '</span></div></div>' +
+      '<div class="pc-chart">' + cardTrend(p.id) + '</div>' +
+      '<div class="pc-foot"><span class="pc-salary">' + (U.curLang() === 'zh' ? '年薪：' + U.fmtMoney(p.currentSalary) : U.fmtMoney(p.currentSalary) + ' / yr') + '</span><span class="pc-view">' + I('Profile') + ' ' + U.icon('arrowRight',13) + '</span></div></a>';
+  }
+
+  function render() {
+    var list = filtered();
+    var pages = Math.max(1, Math.ceil(list.length / state.perPage));
+    if (state.page > pages) state.page = pages;
+    var slice = list.slice((state.page-1)*state.perPage, state.page*state.perPage);
+    document.getElementById('result-count').innerHTML = '<b>' + list.length + '</b> ' + I('of') + ' ' + allPlayers.length + ' ' + I('players');
+    document.getElementById('player-grid').innerHTML = slice.map(card).join('');
+    document.getElementById('players-empty').innerHTML = list.length ? '' : U.emptyState(I('No players found'), I('Try a different name, team or filter combination.'));
+    document.getElementById('pagination').innerHTML = pages <= 1 ? '' : Array.from({length:pages},function(_,i){
+      return '<button class="page-btn' + (state.page===i+1?' active':'') + '" data-page="' + (i+1) + '">' + (i+1) + '</button>';
+    }).join('');
+    U.observeElements(document.querySelectorAll('#player-grid .reveal'));
+    document.querySelectorAll('.page-btn').forEach(function (b) { b.addEventListener('click', function () { state.page = +b.dataset.page; render(); window.scrollTo({top:200,behavior:'smooth'}); }); });
+  }
+
+  document.getElementById('q').addEventListener('input', function (e) { state.q = e.target.value; state.page = 1; render(); });
+  document.getElementById('pos-filters').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pos]'); if (!b) return;
+    state.pos = b.dataset.pos; state.page = 1;
+    document.querySelectorAll('[data-pos]').forEach(function (x) { x.classList.toggle('active', x === b); });
+    render();
+  });
+  document.getElementById('team-filter').addEventListener('change', function (e) { state.team = e.target.value; state.page = 1; render(); });
+  document.getElementById('health-filter').addEventListener('change', function (e) { state.health = e.target.value; state.page = 1; render(); });
+  document.getElementById('sort-select').addEventListener('change', function (e) { state.sort = e.target.value; render(); });
+})();
+</script>
+</body>
+</html>

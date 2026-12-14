@@ -1,0 +1,73 @@
+# =============================================================================
+# Refresh NBA data -> commit assets/data/data.json
+# -----------------------------------------------------------------------------
+# Scheme A: no server. GitHub Actions runs the fetch script on a schedule,
+# writes the JSON snapshot, commits it back to the repo. GitHub Pages then
+# serves the updated file automatically.
+#
+# Setup (one time):
+#   1. Repo -> Settings -> Secrets and variables -> Actions -> New secret
+#        Name:  BALLDONTLIE_API_KEY
+#        Value: <your free key from https://app.balldontlie.io>
+#   2. Settings -> Actions -> General -> Workflow permissions
+#        -> "Read and write permissions" (so the bot can commit).
+#
+# Data sources:
+#   - BALLDONTLIE (key) -> per-game numbers, refreshed each run.
+#   - ESPN public injuries feed (key-free) -> league-wide injury board,
+#     refreshed each run. browser-like UA required; on failure the previous
+#     successful leagueInjuries snapshot is retained.
+#   - Curated 10-player dashboard / contracts / transactions stay in the seed.
+#
+# Schedule notes:
+#   - GitHub cron uses UTC. '0 3 * * *' = every day at 03:00 UTC
+#     (11:00 Beijing time). Daily cadence keeps the injury board fresh;
+#     BALLDONTLIE free tier (5 req/min) easily covers one daily run.
+#   - Scheduled jobs on free runners can be delayed during peak load.
+#   - GitHub pauses scheduled jobs after 60 days of repo inactivity — any
+#     push or manual run resets that clock.
+# =============================================================================
+name: update-data
+
+on:
+  schedule:
+    - cron: '0 3 * * *'     # every day, 03:00 UTC (11:00 Beijing)
+  workflow_dispatch:          # allow manual "Run workflow" from the Actions tab
+
+permissions:
+  contents: write            # needed to commit the refreshed data.json
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Refresh data.json
+        env:
+          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
+          NBA_SEASON: '2026'
+        run: node scripts/update-data.mjs
+
+      - name: Commit if changed
+        run: |
+          git config user.name  "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          if [ -n "$(git status --porcelain assets/data/data.json)" ]; then
+            git add assets/data/data.json
+            git commit -m "chore(data): refresh NBA snapshot $(date -u +%Y-%m-%d)"
+            git push
+            echo "Committed updated data.json."
+          else
+            echo "No data change; nothing to commit."
+          fi

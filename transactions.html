@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="Transactions &amp; Trades — Player Hub">Transactions &amp; Trades — Player Hub</title>
+<meta name="description" content="Every 2026-27 trade, sign-and-trade and free-agent change of team, plus career transaction history for the tracked roster.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="site-nav"></div>
+<main class="main"><div class="container">
+
+  <div class="section-head reveal"><div><div class="eyebrow" data-i18n="Module 02 · Event history">Module 02 · Event history</div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Transactions">Transactions</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Every trade, sign-and-trade and free-agent change of team this season, compiled from public reporting. Switch season to browse the tracked roster's career events.">Every trade, sign-and-trade and free-agent change of team this season, compiled from public reporting. Switch season to browse the tracked roster's career events.</p></div><span class="result-count" id="result-count"></span></div>
+
+  <div class="card reveal" style="margin-bottom:24px;padding:16px 18px">
+    <div class="toolbar" style="margin-bottom:0">
+      <div class="filter-group" id="type-filters"></div>
+      <select class="select" id="team-filter" aria-label="Filter by team"></select>
+      <select class="select" id="season-filter" aria-label="Filter by season"></select>
+      <div class="filter-group" style="margin-left:auto">
+        <button class="filter-chip active" data-view="timeline" data-i18n="Timeline">Timeline</button>
+        <button class="filter-chip" data-view="table" data-i18n="Table">Table</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-root"></div>
+
+</div></main>
+<div id="site-footer"></div>
+
+<script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  var U = window.UI;
+  var I = U.I;
+  var LANG = U.curLang();
+  var state = { type:'ALL', team:'ALL', season:'ALL', view:'timeline' };
+  var rows = [], players = [], seasonNow = '2026-27';
+
+  var TYPES = [
+    {v:'ALL',l:'All events'},
+    {v:'TRADE',l:'Trade'},
+    {v:'SIGN_AND_TRADE',l:'Sign-and-trade'},
+    {v:'FREE_AGENCY_SIGNING',l:'Free agency'},
+    {v:'EXTENSION',l:'Extension'},
+    {v:'DRAFT',l:'Draft'}
+  ];
+  var TYPE_COLOR = {
+    TRADE:'var(--accent-blue)', SIGN_AND_TRADE:'var(--accent-violet)',
+    FREE_AGENCY_SIGNING:'var(--accent-amber)', EXTENSION:'var(--accent-violet)',
+    DRAFT:'var(--accent-cyan)', WAIVER:'var(--text-tertiary)'
+  };
+  var TYPE_KEY = {
+    TRADE:'Trade', SIGN_AND_TRADE:'Sign-and-trade', FREE_AGENCY_SIGNING:'Free agency',
+    EXTENSION:'Extension', DRAFT:'Draft', WAIVER:'Waivers'
+  };
+  function typeLabel(t) { return I(TYPE_KEY[t] || t); }
+
+  // Chinese display names for trade-package players who are not in the tracked roster.
+  var ASSET_ZH = {
+    'DeMar DeRozan':'德罗赞','Jakob Poeltl':'珀尔特尔','Gradey Dick':'格雷迪·迪克','Brandon Ingram':'英格拉姆',
+    'Zaccharie Risacher':'里萨谢','Josh Green':'约什·格林','Naz Reid':'纳兹·里德','Julius Randle':'兰德尔',
+    'Nic Claxton':'克拉克斯顿','Bobby Portis':'波蒂斯','Tyler Herro':'希罗','Jaime Jaquez Jr.':'小海梅·哈克斯',
+    "Kel'el Ware":'凯尔·威尔','Kasparas Jakučionis':'雅库乔尼斯','Paul George':'保罗·乔治','Jerami Grant':'杰拉米·格兰特',
+    'Kris Murray':'克里斯·穆雷','AJ Johnson':'AJ·约翰逊','Tre Mann':'特雷·曼','Cam Whitmore':'惠特摩尔',
+    'Max Strus':'马克斯·斯特鲁斯','Rob Dillingham':'迪林厄姆','Grayson Allen':'格雷森·阿伦','Royce O\'Neale':'罗伊斯·奥尼尔',
+    'Buddy Hield':'巴迪·希尔德','Taurean Prince':'托里安·普林斯','Gary Harris':'加里·哈里斯','Jaden Hardy':'贾登·哈迪',
+    'Marcus Sasser':'马库斯·萨瑟','John Konchar':'康查尔','Micah Peavy':'米卡·皮维','Taj Gibson':'泰吉·吉布森'
+  };
+  function assetLabel(a) { return LANG === 'zh' ? (ASSET_ZH[a] || a) : a; }
+
+  (async function () {
+    var meta = await window.DataService.getMeta();
+    seasonNow = (meta && meta.season) || '2026-27';
+    players = await window.DataService.getPlayers();
+    var trs = await window.DataService.getTransactions();
+    var moves = await window.DataService.getLeagueMoves();
+    var picks = await window.DataService.getDraftPicks(seasonNow);
+
+    // Draft picks are stored as plain "Selected 7th overall" prose on the tracked
+    // roster's own draft events — pull the number out so every DRAFT row sorts by pick.
+    function pickOf(t) {
+      var m = /Selected\s+(\d+)(?:st|nd|rd|th)\s+overall/i.exec(t.details || '');
+      return m ? Number(m[1]) : null;
+    }
+
+    // Normalise all three feeds into one shape: headline name, bilingual note, package.
+    rows = trs.map(function (t) {
+      var p = players.filter(function (x) { return x.id === t.playerId; })[0] || {};
+      var pk = t.type === 'DRAFT' ? pickOf(t) : null;
+      return {
+        id: t.id, type: t.type, date: t.date, season: t.season,
+        fromTeam: t.fromTeam, toTeam: t.toTeam, playerId: t.playerId,
+        name: p.name || t.playerId, nameZh: p.nameZh || p.name || t.playerId,
+        noteEn: t.details, noteZh: I(t.details),
+        assets: t.assetsInvolved || [],
+        pick: pk, round: pk ? (pk <= 30 ? 1 : 2) : null,
+        team: t.toTeam, pos: (p.position || null), tradeTo: null
+      };
+    }).concat(moves.map(function (m) {
+      return {
+        id: 'lm-' + m.date + '-' + m.subject + '-' + m.toTeam, type: m.type, date: m.date,
+        season: m.season, fromTeam: m.fromTeam, toTeam: m.toTeam, playerId: null,
+        name: m.subject, nameZh: m.subjectZh || m.subject,
+        noteEn: m.desc, noteZh: m.descZh || m.desc,
+        assets: m.assetsInvolved || [],
+        pick: null, round: null, team: m.toTeam, pos: null, tradeTo: null
+      };
+    })).concat(picks.map(function (d) {
+      return {
+        id: 'dp-' + d.pick, type: 'DRAFT', date: d.date, season: d.season,
+        fromTeam: null, toTeam: d.team, playerId: null,
+        name: d.name, nameZh: d.nameZh || d.name,
+        noteEn: 'Selected No. ' + d.pick + ' overall by ' + d.team + (d.tradeTo ? ', then traded to ' + d.tradeTo : '') + '.',
+        noteZh: '第 ' + d.pick + ' 顺位被' + U.teamName(d.team) + '选中' + (d.tradeTo ? '，随后交易至' + U.teamName(d.tradeTo) : '') + '。',
+        assets: [], pick: d.pick, round: d.round, team: d.team,
+        pos: d.pos, tradeTo: d.tradeTo
+      };
+    }));
+
+    document.getElementById('type-filters').innerHTML = TYPES.map(function(t){
+      return '<button class="filter-chip' + (t.v==='ALL'?' active':'') + '" data-type="'+t.v+'">'+I(t.l)+'</button>';
+    }).join('');
+
+    var teams = Array.from(new Set(rows.map(function(t){return t.toTeam;}).filter(Boolean))).sort();
+    document.getElementById('team-filter').innerHTML = '<option value="ALL">' + I('All teams') + '</option>' + teams.map(function(t){return '<option value="'+t+'">'+U.esc(U.teamName(t))+'</option>';}).join('');
+
+    var seasons = Array.from(new Set(rows.map(function(t){return t.season;}))).sort().reverse();
+    document.getElementById('season-filter').innerHTML = '<option value="ALL">' + I('All seasons') + '</option>' + seasons.map(function(s){
+      return '<option value="'+s+'"' + (s === seasonNow ? ' selected' : '') + '>' + s + (s === seasonNow && LANG === 'zh' ? '（本赛季）' : '') + '</option>';
+    }).join('');
+
+    // Default view: the current season only.
+    state.season = seasonNow;
+    render();
+  })();
+
+  function filtered() {
+    var list = rows.filter(function (t) {
+      if (state.type !== 'ALL' && t.type !== state.type) return false;
+      if (state.team !== 'ALL' && t.team !== state.team && t.toTeam !== state.team && t.fromTeam !== state.team) return false;
+      if (state.season !== 'ALL' && t.season !== state.season) return false;
+      return true;
+    });
+    // Draft board reads top-down from No. 1; every other feed stays newest-first.
+    if (state.type === 'DRAFT') {
+      return list.sort(function (a, b) {
+        if (a.pick != null && b.pick != null) return a.pick - b.pick;
+        if (a.pick != null) return -1;
+        if (b.pick != null) return 1;
+        return b.date.localeCompare(a.date);
+      });
+    }
+    return list.sort(function (a, b) { return b.date.localeCompare(a.date); });
+  }
+
+  function nameOf(t) { return LANG === 'zh' ? (t.nameZh || t.name) : (t.name || t.nameZh); }
+  function noteOf(t) { return LANG === 'zh' ? (t.noteZh || t.noteEn) : (t.noteEn || t.noteZh); }
+
+  function playerCell(t) {
+    var label = U.esc(nameOf(t));
+    return t.playerId ? '<a href="player.html?id=' + t.playerId + '" style="color:inherit">' + label + '</a>' : label;
+  }
+
+  function timelineItem(t, i) {
+    var color = TYPE_COLOR[t.type] || 'var(--accent-cyan)';
+    return '<div class="tl-item reveal" data-delay="' + Math.min(i,8)*40 + '" style="--tl-color:' + color + '">' +
+      '<div class="tl-date">' + U.fmtDate(t.date) + ' · ' + U.esc(t.season) + ' · ' + U.esc(typeLabel(t.type)) + '</div>' +
+      '<div class="tl-title">' + playerCell(t) + ' &nbsp;·&nbsp; ' +
+        (t.fromTeam ? '<span class="mono">' + U.esc(U.teamName(t.fromTeam)) + '</span> → ' : '') + '<span class="mono" style="color:' + color + '">' + U.esc(U.teamName(t.toTeam)) + '</span></div>' +
+      '<div class="tl-note">' + U.esc(noteOf(t)) + (t.assets && t.assets.length ? '<br><span class="muted-sm">' + I('Package:') + ' ' + U.esc(t.assets.map(assetLabel).join(' · ')) + '</span>' : '') + '</div>' +
+      '</div>';
+  }
+
+  // Draft board row: pick number is the headline, then player / position and the
+  // selecting team (with post-pick trade destination when the pick was dealt).
+  function draftItem(t, i) {
+    var color = t.pick <= 3 ? 'var(--accent-amber)' : (t.round === 1 ? 'var(--accent-cyan)' : 'var(--accent-blue)');
+    var posTxt = t.pos ? U.posShort(t.pos) : '';
+    return '<div class="dt-item reveal" data-delay="' + Math.min(i,10)*25 + '">' +
+      '<span class="dt-pick" style="--pick-color:' + color + '">' + t.pick + '</span>' +
+      '<div class="dt-body">' +
+        '<div class="dt-name">' + U.esc(nameOf(t)) + (posTxt ? '<span class="dt-pos">' + U.esc(posTxt) + '</span>' : '') + '</div>' +
+        '<div class="dt-team">' + U.esc(U.teamName(t.team)) +
+          (t.tradeTo ? '<span class="dt-arrow">→</span>' + U.esc(U.teamName(t.tradeTo)) : '') + '</div>' +
+      '</div>' +
+      '<span class="dt-round">' + I('Round ' + (t.round || 1)) + '</span>' +
+      '</div>';
+  }
+
+  function render() {
+    var list = filtered();
+    var isDraft = state.type === 'DRAFT';
+    var pool = rows.filter(function (r) {
+      if (state.type !== 'ALL' && r.type !== state.type) return false;
+      if (state.season !== 'ALL' && r.season !== state.season) return false;
+      return true;
+    }).length;
+    document.getElementById('result-count').innerHTML = '<b>' + list.length + '</b> / ' + pool + ' ' + I(isDraft ? 'prospects' : 'moves');
+    if (!list.length) { document.getElementById('view-root').innerHTML = U.emptyState(I('No events found'),I('Adjust the filters to see more transactions.')); return; }
+
+    if (state.view === 'timeline') {
+      if (isDraft) {
+        var pickRows = list.filter(function (t) { return t.pick != null; });
+        var otherRows = list.filter(function (t) { return t.pick == null; });
+        var html = '';
+        if (pickRows.length) {
+          html += '<div class="draft-note reveal">' + U.icon('info', 14) + '<span>' + U.esc(I('All 60 picks, ordered from No. 1')) + '</span></div>';
+          html += '<div class="draft-board">';
+          var lastRound = null;
+          pickRows.forEach(function (t, i) {
+            if (t.round !== lastRound) {
+              html += '<div class="dt-round-head reveal"><span>' + U.esc(I('Round ' + t.round)) + '</span><span class="muted-sm">' + (t.round === 1 ? '1 – 30' : '31 – 60') + '</span></div>';
+              lastRound = t.round;
+            }
+            html += draftItem(t, i);
+          });
+          html += '</div>';
+        }
+        if (otherRows.length) {
+          html += '<div class="timeline" style="max-width:920px;margin-top:28px">' + otherRows.map(timelineItem).join('') + '</div>';
+        }
+        document.getElementById('view-root').innerHTML = html;
+      } else {
+        document.getElementById('view-root').innerHTML = '<div class="timeline" style="max-width:920px">' + list.map(timelineItem).join('') + '</div>';
+      }
+    } else {
+      var head = (isDraft ? '<th class="num">' + I('Pick') + '</th>' : '') + '<th class="no-sort">' + I('Date') + '</th><th class="no-sort">' + I('Player') + '</th><th class="no-sort">' + I('Type') + '</th><th class="no-sort">' + I('From') + '</th><th class="no-sort">' + I('To') + '</th><th class="no-sort">' + I('Season') + '</th><th class="no-sort">' + I('Details') + '</th>';
+      var body = list.map(function (t) {
+        return '<tr>' + (isDraft ? '<td data-val="' + (t.pick || 999) + '">' + (t.pick != null ? '#' + t.pick : '—') + '</td>' : '') +
+          '<td data-val="' + t.date + '">' + U.fmtDate(t.date) + '</td><td>' + playerCell(t) + '</td>' +
+          '<td><span class="pill soft">' + U.esc(typeLabel(t.type)) + '</span></td><td>' + U.esc(t.fromTeam ? U.teamName(t.fromTeam) : '—') + '</td><td class="strong">' + U.esc(U.teamName(t.toTeam)) + '</td>' +
+          '<td>' + U.esc(t.season) + '</td><td style="white-space:normal;min-width:260px">' + U.esc(noteOf(t)) + '</td></tr>';
+      }).join('');
+      document.getElementById('view-root').innerHTML = '<div class="table-wrap reveal"><div class="table-scroll"><table class="data-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div><div class="tbl-foot"><span>' + list.length + ' ' + I('records') + '</span><span>' + I('Click column headers to sort') + '</span></div></div>';
+    }
+    U.observeElements(document.querySelectorAll('#view-root .reveal'));
+    U.initTableSort();
+  }
+
+  document.getElementById('type-filters').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-type]'); if (!b) return;
+    state.type = b.dataset.type;
+    document.querySelectorAll('[data-type]').forEach(function(x){x.classList.toggle('active',x===b);});
+    render();
+  });
+  document.getElementById('team-filter').addEventListener('change', function (e) { state.team = e.target.value; render(); });
+  document.getElementById('season-filter').addEventListener('change', function (e) { state.season = e.target.value; render(); });
+  document.querySelectorAll('[data-view]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.view = b.dataset.view;
+      document.querySelectorAll('[data-view]').forEach(function(x){x.classList.toggle('active',x===b);});
+      render();
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,482 @@
+========================================================================
+NBA 伤病追踪与影响评估站  ·  产品功能说明书（MVP 开发版）
+版本：v1.0
+文档用途：可直接交付程序开发，按本文件实现即可上线
+交付对象：前端开发 / 后端开发 / SEO 运营
+========================================================================
+
+
+【0】一句话说明
+------------------------------------------------------------------------
+做一个英文站点，实时追踪 NBA 球员伤病状态，转会记录，生涯薪资情况，历史赛季得分情况（Out / Doubtful / Questionable /
+Probable），并对"该球员缺阵对球队轮换、对 Fantasy 阵容的影响"给出一个
+算法估算分值，同时支持用户订阅邮件告警。前期靠 AdSense / Ezoic 广告变现，
+后期叠加付费订阅。目标日访问量几百，人群精准（Fantasy 玩家）。
+
+
+【1】项目基本信息
+------------------------------------------------------------------------
+项目代号：        NBA Injury Impact Tracker
+站点语言：        全站英文（美式英文）
+首发市场：        美国、加拿大、英国、澳大利亚（英语区 Fantasy 玩家）
+前端框架：        建议 Next.js（App Router），SSR 保证 SEO
+后端：              Python（FastAPI）
+数据库：          PostgreSQL（免费层 Supabase / Neon 可直接起步）
+缓存：             Redis（可先用内存缓存，量上来再上 Redis）
+定时任务：        后端 cron（node-cron / APScheduler），或云平台定时任务
+部署：            VPS（DigitalOcean / Vultr）+ Nginx + Cloudflare CDN
+CDN / WAF：       Cloudflare（开 Proxied、Rate Limit、Bot Fight）
+统计：            Google Analytics 4
+错误监控：        Sentry（前后端各接一个项目）
+广告：            AdSense / Ezoic（先在页面预留广告位 div，审核通过后贴代码）
+邮件：            Resend / Amazon SES / SendGrid（发订阅告警）
+站点必须全站 HTTPS。
+
+
+【2】商业模式与阶段规划
+------------------------------------------------------------------------
+阶段一（MVP，本次开发范围）
+  - 全部功能免费开放
+  - 只做广告变现
+  - 邮件订阅仅做"演示级"能力，验证用户是否愿意留邮箱
+
+阶段二（验证有付费意向后）
+  - 免费版：3 个球员告警、每日一次汇总邮件
+  - 付费版：不限数量告警、实时推送、导出 CSV、去广告
+  - 收款优先评估 Paddle / Lemon Squeezy（对个人开发者比 Stripe 友好）
+
+阶段三
+  - 扩展欧洲五大联赛（英超、西甲、德甲、意甲、法甲）
+  - 增加球员级历史伤病数据库，做长期内容沉淀
+
+
+【3】硬性合规约束（开发必须遵守，违反会导致广告被封、法律风险）
+------------------------------------------------------------------------
+1. 数据只允许来自正规授权的第三方 API，严禁自写爬虫抓取 NBA 官网、
+   ESPN、Transfermarkt 等页面。
+2. 严禁使用球队 Logo、球员照片、赛事海报等受版权/商标保护的素材；
+   球员姓名、球队名称仅可用于事实性文字描述。
+3. 严禁任何赔率、盘口、"pick"、投注推荐相关内容与文案。
+4. 影响分（Impact Score）必须明确标注为"算法估算值"，不得表述为专业预测。
+5. 全站页面底部固定展示免责声明（文案见第 12 节）。
+6. 必须提供：隐私政策页、Cookie 政策页、免责声明页、联系我们页
+   （AdSense / Ezoic 审核硬性要求）。
+7. 用户邮箱等个人信息：仅用于发送告警邮件，提供一键退订；不得转售。
+8. 所有第三方 API Key 只允许存在后端环境变量中，前端代码不得出现。
+
+
+【4】数据源与 API 对接
+------------------------------------------------------------------------
+建议数据源（按阶段递进，MVP 只用第一个）：
+  主选：Balldontlie API（NBA 球员、球队、比赛基础数据，有免费层）
+  备选升级：SportsData.io（数据质量更高，付费，流量起来后再换）
+  不推荐起步阶段用 SportRadar（价格过高）
+
+需要的数据字段：
+  球员（players）
+    - player_id、姓名、所属球队、位置、球衣号、身高体重、是否现役
+  球队（teams）
+    - team_id、球队名、缩写、所在城市、分区
+  伤病（injuries）
+    - injury_id、player_id、状态（Out/Doubtful/Questionable/Probable）、
+      伤病部位或描述、官方报告时间、预计复出时间（若 API 提供）
+  赛季统计（season_stats）
+    - player_id、赛季、场均得分/篮板/助攻/上场分钟/出场场次、
+      投篮命中率、三分命中率、罚球命中率
+
+对接要求：
+  1. 后端统一封装 DataProvider 层，屏蔽不同 API 的字段差异，
+     后续换供应商只改这一层。
+  2. 所有外部请求必须设置超时（建议 10s）、失败重试（最多 2 次，指数退避）、
+     熔断（连续 5 次失败则暂停该数据源 5 分钟并返回缓存数据）。
+  3. 缓存策略：
+     伤病数据           缓存 15 分钟
+     球员基础信息       缓存 24 小时
+     赛季统计数据       缓存 24 小时
+     页面 HTML（SSR）   ISR 或页面级缓存 5-10 分钟
+  4. 登录 API 后台统计每日调用量，写入 api_usage_log 表，防止账单超支。
+  5. 若 API 挂掉，页面必须显示缓存内容 + 友好提示，不允许白屏。
+
+
+【5】页面清单与前端要求
+------------------------------------------------------------------------
+5.1 首页 / 仪表盘（/）
+  - 顶部：站点 Logo（自己设计，不可用 NBA 官方标识）、导航、
+    搜索框（输入球员姓名，支持模糊匹配与自动补全）
+  - 当日伤病汇总区：
+      按状态分组展示卡片：Out / Doubtful / Questionable / Probable
+      每张卡片：球员名、球队、位置、伤病描述、报告时间、
+                影响分（1-10）、详情链接
+  - 筛选器：
+      球队（下拉，30 支）
+      伤病状态（多选）
+      时间范围（今日 / 未来 7 天 / 历史记录）
+  - 排序：默认按影响分降序，可切换按更新时间
+  - 分页或"加载更多"，每页 20 条
+  - 广告位：列表中部插入一个横幅位（预留 div，见 5.7）
+
+5.2 球员详情页（/player/[slug]）
+  - 球员基础信息卡（姓名、球队、位置、球衣号）
+  - 当前伤病状态 + 最近一次官方更新时间
+  - 赛季场均数据（得分、篮板、助攻、上场分钟、出场场次、命中率）
+  - 【影响评估模块】
+      影响分 Impact Score（1-10），配一句说明"基于出场时间占比与
+      赛季贡献度的算法估算，非专业预测"
+      可视化：一个简单的水平条 / 环形图展示分值
+      同队受影响说明：列出该球员缺阵时，同位置队友的上场时间变化
+      （仅基于历史数据统计，不做推荐）
+  - 伤病时间线：按时间倒序展示历次状态变更（状态、时间、数据来源）
+  - "关注该球员"按钮 → 邮箱订阅入口
+  - 广告位：正文下方一个，侧边栏一个
+
+5.3 球队详情页（/team/[slug]）
+  - 球队当前伤停名单，按状态与影响分排序
+  - 球队剩余可用轮换人数统计（简单计数，不做深度分析）
+  - 该队全部历史伤病记录（分页）
+
+5.4 伤病列表总览页（/injuries）
+  - 全联盟伤病表格：球员、球队、状态、伤病描述、报告时间、
+    预计复出、影响分
+  - 支持排序、筛选、搜索（与首页逻辑复用）
+  - 该页是主要 SEO 落地页，需保证 SSR 输出完整 HTML
+
+5.5 订阅页（/subscribe）
+  - 免费版说明：最多关注 3 名球员，状态变更时发邮件
+  - 输入框：邮箱 + 选择关注的球员（搜索添加，最多 3 个）
+  - 提交后：发送确认邮件（double opt-in，必须做，否则邮件送达率差、
+    且不符合反垃圾邮件法规）
+  - 付费版区块：写"Coming soon"，收集意向邮箱（先不做支付）
+  - 订阅管理：邮件中的管理链接（免登录 token 链接）可修改/退订
+
+5.6 静态页面
+  - /privacy  隐私政策
+  - /terms    使用条款
+  - /disclaimer 免责声明
+  - /cookies  Cookie 政策
+  - /about    关于我们（说明数据来源、算法原理、联系方式）
+  - /contact  联系表单（防垃圾：加简单验证）
+
+5.7 SEO 与广告位规范
+  - 每个球员页、球队页动态生成 title / description / canonical
+    title 示例："[球员名] Injury Status & Fantasy Impact - [站点名]"
+  - 自动生成 sitemap.xml，分片（sitemap index），球员页数量多必须分片
+  - robots.txt：允许抓取公开页面，禁止抓取 /admin、/api、订阅管理页
+  - 结构化数据：球员页加 SportsPerson / Athlete 的 JSON-LD（可选，
+    但有利于富媒体展示）
+  - 广告位统一用带固定 id 的空 div，例如
+      <div id="ad-slot-top"></div>
+      <div id="ad-slot-mid"></div>
+      <div id="ad-slot-detail"></div>
+    审核通过后由运营在其中插入广告代码，开发阶段只需留位并可放占位文案
+  - 移动端优先，所有列表页在 375px 宽度下不得横向溢出
+  - 首屏加载目标：Lighthouse 移动端评分 ≥ 80
+
+
+【6】后端接口设计（REST，路径可自定，语义保持一致）
+------------------------------------------------------------------------
+公开接口（无需登录）：
+  GET  /api/players?q=keyword&limit=20        球员搜索（自动补全）
+  GET  /api/players/:id                       球员详情 + 当前伤病 + 赛季数据
+  GET  /api/injuries?status=&team=&range=&page= 伤病列表（支持筛选分页）
+  GET  /api/teams                             球队列表
+  GET  /api/teams/:id                         单队详情 + 伤停名单
+  GET  /api/players/:id/impact                单球员影响分（供前端单独取用）
+
+订阅接口：
+  POST /api/subscribe                         提交邮箱 + 关注球员 ID 列表
+                                              → 发送确认邮件
+  GET  /api/subscribe/confirm?token=          确认订阅（double opt-in）
+  GET  /api/subscribe/manage?token=           获取当前订阅信息
+  POST /api/subscribe/update                  修改关注列表 / 通知开关
+  GET  /api/subscribe/unsubscribe?token=      一键退订（GET 便于邮件内点击）
+  POST /api/subscribe/interest                付费版意向邮箱收集
+
+内部接口（需简单后台口令或 Basic Auth，不对公网开放）：
+  GET  /admin                                 简易后台页面
+  GET  /admin/stats                           订阅数、告警发送数、API 调用量
+  GET  /admin/logs                            告警发送日志（成功/失败）
+
+接口通用要求：
+  - 统一响应结构 { success, data, error }
+  - 全部接口做速率限制：单 IP 60 次/分钟，订阅接口 5 次/分钟
+  - 所有写接口校验邮箱格式、参数长度，防 SQL 注入与 XSS
+  - 订阅 token 使用不可猜测的随机串（≥32 位），不可用自增 ID
+
+
+【7】数据库表结构（建议）
+------------------------------------------------------------------------
+users
+  id                bigserial PK
+  email             varchar(255) UNIQUE NOT NULL
+  status            varchar(20)    confirmed / pending / unsubscribed
+  confirm_token     varchar(64)
+  manage_token      varchar(64)
+  notify_enabled    boolean default true
+  created_at        timestamp
+  confirmed_at      timestamp
+
+players
+  id                bigint PK（外部 API 的 player_id）
+  name              varchar(100)
+  team_id           bigint
+  position          varchar(30)
+  jersey_number     varchar(10)
+  is_active         boolean
+  updated_at        timestamp
+
+teams
+  id                bigint PK
+  name              varchar(100)
+  abbreviation      varchar(10)
+  city              varchar(60)
+
+injuries
+  id                bigserial PK
+  player_id         bigint
+  status            varchar(20)   OUT/DOUBTFUL/QUESTIONABLE/PROBABLE
+  body_part         varchar(60)
+  description       text
+  reported_at       timestamp
+  expected_return   timestamp null
+  source            varchar(50)
+  impact_score      numeric(4,2) null
+  created_at        timestamp
+  UNIQUE (player_id, status, reported_at)
+
+season_stats
+  id                bigserial PK
+  player_id         bigint
+  season            varchar(10)
+  games_played      int
+  min_per_game      numeric(6,2)
+  pts_per_game      numeric(6,2)
+  reb_per_game      numeric(6,2)
+  ast_per_game      numeric(6,2)
+  fg_pct            numeric(5,2)
+  fg3_pct           numeric(5,2)
+  ft_pct            numeric(5,2)
+  注：如需扩展五大联赛，再建 soccer_ 前缀的一套表，或统一为
+      sports / entities / events 通用模型（二期再做）
+
+subscriptions（用户与球员的关联）
+  id                bigserial PK
+  user_id           bigint
+  player_id         bigint
+  created_at        timestamp
+  UNIQUE (user_id, player_id)
+
+notify_log（告警发送日志）
+  id                bigserial PK
+  user_id           bigint
+  player_id         bigint
+  injury_id         bigint
+  channel           varchar(20)  email
+  status            varchar(20)  sent / failed
+  error_msg         text null
+  sent_at           timestamp
+
+api_usage_log
+  id                bigserial PK
+  provider          varchar(50)
+  endpoint          varchar(120)
+  status_code       int
+  cost_estimate     numeric(8,4) null
+  called_at         timestamp
+
+impact_snapshot（影响分历史快照，便于回溯与页面时间线）
+  id                bigserial PK
+  player_id         bigint
+  impact_score      numeric(4,2)
+  computed_at       timestamp
+  inputs_json       jsonb   // 记录计算时用到的原始指标，便于复现
+
+
+【8】影响分算法（MVP 版本，先简单可靠，不要上机器学习）
+------------------------------------------------------------------------
+目标：给一个 1-10 的分数，表示该球员缺阵对球队的影响程度。
+分数越高 = 影响越大。
+
+输入指标（全部来自赛季统计）：
+  A = 场均上场时间 min_per_game        （权重最高）
+  B = 场均得分 pts_per_game
+  C = 场均篮板 reb_per_game
+  D = 场均助攻 ast_per_game
+  E = 出场场次占比（本赛季出场场次 / 球队已赛场次）
+
+计算步骤：
+  1. 对全联盟所有现役球员，分别计算 A、B、C、D 四个指标的
+     百分位排名（0-100），记为 PA、PB、PC、PD。
+     目的：消除不同位置、不同量纲的差异。
+  2. 基础贡献分 base =
+        0.40 * PA + 0.25 * PB + 0.20 * PC + 0.15 * PD
+     （权重可按位置微调：后卫提高助攻权重，中锋提高篮板权重）
+  3. 出勤修正：availability = E（0-1 之间）
+  4. 球队依赖度修正：若该球员上场时间占全队总上场时间的比例超过 25%，
+     追加 +10% 加成，最高不超过 100。
+  5. 最终分数 = base * availability，再映射到 1-10 区间：
+        score = round(1 + 9 * (final / 100), 1)
+  6. 若伤病状态为 Out，分数保留原值；若为 Questionable / Doubtful，
+     按 0.6 系数（可配置）打折，表示"可能缺阵的期望影响"。
+  7. 结果写入 injuries.impact_score 与 impact_snapshot。
+
+工程要求：
+  - 权重、系数全部写在配置表或环境变量里，便于后续调参
+  - 每次计算必须保存 inputs_json，便于日后核验
+  - 页面任何展示影响分的位置，都必须紧跟一句说明：
+    "Algorithmic estimate based on minutes played and season contribution.
+     Not a prediction or professional advice."
+
+
+【9】定时任务
+------------------------------------------------------------------------
+任务 1：拉取伤病数据
+  频率：每 15 分钟一次
+  逻辑：调用数据源伤病接口 → 与 injuries 表对比 →
+        有新增或状态变化则写入新记录 → 触发告警队列
+  注意：只写"变化"，不要重复写入完全相同的数据
+
+任务 2：更新球员与球队基础数据
+  频率：每日一次（建议凌晨 UTC 03:00）
+
+任务 3：更新赛季统计数据
+  频率：每日一次（比赛日结束后，UTC 08:00）
+
+任务 4：重算影响分
+  频率：每日一次，或伤病数据发生变化后立即针对相关球员重算
+
+任务 5：发送告警邮件
+  频率：每 5 分钟扫描告警队列
+  逻辑：遍历 subscriptions 中关注了变化球员的用户 →
+        检查 notify_enabled → 用 SendGrid/Resend 发送 →
+        写入 notify_log（成功/失败都要记）
+  限制：同一用户同一球员同一状态变更，24 小时内只发一次，
+        防止刷屏与邮件投诉
+
+
+【10】非功能性要求
+------------------------------------------------------------------------
+1. 性能：单页接口 P95 < 800ms（缓存命中时 < 200ms）
+2. 可用性：第三方 API 不可用时，页面仍能从缓存展示数据
+3. 日志：后端输出结构化日志（JSON），保留 30 天
+4. 安全：
+   - 全部表单参数化查询，禁止字符串拼接 SQL
+   - 输出转义，防 XSS
+   - 后台 /admin 加 IP 白名单或 Basic Auth
+   - 全站 HTTPS，HTTP 强制跳转
+   - 服务器防火墙只开放 22 / 80 / 443
+5. 备份：数据库每日自动备份，保留 7 天，存到独立对象存储
+6. 环境变量清单（写进 .env.example 交付）：
+   DATA_PROVIDER=nba_api
+   NBA_API_KEY=
+   DATABASE_URL=
+   REDIS_URL=
+   EMAIL_PROVIDER=resend
+   EMAIL_API_KEY=
+   EMAIL_FROM=noreply@yourdomain.com
+   SITE_URL=https://yourdomain.com
+   ADMIN_TOKEN=
+   IMPACT_WEIGHT_MINUTES=0.40
+   IMPACT_WEIGHT_POINTS=0.25
+   IMPACT_WEIGHT_REBOUNDS=0.20
+   IMPACT_WEIGHT_ASSISTS=0.15
+   IMPACT_QUESTIONABLE_FACTOR=0.6
+7. 可观测：接入 Sentry，前端与后端分别上报；关键任务失败要能收到告警
+8. 国内/海外部署：服务器选美国或新加坡机房，Cloudflare 全站代理
+
+
+【11】开发排期建议（1 名开发者，约 3 周）
+------------------------------------------------------------------------
+第 1 周
+  - 数据库建表、数据源对接、定时任务 1 与 2 跑通
+  - 完成 /api/players、/api/injuries 接口
+第 2 周
+  - 首页、伤病列表页、球员详情页、球队详情页前端开发
+  - 影响分算法实现并接入页面
+  - SEO 基础：meta、sitemap、robots
+第 3 周
+  - 订阅模块（double opt-in、管理链接、退订）
+  - 告警任务与邮件发送
+  - 静态页、广告位预留、GA4 与 Sentry 接入
+  - 上线部署、Cloudflare 配置、全链路验收
+二期（额外 1-2 周）
+  - 付费版功能、五大联赛扩展
+
+【12】固定文案（开发直接使用，不要改措辞）
+------------------------------------------------------------------------
+页脚免责声明（全站固定展示）：
+  "All injury information is provided for informational purposes only.
+   Impact Scores are algorithmic estimates and are not guaranteed to be
+   accurate. This site is not affiliated with, endorsed by, or sponsored by
+   the NBA, any team, or any player. Nothing on this site constitutes betting,
+   medical, or professional advice."
+
+球员页影响分下方说明：
+  "Impact Score is an algorithmic estimate based on minutes played and
+   season contribution. It is not a prediction and should not be used as
+   professional or betting advice."
+
+订阅页说明：
+  "We only use your email address to send injury alerts for the players you
+   follow. You can unsubscribe at any time with one click."
+
+
+【13】验收标准（运营逐条打勾）
+------------------------------------------------------------------------
+[ ] 访问首页，当日伤病列表正常加载，状态分类正确
+[ ] 球员页显示赛季数据、影响分、时间线，且有算法说明文案
+[ ] 切换浏览器时区 / 语言环境，页面不出现乱码、不溢出
+[ ] 提交邮箱订阅，能收到确认邮件，点击后状态变 confirmed
+[ ] 手动改动测试球员伤病状态，5 分钟内能收到告警邮件
+[ ] 退订链接可用，退订后不再收到邮件
+[ ] 全站页面底部有免责声明，四张合规页面可访问
+[ ] sitemap.xml 可访问且包含球员页 URL
+[ ] 移动端 375px 无横向滚动条
+[ ] Lighthouse 移动端性能评分 ≥ 80
+[ ] GA4 能收到页面访问数据
+[ ] 人为断开数据源 API，页面仍正常显示缓存数据，不白屏
+[ ] 全站 HTTPS，无混合内容警告
+[ ] 广告位 div 存在但未填充时不影响页面布局
+
+
+【14】备选工具（本次不开发，二期评估，规格简述）
+------------------------------------------------------------------------
+工具 2：时区转换赛程工具（NBA Game Time Converter）
+  核心：自动识别访客时区，把 ET 时间转成本地时间，展示对阵与转播渠道，
+       支持导出 iCal / Google Calendar。
+  页面：赛程列表页、球队赛程页、日历订阅页。
+  接口：GET /api/schedule?team=&from=&to=
+  记录访客时区（不存储个人标识），前端用 Intl.DateTimeFormat 转换，
+  后端统一存 UTC。
+  合规：不提供任何直播流，只展示赛程与转播频道名称。
+
+工具 3：高阶统计对比工具（Player Stats Comparator）
+  核心：选 2-3 名球员对比，展示自算衍生指标（每 36 分钟数据、使用率、
+       真实命中率、助攻占比），柱状图对比，可分享链接。
+  接口：POST /api/compare 传入 player_ids，返回对比指标集合。
+  注意：衍生指标必须自己计算，不得直接搬运他人站点的付费数据。
+
+工具 4：Fantasy 阵容辅助（Lineup Advisor）
+  核心：用户输入阵容，输出伤病风险、背靠背风险、轮换风险的打分，
+       以及两名球员互换的估值对比。
+  合规：全程只出现 "Fantasy league planning" 表述，
+       禁止任何投注、赔率、"win money" 类文案。部分国家 DFS 属博彩，
+       上线前需按目标国家法规单独评估。
+
+工具 5：赛程密度与背靠背分析（Schedule Analyzer）
+  核心：标记球队背靠背、连续作战场次，给出未来两周赛程难度分，
+       以及裁判历史吹罚频率统计（仅历史数据汇总）。
+  注意：裁判数据仅做统计展示，不做"某裁判有利某队"的结论性表述。
+
+
+【15】交付物清单
+------------------------------------------------------------------------
+1. 本说明书（.txt）
+2. 关键词表（.csv）
+3. 数据库 DDL 脚本
+4. .env.example
+5. 接口文档（Swagger / Postman 集合）
+6. 部署说明（Nginx 配置、Cloudflare 配置步骤）
+
+========================================================================
+文档结束
+========================================================================

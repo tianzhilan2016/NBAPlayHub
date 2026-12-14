@@ -1,0 +1,11 @@
+# WorkBuddy 本地数据与记忆（非站点源码，不应公开）
+.workbuddy/
+
+# 本地验证临时输出
+verify.result.txt
+*.out
+*.tmp
+
+# 编辑器 / 系统文件
+.DS_Store
+Thumbs.db
