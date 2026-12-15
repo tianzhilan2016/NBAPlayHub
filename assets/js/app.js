@@ -115,14 +115,26 @@
   function curLang() {
     return global.I18N && global.I18N.lang === 'en' ? 'en' : 'zh';
   }
+  /* ESPN feeds have no Chinese names; zh-names.js resolves any English name
+     to a Chinese rendering (exact dictionary + phonetic fallback). */
+  function zhNames() { return global.ZH_NAMES || null; }
+  function zhName(name) {
+    var Z = zhNames();
+    return curLang() === 'zh' && Z ? Z.toZh(name) : String(name || '');
+  }
+  function zhShort(name) {
+    var Z = zhNames();
+    return curLang() === 'zh' && Z ? Z.toShort(name) : String(name || '');
+  }
   function pname(p) {
     if (!p) return '';
     if (typeof p === 'string') return p;
-    return curLang() === 'zh' ? (p.nameZh || p.name || '') : (p.name || '');
+    if (curLang() !== 'zh') return p.name || '';
+    return p.nameZh || zhName(p.name) || p.name || '';
   }
   function pshort(p) {
     if (!p) return '';
-    if (curLang() === 'zh') return p.shortZh || pname(p);
+    if (curLang() === 'zh') return p.shortZh || (zhNames() ? zhNames().toShort(p.name) : pname(p));
     // Drop generational suffixes so "Jaren Jackson Jr." shortens to "Jackson", not "Jr."
     var parts = String(p.name || '').replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i, '').trim().split(/\s+/);
     return parts[parts.length - 1];
@@ -132,9 +144,11 @@
     if (!q) return true;
     var s = q.toLowerCase();
     if (!p) return false;
+    var Z = zhNames();
     return String(p.name || '').toLowerCase().indexOf(s) >= 0
       || String(p.nameZh || '').indexOf(q) >= 0
       || String(p.shortZh || '').indexOf(q) >= 0
+      || (curLang() === 'zh' && Z && (Z.toZh(p.name).indexOf(q) >= 0 || Z.toShort(p.name).indexOf(q) >= 0))
       || String(p.team || '').toLowerCase().indexOf(s) >= 0
       || String(teamName(p.team) || '').indexOf(q) >= 0;
   }
@@ -929,6 +943,8 @@
     fmtMoney: fmtMoney, fmtMoneyFull: fmtMoneyFull, fmtPct: fmtPct, fmtNum: fmtNum, fmtDate: fmtDate,
     fmtDraft: fmtDraft, fmtHeight: fmtHeight, fmtWeight: fmtWeight, initials: initials,
     pname: pname, pshort: pshort, pmatch: pmatch, curLang: curLang,
+    zhName: zhName, zhShort: zhShort, navUrl: navUrl,
+    zhInjury: function (s) { var Z = zhNames(); return curLang() === 'zh' && Z ? Z.zhInjury(s) : String(s || ''); },
     teamName: teamName, posName: posName, posShort: posShort,
     statusColor: statusColor, statusPill: statusPill, MODULE: MODULE,
     icon: icon, brandMark: brandMark,

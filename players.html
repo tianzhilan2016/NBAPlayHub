@@ -46,7 +46,7 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -105,13 +105,15 @@
       return true;
     });
     var key = {
-      name: function (r) { return r.name; },
+      // Sort by the name actually shown, so zh mode orders Chinese names too.
+      name: function (r) { return U.pname(r); },
       team: function (r) { return r.team; },
       position: function (r) { return r.position; },
       jersey: function (r) { return String(r.jersey || ''); }
     }[state.sort];
+    var locale = U.curLang() === 'zh' ? 'zh-Hans-CN' : 'en';
     list.sort(function (a, b) {
-      var c = String(key(a)).localeCompare(String(key(b)), 'en', { numeric: true });
+      var c = String(key(a)).localeCompare(String(key(b)), locale, { numeric: true });
       return c || String(a.name).localeCompare(String(b.name));
     });
     return list;
@@ -121,7 +123,7 @@
     var detail = profiles.find(function (p) {
       return String(p.name).toLowerCase() === String(r.name).toLowerCase();
     });
-    var nameHtml = U.esc(r.nameZh && U.curLang() === 'zh' ? r.nameZh : r.name);
+    var nameHtml = U.esc(U.pname(r));
     if (detail) nameHtml = '<a href="' + U.esc(window.I18N.localizeUrl('player.html?id=' + detail.id)) + '">' + nameHtml + '</a>';
     return '<tr>' +
       '<td class="num">' + (idx + 1) + '</td>' +

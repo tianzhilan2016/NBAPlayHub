@@ -150,7 +150,7 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -437,15 +437,15 @@
           statCard(new Set(leagueInj.map(function (i) { return i.team; })).size, 'Teams affected')
         ],
         cols: [
-          { label: 'Player', strong: true, html: true, get: function (r) { return '<span title="' + U.esc(r.description || '') + '">' + U.esc(r.name) + '</span>'; } },
+          { label: 'Player', strong: true, html: true, get: function (r) { return '<span title="' + U.esc(r.description || '') + '">' + U.esc(U.pname(r)) + '</span>'; } },
           { label: 'Team', get: function (r) { return U.teamName(r.team); } },
           { label: 'Status', html: true, get: function (r) { return U.statusPill(r.status); } },
-          { label: 'Body part', get: function (r) { return U.esc(r.bodyPart); } },
+          { label: 'Body part', get: function (r) { return U.esc(U.zhInjury(r.bodyPart)); } },
           { label: 'Reported', get: function (r) { return U.fmtDate(r.reportedAt); } }
         ],
         rows: leagueInj.slice().sort(function (a, b) { return String(b.reportedAt).localeCompare(String(a.reportedAt)); }),
         latestTag: 'LATEST REPORT',
-        latestText: (latestLeague ? latestLeague.name + ' · ' + latestLeague.bodyPart + ' · ' + U.fmtDate(latestLeague.reportedAt) : ''),
+        latestText: (latestLeague ? U.zhName(latestLeague.name) + ' · ' + U.zhInjury(latestLeague.bodyPart) + ' · ' + U.fmtDate(latestLeague.reportedAt) : ''),
         latestIndex: 0,
         note: 'League-wide injury report refreshed from ESPN public feed. Player names and injury details are in English as published by the source.',
         href: 'injuries.html', linkLabel: 'Injury center'
@@ -539,7 +539,7 @@
       document.getElementById('kpi-detail-body').innerHTML = buildTable(cfg.cols, cfg.rows, cfg.latestIndex);
       document.getElementById('kpi-detail-note').textContent = I(cfg.note);
       var link = document.getElementById('kpi-detail-link');
-      link.href = cfg.href;
+      link.href = U.navUrl(cfg.href);
       document.getElementById('kpi-detail-link-label').textContent = I(cfg.linkLabel);
       document.getElementById('kpi-detail-link-arrow').innerHTML = U.icon('arrowRight', 13);
       detailOverlay.classList.add('open');

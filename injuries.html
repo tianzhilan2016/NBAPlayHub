@@ -33,7 +33,7 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -50,10 +50,10 @@
   function normalizeLeague(x) {
     return {
       playerId: null,
-      name: x.name || '',
+      name: U.pname(x),
       team: x.team || '',
       status: x.status || 'QUESTIONABLE',
-      bodyPart: x.bodyPart || 'Injury',
+      bodyPart: U.zhInjury(x.bodyPart) || I('Injury'),
       reportedAt: x.reportedAt || '',
       expectedReturn: x.expectedReturn || null,
       gamesMissed: null,

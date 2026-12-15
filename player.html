@@ -23,7 +23,7 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -69,7 +69,6 @@
     html += '<div class="detail-hero reveal">' +
       '<div class="detail-identity"><div class="detail-avatar">' + U.esc(U.initials(player.name)) + '</div>' +
         '<div><h1 style="font-size:clamp(30px,4vw,46px)">' + U.esc(U.pname(player)) + '</h1>' +
-          (U.curLang() === 'zh' ? '<div class="muted-sm" style="margin-top:6px;font-family:var(--font-mono);letter-spacing:0.06em">' + U.esc(player.name) + '</div>' : '') +
           '<div class="detail-chips"><span class="chip" title="' + U.esc(player.position) + '">' + U.esc(U.posName(player.position)) + '</span><span class="chip" title="' + U.esc(player.team) + '">' + U.esc(U.teamName(player.team)) + '</span><span class="chip">' + U.esc(U.fmtHeight(player.height)) + ' · ' + U.esc(U.fmtWeight(player.weight)) + '</span>' + U.statusPill(player.currentInjuryStatus) + '</div>' +
         '</div></div>' +
       '<div class="detail-kpis">' +

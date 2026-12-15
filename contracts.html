@@ -37,7 +37,7 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -57,7 +57,7 @@
     var max = Math.max.apply(null, contracts.map(function(c){return c.avgAnnual;}));
     var maxCount = contracts.filter(function(c){return c.type==='MAX'||c.type==='SUPER_MAX'||c.type==='ROOKIE_MAX'||c.type==='VETERAN_MAX';}).length;
     var kpis = [
-      {label:I('Total tracked value'),value:1,money:total,decimals:2,color:'var(--accent-violet)',sub:'Across '+contracts.length+I(' deals')},
+      {label:I('Total tracked value'),value:1,money:total,decimals:2,color:'var(--accent-violet)',sub:I('Across')+' '+contracts.length+I(' deals')},
       {label:I('Average annual'),value:1,money:avg,decimals:1,color:'var(--accent-cyan)',sub:I('Mean of contract averages')},
       {label:I('Highest annual'),value:1,money:max,decimals:1,color:'var(--accent-blue)',sub:I('Top salary in sample')},
       {label:I('Max-level deals'),value:maxCount,decimals:0,color:'var(--accent-amber)',sub:I('Including super max')}
