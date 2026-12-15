@@ -44,6 +44,7 @@ on:
     # commit is excluded so a refresh can never trigger another refresh.
     paths-ignore:
       - 'assets/data/data.json'
+      - 'assets/data/snapshot.js'
 
 permissions:
   contents: write            # needed to commit the refreshed data.json
@@ -74,8 +75,8 @@ jobs:
         run: |
           git config user.name  "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          if [ -n "$(git status --porcelain assets/data/data.json)" ]; then
-            git add assets/data/data.json
+          if [ -n "$(git status --porcelain assets/data/data.json assets/data/snapshot.js)" ]; then
+            git add assets/data/data.json assets/data/snapshot.js
             git commit -m "chore(data): refresh NBA snapshot $(date -u +%Y-%m-%d)"
             git push
             echo "Committed updated data.json."

@@ -17,6 +17,10 @@
     // When set, mock mode fetches this once at startup and swaps MOCK_DATA.
     // Set to '' to disable and always use the built-in seed in data.js.
     dataFile: 'assets/data/data.json',
+    // JS-wrapped copy of the same snapshot, used when fetch() is blocked
+    // (file:// pages and file-based preview panels). Generated alongside
+    // data.json by scripts/update-data.mjs.
+    snapshotFile: 'assets/data/snapshot.js',
     timeoutMs: 10000,
     headers: { 'Accept': 'application/json' },
     // Endpoint map — Phase 2 backend contract mirrors the JSON field names
@@ -306,9 +310,52 @@
          built-in seed from data.js. The site always renders.
      ------------------------------------------------------------------------- */
   var _dataReady = null;
+
+  function applySnapshot(json, source) {
+    if (json && Array.isArray(json.players) && json.players.length) {
+      global.MOCK_DATA = json;           // swap seed -> fresh snapshot
+      global.MOCK_DATA.__source = source;
+      return true;
+    }
+    return false;
+  }
+
+  /* file:// pages (and file-based preview panels) cannot fetch() a local JSON
+     file because of browser CORS rules, but a plain <script src> of a local
+     .js file is allowed — that is exactly how data.js/app.js already load.
+     The build emits a JS-wrapped copy of the same payload, so the site still
+     shows real data when opened directly from disk. */
+  function loadScriptSnapshot() {
+    return new Promise(function (resolve) {
+      try {
+        if (global.__NBA_SNAPSHOT__) { resolve(global.__NBA_SNAPSHOT__); return; }
+        var doc = global.document;
+        if (!API_CONFIG.snapshotFile || !doc || !doc.createElement || !doc.head) { resolve(null); return; }
+        var tag = doc.createElement('script');
+        tag.src = API_CONFIG.snapshotFile + '?v=' + Date.now();
+        tag.onload = function () { resolve(global.__NBA_SNAPSHOT__ || null); };
+        tag.onerror = function () { resolve(null); };
+        doc.head.appendChild(tag);
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  function fromScriptSnapshot() {
+    return loadScriptSnapshot().then(function (json) {
+      return applySnapshot(json, 'snapshot.js');
+    });
+  }
+
   function ensureDataReady() {
     if (_dataReady) return _dataReady;
     if (!API_CONFIG.dataFile || isRemote()) { _dataReady = Promise.resolve(); return _dataReady; }
+
+    // Avoid a guaranteed-to-fail fetch on file:// (and the CORS console noise).
+    if (global.location && global.location.protocol === 'file:') {
+      _dataReady = fromScriptSnapshot();
+      return _dataReady;
+    }
+
     var url = API_CONFIG.dataFile + '?v=' + Date.now(); // cache-bust each load
     _dataReady = fetch(url, { cache: 'no-store' })
       .then(function (res) {
@@ -316,16 +363,12 @@
         return res.json();
       })
       .then(function (json) {
-        if (json && Array.isArray(json.players) && json.players.length) {
-          global.MOCK_DATA = json;           // swap seed -> fresh snapshot
-          global.MOCK_DATA.__source = 'data.json';
-        }
-        return true;
+        return applySnapshot(json, 'data.json');
       })
       .catch(function (err) {
-        // Non-fatal: keep the built-in seed. Log once for debugging.
-        if (global.console) console.warn('[data] snapshot unavailable, using built-in seed:', err.message);
-        return false;
+        // Non-fatal: try the script-tag snapshot, then keep the built-in seed.
+        if (global.console) console.warn('[data] snapshot fetch failed, trying script snapshot:', err.message);
+        return fromScriptSnapshot();
       });
     return _dataReady;
   }
