@@ -152,6 +152,12 @@
     // are NOT in the 30-player `players` table and must render without it.
     leagueInjuries: [],
 
+    // Full league directory (Scheme A). Populated by scripts/update-data.mjs
+    // from the 30 ESPN team roster feeds. Empty in the seed on purpose: the
+    // player index falls back to the curated tracked roster when unavailable.
+    // Rows are self-contained (name/team/position/jersey/status/salary).
+    leaguePlayers: [],
+
     transactions: [
       { id: 'tr-001', playerId: 'anthony-edwards', type: 'DRAFT', date: '2020-11-18', fromTeam: null, toTeam: 'MIN', season: '2020-21', details: 'Selected 1st overall in the 2020 NBA Draft.', assetsInvolved: [], timeline: [{ team: 'MIN', start: '2020', end: 'Present', ppg: 23.9, sign: 'DRAFT' }] },
       { id: 'tr-002', playerId: 'anthony-edwards', type: 'EXTENSION', date: '2024-07-01', fromTeam: 'MIN', toTeam: 'MIN', season: '2024-25', details: 'Five-year rookie maximum extension signed.', assetsInvolved: [], timeline: [] },

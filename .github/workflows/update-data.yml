@@ -17,6 +17,9 @@
 #   - ESPN public injuries feed (key-free) -> league-wide injury board,
 #     refreshed each run. browser-like UA required; on failure the previous
 #     successful leagueInjuries snapshot is retained.
+#   - ESPN team roster feeds (key-free, 30 teams) -> full league player
+#     directory used by the player index. On failure the previous good
+#     leaguePlayers snapshot is retained.
 #   - Curated 10-player dashboard / contracts / transactions stay in the seed.
 #
 # Schedule notes:

@@ -20,6 +20,9 @@
                               plan; the script skips them and says so.
      - ESPN injuries is a separate, key-free feed. If it fails, the previous
                               successful leagueInjuries snapshot is retained.
+     - ESPN team rosters (30 feeds, key-free) build the full league player
+                              directory; on failure the previous leaguePlayers
+                              snapshot is retained.
 
    Usage
      BALLDONTLIE_API_KEY=xxxx node scripts/update-data.mjs
@@ -38,6 +41,13 @@ const API_BASE = 'https://api.balldontlie.io/v1';
 const API_KEY = process.env.BALLDONTLIE_API_KEY || process.env.BDL_KEY || '';
 // ESPN public injuries feed — no API key, but needs a browser-like User-Agent.
 const ESPN_INJURIES_URL = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries';
+// ESPN roster feed is also key-free. 30 team abbreviations as used by ESPN;
+// note these differ slightly from the curated seed codes (GS vs GSW, UTAH vs UTA).
+const ESPN_TEAMS = ['ATL','BOS','BKN','CHA','CHI','CLE','DAL','DEN','DET','GS','HOU',
+  'IND','LAC','LAL','MEM','MIA','MIL','MIN','NO','NY','OKC','ORL','PHI','PHX','POR',
+  'SAC','SA','TOR','UTAH','WSH'];
+const ESPN_ROSTER_URL = (abbr) =>
+  'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/' + abbr + '/roster';
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 // NBA season is the starting year; 2026 -> 2026-27. Override via env if needed.
 const SEASON = parseInt(process.env.NBA_SEASON || '2026', 10);
@@ -163,6 +173,93 @@ function readPreviousLeagueInjuries() {
   } catch (e) {
     return [];
   }
+}
+
+/* ---- ESPN league-wide rosters ------------------------------------------
+   The player index page shows every player in the league. ESPN publishes one
+   roster endpoint per team; on the Actions runner (outside CN) these are all
+   reachable without an API key. Both response shapes are handled: the compact
+   one (athletes[].status.abbreviation) and the full one (athletes[].injuries,
+   .contract.salary). Only fields that actually exist are written — no invented
+   names, no fabricated stats. */
+
+function readPreviousLeaguePlayers() {
+  try {
+    const prev = JSON.parse(fs.readFileSync(OUT_FILE, 'utf8'));
+    return Array.isArray(prev.leaguePlayers) ? prev.leaguePlayers : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+async function fetchEspnRoster(abbr) {
+  const res = await fetch(ESPN_ROSTER_URL(abbr), {
+    headers: { 'User-Agent': BROWSER_UA, 'Accept': 'application/json, text/plain, */*' },
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const ctype = res.headers.get('content-type') || '';
+  if (ctype && ctype.indexOf('json') === -1) throw new Error('NON_JSON_RESPONSE');
+  const json = await res.json();
+  const athletes = Array.isArray(json.athletes) ? json.athletes : [];
+  if (!athletes.length) throw new Error('EMPTY_ROSTER');
+
+  return athletes.map((a) => {
+    const pos = a.position || {};
+    const st = a.status || {};
+    const name = a.displayName || a.fullName ||
+      [a.firstName, a.lastName].filter(Boolean).join(' ');
+    // Injury designation: full feed carries a.injuries[]; compact feed has
+    // status.abbreviation (Active). Normalise to the app's status enum.
+    const latestInjury = Array.isArray(a.injuries) && a.injuries.length
+      ? a.injuries[a.injuries.length - 1] : null;
+    let status = String((latestInjury && latestInjury.status) || st.abbreviation || 'ACTIVE').toUpperCase();
+    if (status === 'ACTIVE' || status === 'HEALTHY') status = 'HEALTHY';
+    else if (/OUT|IR/.test(status)) status = 'OUT';
+    else if (/DOUBT/.test(status)) status = 'DOUBTFUL';
+    else if (/DAY.?TO.?DAY|GTD/.test(status)) status = 'DAY_TO_DAY';
+    else if (/QUESTION/.test(status)) status = 'QUESTIONABLE';
+    else if (/PROBABLE/.test(status)) status = 'PROBABLE';
+    else status = 'QUESTIONABLE';
+
+    // Base salary for the current season when ESPN exposes it (optional).
+    let salary = null;
+    if (a.contract && typeof a.contract.salary === 'number') salary = a.contract.salary;
+    else if (Array.isArray(a.contracts) && a.contracts.length) {
+      const cur = a.contracts.find((c) => c.season && c.season.year === SEASON + 1);
+      if (cur && typeof cur.salary === 'number') salary = cur.salary;
+    }
+    return {
+      id: 'espn-' + (a.id || String(name).replace(/\s+/g, '-').toLowerCase()),
+      name: name,
+      team: (json.team && json.team.abbreviation) || abbr,
+      position: pos.abbreviation || '',
+      jersey: a.jersey == null ? '' : String(a.jersey),
+      status: status,
+      salary: salary && salary > 0 ? salary : null,
+      source: 'ESPN'
+    };
+  }).filter((r) => r.name);
+}
+
+async function fetchLeagueRosters() {
+  const rows = [];
+  let failed = 0;
+  // Small concurrent batches keep the run quick without hammering ESPN.
+  for (let i = 0; i < ESPN_TEAMS.length; i += 6) {
+    const batch = ESPN_TEAMS.slice(i, i + 6);
+    const results = await Promise.allSettled(batch.map(fetchEspnRoster));
+    results.forEach((r, idx) => {
+      if (r.status === 'fulfilled' && r.value.length) rows.push(...r.value);
+      else {
+        failed++;
+        log('roster ' + batch[idx] + ' failed: ' +
+          (r.status === 'rejected' ? r.reason.message : 'empty'));
+      }
+    });
+  }
+  if (!rows.length) throw new Error('ALL_ROSTERS_FAILED');
+  return { rows, failed };
 }
 
 async function main() {
@@ -291,6 +388,23 @@ async function main() {
       (e.status ? 'HTTP ' + e.status : e.message) + (kept.length ? '; kept ' + kept.length + ' previous rows' : ''));
   }
 
+  // ---- 4b. League rosters: every player on all 30 teams (ESPN, key-free) ----
+  // Feeds the player index page. On failure the previous good snapshot is kept,
+  // so the directory never goes empty after a temporary ESPN outage.
+  try {
+    const { rows, failed } = await fetchLeagueRosters();
+    data.leaguePlayers = rows;
+    liveMode = true;
+    note('leaguePlayers', 'ok',
+      rows.length + ' players / ' + (ESPN_TEAMS.length - failed) + ' teams' +
+      (failed ? ' (' + failed + ' teams failed)' : ''));
+  } catch (e) {
+    const kept = readPreviousLeaguePlayers();
+    data.leaguePlayers = kept;
+    note('leaguePlayers', kept.length ? 'keep-last' : 'fallback',
+      e.message + (kept.length ? '; kept ' + kept.length + ' previous rows' : ''));
+  }
+
   // Strip internal join keys so they never reach the front end.
   const stripBdl = (rows) => (rows || []).forEach((r) => { delete r._bdlId; });
   stripBdl(data.players);
@@ -300,9 +414,9 @@ async function main() {
   data.meta = Object.assign({}, data.meta, {
     lastUpdated: new Date().toISOString(),
     dataMode: liveMode ? 'LIVE-MERGED' : 'SEED-SNAPSHOT',
-    source: 'BALLDONTLIE API + ESPN injuries + curated seed',
+    source: 'BALLDONTLIE API + ESPN injuries & rosters + curated seed',
     season: SEASON + '-' + String((SEASON + 1) % 100).padStart(2, '0'),
-    note: 'Per-game numbers refreshed from BALLDONTLIE where available; the league-wide injury board comes from the ESPN public feed; identity, Chinese names, the 10 tracked injuries, contracts and transactions remain curated. Not official NBA data.'
+    note: 'Per-game numbers refreshed from BALLDONTLIE where available; the league-wide injury board and the 30-team player directory come from ESPN public feeds; identity, Chinese names, the 10 tracked injuries, contracts and transactions remain curated. Not official NBA data.'
   });
   data.syncReport = report;
 

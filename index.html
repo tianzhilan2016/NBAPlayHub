@@ -79,7 +79,7 @@
   <!-- ================= MODULES ================= -->
   <section class="section">
     <div class="section-head reveal">
-      <div><div class="eyebrow" data-i18n="Four dimensions">Four dimensions</div><h2 style="margin-top:10px" data-i18n="One connected profile">One connected profile</h2></div>
+      <div><h2 style="margin-top:10px" data-i18n="One connected profile">One connected profile</h2></div>
       <p class="muted-sm" style="max-width:320px" data-i18n="Each module carries its own signal. Together they answer what a single stat line cannot.">Each module carries its own signal. Together they answer what a single stat line cannot.</p>
     </div>
     <div class="grid-4" id="module-grid"></div>
@@ -87,14 +87,14 @@
 
   <!-- ================= KPI ================= -->
   <section class="section">
-    <div class="section-head reveal"><div><div class="eyebrow" data-i18n="League snapshot">League snapshot</div><h2 style="margin-top:10px" data-i18n="League at a glance">League at a glance</h2></div><span class="muted-sm" data-i18n="Snapshot · 2026-12-12 · not live">Snapshot · 2026-12-12 · not live</span></div>
+    <div class="section-head reveal"><div><h2 style="margin-top:10px" data-i18n="League at a glance">League at a glance</h2></div><span class="muted-sm" data-i18n="Snapshot · 2026-12-12 · not live">Snapshot · 2026-12-12 · not live</span></div>
     <div class="kpi-row reveal" id="kpi-row"></div>
   </section>
 
   <!-- ================= FEATURED PLAYERS ================= -->
   <section class="section">
     <div class="section-head reveal">
-      <div><div class="eyebrow" data-i18n="Featured profiles">Featured profiles</div><h2 style="margin-top:10px" data-i18n="Start with the headliners">Start with the headliners</h2></div>
+      <div><h2 style="margin-top:10px" data-i18n="Start with the headliners">Start with the headliners</h2></div>
       <a href="players.html" class="btn btn-ghost btn-sm"><span data-i18n="View all players">View all players</span> <span id="all-arrow"></span></a>
     </div>
     <div class="grid-3" id="featured-grid"></div>
@@ -103,7 +103,7 @@
   <!-- ================= CROSS INSIGHT ================= -->
   <section class="section">
     <div class="section-head reveal">
-      <div><div class="eyebrow" data-i18n="Cross insight · 01">Cross insight · 01</div><h2 style="margin-top:10px" data-i18n="Contract risk card">Contract risk card</h2></div>
+      <div><h2 style="margin-top:10px" data-i18n="Contract risk card">Contract risk card</h2></div>
       <a href="compare.html" class="btn btn-ghost btn-sm"><span data-i18n="Open comparison">Open comparison</span> <span id="cmp-arrow"></span></a>
     </div>
     <div class="card panel reveal" style="padding:0;overflow:hidden">
@@ -117,7 +117,7 @@
 
   <section class="section reveal">
     <div class="card" style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
-      <div style="flex:1;min-width:260px"><div class="eyebrow" data-i18n="Data statement">Data statement</div><p style="font-size:13px;color:var(--text-secondary);margin-top:12px;line-height:1.7"><span data-i18n="Player identity, production and contract figures are compiled from public reporting. Data as of">Player identity, production and contract figures are compiled from public reporting. Data as of</span> <b class="mono" style="color:var(--text-primary)">2026-12-12</b> <span data-i18n="and is not live. Injury designations follow the cited public reports. Not official NBA data. See">and is not live. Injury designations follow the cited public reports. Not official NBA data. See</span> <a href="methodology.html" style="color:var(--accent-cyan)" data-i18n="Methodology">Methodology</a> <span data-i18n="and">and</span> <a href="disclaimer.html" style="color:var(--accent-cyan)" data-i18n="Disclaimer">Disclaimer</a>.</p></div>
+      <div style="flex:1;min-width:260px"><p style="font-size:13px;color:var(--text-secondary);margin-top:12px;line-height:1.7"><span data-i18n="Player identity, production and contract figures are compiled from public reporting. Data as of">Player identity, production and contract figures are compiled from public reporting. Data as of</span> <b class="mono" style="color:var(--text-primary)">2026-12-12</b> <span data-i18n="and is not live. Injury designations follow the cited public reports. Not official NBA data. See">and is not live. Injury designations follow the cited public reports. Not official NBA data. See</span> <a href="methodology.html" style="color:var(--accent-cyan)" data-i18n="Methodology">Methodology</a> <span data-i18n="and">and</span> <a href="disclaimer.html" style="color:var(--accent-cyan)" data-i18n="Disclaimer">Disclaimer</a>.</p></div>
       <a href="about.html" class="btn btn-ghost btn-sm"><span data-i18n="How this works">How this works</span></a>
     </div>
   </section>
@@ -133,7 +133,6 @@
     <div class="kpi-detail-head">
       <div class="kpi-detail-icon" id="kpi-detail-icon"></div>
       <div class="kpi-detail-heading">
-        <div class="eyebrow" id="kpi-detail-eyebrow"></div>
         <h2 id="kpi-detail-title"></h2>
         <p class="muted-sm" id="kpi-detail-sub"></p>
       </div>
@@ -265,6 +264,11 @@
     var leagueInj = await window.DataService.getLeagueInjuries();
     var leagueOut = leagueInj.filter(function (i) { return i.status === 'OUT'; }).length;
     var latestLeague = leagueInj.slice().sort(function (a, b) { return String(b.reportedAt).localeCompare(String(a.reportedAt)); })[0] || null;
+    // Module-card figures must match the data on the pages they link to.
+    var leaderStats = await window.DataService.getLeaderSeasonStats();
+    var leaderCts = await window.DataService.getLeaderContracts();
+    var moves = await window.DataService.getLeagueMoves();
+    var picks = await window.DataService.getDraftPicks();
     var kpis = [
       { key:'players', label:I('Tracked players'), value:dash.playerCount, sub:I('Across all positions'), color:'var(--accent-cyan)', decimals:0 },
       { key:'injuries', label:I('Current injuries'), value:(leagueInj.length || dash.injuredCount), sub:'<b>' + (leagueInj.length ? leagueOut : dash.outCount) + '</b> ' + I('listed OUT'), color:'var(--accent-rose)', decimals:0 },
@@ -353,11 +357,18 @@
     var transactions = await window.DataService.getTransactions();
     var contracts = await window.DataService.getContracts();
 
+    // Mirror the headline counts used on the four linked pages so the module
+    // cards never disagree with the data a visitor sees after clicking through.
+    var meta = await window.DataService.getMeta();
+    var seasonNow = (meta && meta.season) || '2026-27';
+    var seasonEvents = transactions.filter(function (t) { return t.season === seasonNow; }).length
+      + moves.filter(function (m) { return m.season === seasonNow; }).length
+      + picks.filter(function (d) { return d.season === seasonNow; }).length;
     renderModules({
-      stats: stats.length,
-      contracts: U.fmtMoney(dash.totalContractValue, 2),
-      injury: (injuries.length < 10 ? '0' : '') + injuries.length,
-      transactions: transactions.length
+      stats: leaderStats.length,
+      contracts: U.fmtMoney(leaderCts.reduce(function (s, c) { return s + c.totalValue; }, 0), 2),
+      injury: leagueInj.length || injuries.length,
+      transactions: seasonEvents
     });
 
     var playerById = {};
@@ -517,7 +528,6 @@
       if (!cfg) return;
       detailModal.style.setProperty('--detail-color', cfg.color);
       document.getElementById('kpi-detail-icon').innerHTML = U.icon(cfg.icon, 22);
-      document.getElementById('kpi-detail-eyebrow').textContent = I(cfg.eyebrow);
       document.getElementById('kpi-detail-title').textContent = I(cfg.title);
       document.getElementById('kpi-detail-sub').textContent = I(cfg.sub);
       document.getElementById('kpi-detail-stats').innerHTML = cfg.stats.join('');

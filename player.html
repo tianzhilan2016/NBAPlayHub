@@ -31,10 +31,9 @@
   var id = U.getQuery('id') || 'anthony-edwards';
 
   function panelHead(num, label, iconName, color, right) {
-    var moduleKeys = ['', 'MODULE 01 · CAREER & SEASON STATS', 'MODULE 02 · SALARY & CONTRACT', 'MODULE 03 · INJURY STATUS & HISTORY', 'MODULE 04 · TRANSACTIONS & TEAMS'];
     return '<div class="module-panel-head"><div class="module-panel-title" style="--module-color:' + color + '">' +
       '<span class="mpi">' + U.icon(iconName,16) + '</span><h2>' + I(label) + '</h2></div>' +
-      '<span class="module-index">' + I(moduleKeys[num]) + (right ? ' · ' + right : '') + '</span></div>';
+      (right ? '<span class="module-index">' + right + '</span>' : '') + '</div>';
   }
 
   function tableShell(head, body, foot, scrollable, extraClass) {

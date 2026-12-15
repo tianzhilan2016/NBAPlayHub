@@ -84,7 +84,6 @@
     document.title = I(page.title) + ' — ' + I('Player Hub');
     root.innerHTML =
       '<div class="reveal" style="max-width:820px">' +
-        '<div class="eyebrow">' + I(page.eyebrow) + '</div>' +
         '<h1 style="margin-top:14px;font-size:clamp(32px,4vw,50px)">' + I(page.title) + '</h1>' +
         '<p class="text-secondary" style="margin-top:18px;font-size:16px;line-height:1.7">' + I(page.intro) + '</p>' +
       '</div>' +

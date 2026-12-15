@@ -26,6 +26,7 @@
       player: function (id) { return '/players/' + encodeURIComponent(id); },
       injuries: '/injuries',
       leagueInjuries: '/league-injuries',
+      leaguePlayers: '/league-players',
       transactions: '/transactions',
       leagueMoves: '/league-moves',
       draftPicks: '/draft-picks',
@@ -120,6 +121,16 @@
       var rows = isRemote()
         ? await request(API_CONFIG.endpoints.leagueInjuries)
         : clone(global.MOCK_DATA.leagueInjuries || []);
+      return Array.isArray(rows) ? rows : [];
+    },
+
+    // Full league directory: every player on all 30 ESPN rosters (Scheme A
+    // snapshot). Returns [] when not generated yet; the player index falls
+    // back to the curated tracked roster in that case.
+    async getLeaguePlayers() {
+      var rows = isRemote()
+        ? await request(API_CONFIG.endpoints.leaguePlayers)
+        : clone(global.MOCK_DATA.leaguePlayers || []);
       return Array.isArray(rows) ? rows : [];
     },
 

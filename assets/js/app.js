@@ -147,7 +147,10 @@
     LAC: '快船', LAL: '湖人', MEM: '灰熊', MIA: '热火', MIL: '雄鹿', MIN: '森林狼',
     NOP: '鹈鹕', NYK: '尼克斯', OKC: '雷霆', ORL: '魔术', PHI: '76人', PHX: '太阳',
     POR: '开拓者', SAC: '国王', SAS: '马刺', TOR: '猛龙', UTA: '爵士', WAS: '奇才',
-    SEA: '超音速', NJN: '篮网', NOH: '鹈鹕', VAN: '灰熊', CHH: '黄蜂'
+    SEA: '超音速', NJN: '篮网', NOH: '鹈鹕', VAN: '灰熊', CHH: '黄蜂',
+    // ESPN feed abbreviations (leagueInjuries / leaguePlayers) differ from the
+    // curated seed codes above; map them so Chinese UI never leaks raw codes.
+    GS: '勇士', NO: '鹈鹕', NY: '尼克斯', SA: '马刺', UTAH: '爵士', WSH: '奇才'
   };
   var POS_ZH = {
     PG: '控球后卫', SG: '得分后卫', SF: '小前锋', PF: '大前锋', C: '中锋',
