@@ -262,6 +262,139 @@ async function fetchLeagueRosters() {
   return { rows, failed };
 }
 
+/* ---- ESPN league scoring leaders (top 100) -----------------------------
+   Feeds the career-data page (charts + table). Key-free, but only reachable
+   outside CN, so it runs on the Actions runner. Only fields present in the
+   feed are written; Chinese names come from the curated top-20 pool where
+   available, otherwise the row carries its own English name. */
+
+const ESPN_SEASON_STATS_URL = (seasonYear) =>
+  'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete' +
+  '?region=us&lang=en&contentorigin=espn&isqualified=true&page=1&limit=100' +
+  '&sort=offensive.avgPoints:desc&season=' + seasonYear + '&seasontype=2';
+
+const STAT_FALLBACK_NAMES = {
+  general: ['gamesPlayed','avgMinutes','avgFouls','flagrantFouls','technicalFouls','ejections','doubleDouble','tripleDouble','minutes','rebounds','fouls','avgRebounds'],
+  offensive: ['avgPoints','avgFieldGoalsMade','avgFieldGoalsAttempted','fieldGoalPct','avgThreePointFieldGoalsMade','avgThreePointFieldGoalsAttempted','threePointFieldGoalPct','avgFreeThrowsMade','avgFreeThrowsAttempted','freeThrowPct','avgAssists','avgTurnovers','points','fieldGoalsMade','fieldGoalsAttempted','threePointFieldGoalsMade','threePointFieldGoalsAttempted','freeThrowsMade','freeThrowsAttempted','assists','turnovers'],
+  defensive: ['avgSteals','avgBlocks','steals','blocks']
+};
+
+function slugifyName(name) {
+  return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+function foldName(name) {
+  return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function readPreviousLeagueSeasonStats() {
+  try {
+    const prev = JSON.parse(fs.readFileSync(OUT_FILE, 'utf8'));
+    return Array.isArray(prev.leagueSeasonStats) ? prev.leagueSeasonStats : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+async function fetchEspnSeasonStats(scoringLeaders) {
+  const seasonLabel = SEASON + '-' + String((SEASON + 1) % 100).padStart(2, '0');
+  const res = await fetch(ESPN_SEASON_STATS_URL(SEASON + 1), {
+    headers: { 'User-Agent': BROWSER_UA, 'Accept': 'application/json, text/plain, */*' },
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const ctype = res.headers.get('content-type') || '';
+  if (ctype.indexOf('json') === -1) throw new Error('NON_JSON_RESPONSE');
+  const raw = await res.json();
+  const athletes = Array.isArray(raw.athletes) ? raw.athletes : [];
+  if (!athletes.length) throw new Error('EMPTY_STATS');
+
+  const catNames = {};
+  (raw.categories || []).forEach((c) => { catNames[c.name] = c.names; });
+
+  const zhBySlug = new Map();
+  const zhByFold = new Map();
+  (scoringLeaders || []).forEach((p) => {
+    if (!p) return;
+    if (p.id) zhBySlug.set(p.id, p);
+    zhByFold.set(foldName(p.name), p);
+  });
+
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const r3 = (v) => Math.round(v * 1000) / 1000;
+
+  const rows = athletes.map((entry) => {
+    const a = entry.athlete || {};
+    const byCat = {};
+    (entry.categories || []).forEach((c) => { byCat[c.name] = c.values || []; });
+    const stat = (cat, key) => {
+      const names = (catNames[cat] && catNames[cat].length ? catNames[cat] : STAT_FALLBACK_NAMES[cat]) || [];
+      const idx = names.indexOf(key);
+      if (idx < 0) return null;
+      const vals = byCat[cat] || [];
+      if (idx >= vals.length) return null;
+      const num = Number(vals[idx]);
+      return Number.isFinite(num) ? num : null;
+    };
+
+    const displayName = a.displayName || [a.firstName, a.lastName].filter(Boolean).join(' ');
+    if (!displayName) return null;
+    const slug = a.slug || slugifyName(displayName);
+    const known = zhBySlug.get(slug) || zhByFold.get(foldName(displayName));
+    const playerId = known ? known.id : slug;
+
+    const gp = stat('general', 'gamesPlayed');
+    const mpg = stat('general', 'avgMinutes');
+    const rpg = stat('general', 'avgRebounds');
+    const ppg = stat('offensive', 'avgPoints');
+    const apg = stat('offensive', 'avgAssists');
+    const tov = stat('offensive', 'avgTurnovers');
+    const spg = stat('defensive', 'avgSteals');
+    const bpg = stat('defensive', 'avgBlocks');
+    const fgPctRaw = stat('offensive', 'fieldGoalPct');
+    const fg3PctRaw = stat('offensive', 'threePointFieldGoalPct');
+    const ftPctRaw = stat('offensive', 'freeThrowPct');
+    const pts = stat('offensive', 'points');
+    const fga = stat('offensive', 'fieldGoalsAttempted');
+    const fta = stat('offensive', 'freeThrowsAttempted');
+    let tsPct = null;
+    if (pts != null && fga != null && fta != null && (fga + 0.44 * fta) > 0) {
+      tsPct = r3(pts / (2 * (fga + 0.44 * fta)));
+    }
+
+    const team = a.teamShortName || (Array.isArray(a.teams) && a.teams[0] && a.teams[0].abbreviation) || '';
+    const pos = (a.position && a.position.abbreviation) || '';
+
+    return {
+      playerId,
+      name: displayName,
+      nameZh: known ? (known.nameZh || '') : '',
+      shortZh: known ? (known.shortZh || '') : '',
+      team,
+      position: pos,
+      season: seasonLabel,
+      gp: gp == null ? null : Math.round(gp),
+      gs: null, // ESPN's aggregate feed does not publish games started
+      mpg: mpg == null ? null : r1(mpg),
+      ppg: ppg == null ? null : r1(ppg),
+      rpg: rpg == null ? null : r1(rpg),
+      apg: apg == null ? null : r1(apg),
+      spg: spg == null ? null : r1(spg),
+      bpg: bpg == null ? null : r1(bpg),
+      tov: tov == null ? null : r1(tov),
+      fgPct: fgPctRaw == null ? null : r3(fgPctRaw / 100),
+      fg3Pct: fg3PctRaw == null ? null : r3(fg3PctRaw / 100),
+      ftPct: ftPctRaw == null ? null : r3(ftPctRaw / 100),
+      tsPct: tsPct,
+      source: 'ESPN'
+    };
+  }).filter((r) => r && r.ppg != null && r.team);
+
+  if (!rows.length) throw new Error('EMPTY_ROWS');
+  return rows;
+}
+
 async function main() {
   const seed = loadSeed();
   // structuredClone is available in Node 17+; fall back to JSON round-trip.
@@ -403,6 +536,28 @@ async function main() {
     data.leaguePlayers = kept;
     note('leaguePlayers', kept.length ? 'keep-last' : 'fallback',
       e.message + (kept.length ? '; kept ' + kept.length + ' previous rows' : ''));
+  }
+
+  // ---- 4c. League season stats: top-100 scorers (ESPN, key-free) ----
+  // Feeds the career-data page. On failure the previous good snapshot is kept.
+  try {
+    const rows = await fetchEspnSeasonStats(data.scoringLeaders || []);
+    // Carry over games-started values that exist in earlier snapshots/seed
+    // (ESPN's aggregate feed doesn't publish GS).
+    const seasonLabel = SEASON + '-' + String((SEASON + 1) % 100).padStart(2, '0');
+    const gsMap = new Map();
+    readPreviousLeagueSeasonStats().concat(data.leaderSeasonStats || []).forEach((r) => {
+      if (r && r.gs != null && r.season === seasonLabel) gsMap.set(r.playerId, r.gs);
+    });
+    rows.forEach((r) => { if (r.gs == null && gsMap.has(r.playerId)) r.gs = gsMap.get(r.playerId); });
+    data.leagueSeasonStats = rows;
+    liveMode = true;
+    note('leagueSeasonStats', 'ok', rows.length + ' scorers from ESPN');
+  } catch (e) {
+    const kept = readPreviousLeagueSeasonStats();
+    data.leagueSeasonStats = kept;
+    note('leagueSeasonStats', kept.length ? 'keep-last' : 'fallback',
+      (e.status ? 'HTTP ' + e.status : e.message) + (kept.length ? '; kept ' + kept.length + ' previous rows' : ''));
   }
 
   // Strip internal join keys so they never reach the front end.

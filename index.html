@@ -265,7 +265,8 @@
     var leagueOut = leagueInj.filter(function (i) { return i.status === 'OUT'; }).length;
     var latestLeague = leagueInj.slice().sort(function (a, b) { return String(b.reportedAt).localeCompare(String(a.reportedAt)); })[0] || null;
     // Module-card figures must match the data on the pages they link to.
-    var leaderStats = await window.DataService.getLeaderSeasonStats();
+    var leagueStats = await window.DataService.getLeagueSeasonStats();
+    var leaderStats = leagueStats.length ? leagueStats : await window.DataService.getLeaderSeasonStats();
     var leaderCts = await window.DataService.getLeaderContracts();
     var moves = await window.DataService.getLeagueMoves();
     var picks = await window.DataService.getDraftPicks();

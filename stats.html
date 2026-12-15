@@ -11,11 +11,11 @@
 <div id="site-nav"></div>
 <main class="main"><div class="container">
 
-  <div class="section-head reveal"><div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Career data">Career data</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Season rows and league-wide trends for this season's top 20 scorers. Click any column header to sort.">Season rows and league-wide trends for this season's top 20 scorers. Click any column header to sort.</p></div><span class="result-count" id="result-count"></span></div>
+  <div class="section-head reveal"><div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Career data">Career data</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="League top 100 scorers for this season, with scoring and accuracy leaders. Click any column header to sort.">League top 100 scorers for this season, with scoring and accuracy leaders. Click any column header to sort.</p></div><span class="result-count" id="result-count"></span></div>
 
   <div class="grid-2" style="margin-bottom:24px">
-    <div class="card panel reveal"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px" data-i18n="League scoring distribution">League scoring distribution</h3><span class="muted-sm" data-i18n="PPG by player · this season">PPG by player · this season</span></div><div id="ppg-chart" style="margin-top:18px"></div></div>
-    <div class="card panel reveal"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px" data-i18n="Scoring accuracy ranking">Scoring accuracy ranking</h3><span class="muted-sm" data-i18n="Top 20 scorers · ranked by accuracy">Top 20 scorers · ranked by accuracy</span></div><div id="trend-chart" style="margin-top:18px"></div><div id="trend-legend"></div></div>
+    <div class="card panel reveal"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px" data-i18n="League scoring distribution">League scoring distribution</h3><span class="muted-sm" data-i18n="Top 10 scorers · this season">Top 10 scorers · this season</span></div><div id="ppg-chart" style="margin-top:18px"></div></div>
+    <div class="card panel reveal"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px" data-i18n="Scoring accuracy ranking">Scoring accuracy ranking</h3><span class="muted-sm" data-i18n="Top 10 · ranked by accuracy">Top 10 · ranked by accuracy</span></div><div id="trend-chart" style="margin-top:18px"></div><div id="trend-legend"></div></div>
   </div>
 
   <div class="card reveal" style="margin-bottom:20px;padding:16px 18px">
@@ -42,35 +42,48 @@
   document.getElementById('search-icon').innerHTML = U.icon('search',16);
   var stats = [], players = [], state = { q:'', season:'ALL', team:'ALL' };
 
-  (async function () {
-    // Career module runs on this season's top-20 scorers so the league-wide
-    // charts reflect the actual scoring leaderboard rather than 10 injured names.
-    stats = await window.DataService.getLeaderSeasonStats();
-    players = await window.DataService.getScoringLeaders();
-    var allSeasons = Array.from(new Set(stats.map(function(s){return s.season;}))).sort().reverse();
-    // League-wide charts must only use seasons covered by the full tracked roster.
-    // A single player can have a much longer career arc (e.g. Jimmy Butler from 2011-12);
-    // those rows stay searchable in the table but must not distort league averages.
-    var seasons = allSeasons.filter(function (se) {
-      return stats.filter(function (s) { return s.season === se; }).length >= 5;
-    });
-    var teams = Array.from(new Set(stats.map(function(s){return s.team;}))).sort();
-    document.getElementById('season-filter').innerHTML = '<option value="ALL">'+I('All seasons')+'</option>'+allSeasons.map(function(s){return '<option value="'+s+'">'+s+'</option>';}).join('');
-    document.getElementById('team-filter').innerHTML = '<option value="ALL">'+I('All teams')+'</option>'+teams.map(function(t){return '<option value="'+t+'">'+U.esc(U.teamName(t))+'</option>';}).join('');
-    document.getElementById('result-count').innerHTML = '<b>'+stats.length+'</b> '+I('season rows');
+  function playerOf(s) {
+    return players.find(function (x) { return x.id === s.playerId; }) || {
+      id: s.playerId,
+      name: s.name || s.playerId,
+      nameZh: s.nameZh || '',
+      shortZh: s.shortZh || '',
+      team: s.team,
+      position: s.position || ''
+    };
+  }
+  function hasProfile(id) {
+    return players.some(function (x) { return x.id === id; });
+  }
 
-    var latest = seasons[0];
-    var latestRows = stats.filter(function(s){return s.season===latest;}).sort(function(a,b){return b.ppg-a.ppg;});
-    document.getElementById('ppg-chart').innerHTML = U.barChart(latestRows.map(function(s){
-      var p = players.find(function(x){return x.id===s.playerId;})||{};
+  (async function () {
+    // League-wide top-100 scorers of the current season (ESPN snapshot).
+    stats = await window.DataService.getLeagueSeasonStats();
+    var allSeasons = Array.from(new Set(stats.map(function(s){return s.season;}))).sort().reverse();
+    var latest = allSeasons[0] || '';
+    // The list must only show this season's top 100 scorers by PPG.
+    stats = stats.filter(function (s) { return s.season === latest; })
+      .sort(function (a, b) { return b.ppg - a.ppg; })
+      .slice(0, 100);
+    allSeasons = latest ? [latest] : [];
+    state.season = latest || 'ALL';
+    players = await window.DataService.getScoringLeaders();
+    var teams = Array.from(new Set(stats.map(function(s){return s.team;}))).sort();
+    document.getElementById('season-filter').innerHTML = latest ? '<option value="'+latest+'">'+latest+'</option>' : '';
+    document.getElementById('team-filter').innerHTML = '<option value="ALL">'+I('All teams')+'</option>'+teams.map(function(t){return '<option value="'+t+'">'+U.esc(U.teamName(t))+'</option>';}).join('');
+    document.getElementById('result-count').innerHTML = '<b>'+stats.length+'</b> '+I('players');
+
+    var latestRows = stats.slice();
+    // Scoring chart: the top 10 scorers by points per game.
+    document.getElementById('ppg-chart').innerHTML = U.barChart(latestRows.slice(0,10).map(function(s){
+      var p = playerOf(s);
       return {label:U.pshort(p),value:s.ppg,color:'var(--accent-cyan)'};
     }),{decimals:0,labelMax:6});
 
-    // Scoring-accuracy ranking: each top-20 scorer's real FG3% this season,
-    // sorted high to low as a bar chart (replaces the league-average trend line).
-    var accRows = latestRows.slice().sort(function(a,b){return b.fg3Pct-a.fg3Pct;});
+    // Accuracy chart: the top 10 shooters (FG3%) this season, high to low.
+    var accRows = latestRows.slice().sort(function(a,b){return b.fg3Pct-a.fg3Pct;}).slice(0,10);
     document.getElementById('trend-chart').innerHTML = U.barChart(accRows.map(function(s){
-      var p = players.find(function(x){return x.id===s.playerId;})||{};
+      var p = playerOf(s);
       return {label:U.pshort(p),value:s.fg3Pct*100,color:'var(--accent-violet)',tip:U.pname(p)+' · '+U.fmtPct(s.fg3Pct)};
     }),{decimals:0,labelMax:6,prefix:'',suffix:'%'});
     document.getElementById('trend-legend').innerHTML = '';
@@ -80,7 +93,7 @@
   function render() {
     var q = state.q.toLowerCase();
     var list = stats.filter(function (s) {
-      var p = players.find(function(x){return x.id===s.playerId;})||{};
+      var p = playerOf(s);
       if (!U.pmatch(p, state.q)) return false;
       if (state.season!=='ALL' && s.season!==state.season) return false;
       if (state.team!=='ALL' && s.team!==state.team) return false;
@@ -89,17 +102,20 @@
     document.getElementById('filter-count').innerHTML = '<b>'+list.length+'</b> '+I('shown');
     // Shooting columns: only free-throw % and true shooting % are shown.
     var cols = [
-      ['Player','text'],['Team','text'],['Season','text'],['GP','num'],['GS','num'],['MPG','num'],['PPG','num'],['RPG','num'],['APG','num'],['SPG','num'],['BPG','num'],['TOV','num'],['FT%','num'],['TS%','num']
+      ['#','num'],['Player','text'],['Team','text'],['Season','text'],['GP','num'],['GS','num'],['MPG','num'],['PPG','num'],['RPG','num'],['APG','num'],['SPG','num'],['BPG','num'],['TOV','num'],['FT%','num'],['TS%','num']
     ];
-    var head = cols.map(function(c,i){return '<th class="'+(c[1]==='num'?'num':'')+(i<3?' no-sort':'')+'"><span class="th-lbl">'+I(c[0])+'</span></th>';}).join('');
-    var body = list.map(function (s) {
-      var p = players.find(function(x){return x.id===s.playerId;})||{};
-      return '<tr><td><a class="dt-link" href="player.html?id='+s.playerId+'">'+U.esc(U.pname(p))+'</a></td><td>'+U.esc(U.teamName(s.team))+'</td><td class="strong">'+s.season+'</td>' +
-        '<td class="num">'+s.gp+'</td><td class="num">'+s.gs+'</td><td class="num">'+s.mpg.toFixed(1)+'</td><td class="num accent">'+s.ppg.toFixed(1)+'</td><td class="num">'+s.rpg.toFixed(1)+'</td><td class="num">'+s.apg.toFixed(1)+'</td>' +
+    var head = cols.map(function(c,i){return '<th class="'+(c[1]==='num'?'num':'')+(i<4?' no-sort':'')+'"><span class="th-lbl">'+I(c[0])+'</span></th>';}).join('');
+    var body = list.map(function (s, idx) {
+      var p = playerOf(s);
+      var nameHtml = hasProfile(s.playerId)
+        ? '<a class="dt-link" href="player.html?id='+s.playerId+'">'+U.esc(U.pname(p))+'</a>'
+        : U.esc(U.pname(p));
+      return '<tr><td class="num">'+(idx+1)+'</td><td>'+nameHtml+'</td><td>'+U.esc(U.teamName(s.team))+'</td><td class="strong">'+s.season+'</td>' +
+        '<td class="num">'+s.gp+'</td><td class="num">'+(s.gs == null ? '—' : s.gs)+'</td><td class="num">'+s.mpg.toFixed(1)+'</td><td class="num accent">'+s.ppg.toFixed(1)+'</td><td class="num">'+s.rpg.toFixed(1)+'</td><td class="num">'+s.apg.toFixed(1)+'</td>' +
         '<td class="num">'+s.spg.toFixed(1)+'</td><td class="num">'+s.bpg.toFixed(1)+'</td><td class="num">'+s.tov.toFixed(1)+'</td><td class="num">'+U.fmtPct(s.ftPct)+'</td><td class="num">'+U.fmtPct(s.tsPct)+'</td></tr>';
     }).join('');
     document.getElementById('table-root').innerHTML = body
-      ? '<div class="table-wrap reveal"><div class="table-scroll"><table class="data-table stats-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div><div class="tbl-foot"><span>'+list.length+' '+I('rows')+'</span><span>'+I('Numeric columns use tabular figures')+'</span></div></div>'
+      ? '<div class="table-wrap reveal"><div class="table-scroll"><table class="data-table stats-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div><div class="tbl-foot"><span>'+I('Numeric columns use tabular figures')+'</span></div></div>'
       : U.emptyState(I('No stat rows'),I('Try another season, team or search term.'));
     U.observeElements(document.querySelectorAll('#table-root .reveal'));
     U.initTableSort();

@@ -36,6 +36,7 @@
       scoringLeaders: '/scoring-leaders',
       leaderContracts: '/leader-contracts',
       leaderSeasonStats: '/leader-season-stats',
+      leagueSeasonStats: '/league-season-stats',
       dashboard: '/dashboard',
       insights: '/insights'
     }
@@ -131,6 +132,16 @@
       var rows = isRemote()
         ? await request(API_CONFIG.endpoints.leaguePlayers)
         : clone(global.MOCK_DATA.leaguePlayers || []);
+      return Array.isArray(rows) ? rows : [];
+    },
+
+    // League top-100 scorers with current-season stats (ESPN snapshot).
+    // Returns [] when not generated yet; stats.html falls back to the
+    // curated top-20 leaderSeasonStats in that case.
+    async getLeagueSeasonStats() {
+      var rows = isRemote()
+        ? await request(API_CONFIG.endpoints.leagueSeasonStats)
+        : clone(global.MOCK_DATA.leagueSeasonStats || []);
       return Array.isArray(rows) ? rows : [];
     },
 
