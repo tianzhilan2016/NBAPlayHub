@@ -29,6 +29,8 @@
 #   - Scheduled jobs on free runners can be delayed during peak load.
 #   - GitHub pauses scheduled jobs after 60 days of repo inactivity — any
 #     push or manual run resets that clock.
+#   - A push to main also runs a refresh (data.json-only commits excluded), so
+#     shipping new code immediately produces a fresh full-league snapshot.
 # =============================================================================
 name: update-data
 
@@ -36,6 +38,12 @@ on:
   schedule:
     - cron: '0 3 * * *'     # every day, 03:00 UTC (11:00 Beijing)
   workflow_dispatch:          # allow manual "Run workflow" from the Actions tab
+  push:
+    branches: [main]
+    # A code push refreshes the snapshot immediately. The bot's own data.json
+    # commit is excluded so a refresh can never trigger another refresh.
+    paths-ignore:
+      - 'assets/data/data.json'
 
 permissions:
   contents: write            # needed to commit the refreshed data.json
