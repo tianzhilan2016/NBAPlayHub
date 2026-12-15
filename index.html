@@ -243,7 +243,7 @@
 
   var modules = [
     { key:'stats', href:'stats.html', icon:'barChart', title:'Career Stats', desc:'Season-by-season production, totals and trends across the full career arc.', label:'season rows', color:'var(--mod-stats)' },
-    { key:'contracts', href:'contracts.html', icon:'wallet', title:'Contracts', desc:'Year-by-year salary, guarantees and option structures with league context.', label:'tracked value', color:'var(--mod-contract)' },
+    { key:'contracts', href:'contracts.html', icon:'wallet', title:'Contracts', desc:'League-wide annual salaries and featured deal structures with league context.', label:'League salary', color:'var(--mod-contract)' },
     { key:'injury', href:'injuries.html', icon:'activity', title:'Injuries', desc:'Current status, body part, reported timeline and games missed.', label:'listed players', color:'var(--mod-injury)' },
     { key:'transactions', href:'transactions.html', icon:'gitBranch', title:'Transactions', desc:'Draft, trades, signings and extensions mapped across a career timeline.', label:'recorded events', color:'var(--mod-transaction)' }
   ];
@@ -267,14 +267,17 @@
     // Module-card figures must match the data on the pages they link to.
     var leagueStats = await window.DataService.getLeagueSeasonStats();
     var leaderStats = leagueStats.length ? leagueStats : await window.DataService.getLeaderSeasonStats();
-    var leaderCts = await window.DataService.getLeaderContracts();
+    // Real ESPN roster salaries drive the salary module (Curry is the league leader),
+    // so the module-card figure matches what contracts.html actually shows.
+    var leagueSalaries = await window.DataService.getLeagueSalaries();
+    var salaryTotal = leagueSalaries.reduce(function (s, r) { return s + r.salary; }, 0);
     var moves = await window.DataService.getLeagueMoves();
     var picks = await window.DataService.getDraftPicks();
     var kpis = [
       { key:'players', label:I('Tracked players'), value:dash.playerCount, sub:I('Across all positions'), color:'var(--accent-cyan)', decimals:0 },
       { key:'injuries', label:I('Current injuries'), value:(leagueInj.length || dash.injuredCount), sub:'<b>' + (leagueInj.length ? leagueOut : dash.outCount) + '</b> ' + I('listed OUT'), color:'var(--accent-rose)', decimals:0 },
       { key:'transactions', label:I('Transactions'), value:dash.transactionCount, sub:I('Draft → extension events'), color:'var(--accent-blue)', decimals:0 },
-      { key:'contracts', label:I('Contract value'), value:1, money:dash.totalContractValue, sub:I('tracked total'), color:'var(--accent-violet)', decimals:2 }
+      { key:'contracts', label:I('League salary'), value:1, money:salaryTotal, sub:I('league total'), color:'var(--accent-violet)', decimals:2 }
     ];
     document.getElementById('kpi-row').innerHTML = kpis.map(function (k, i) {
       var moneyAttr = k.money != null ? ' data-money="1" data-money-count="' + k.money + '"' : '';
@@ -356,7 +359,6 @@
     // ===== Today's numbers → per-module detail panels =====
     var injuries = await window.DataService.getInjuries();
     var transactions = await window.DataService.getTransactions();
-    var contracts = await window.DataService.getContracts();
 
     // Mirror the headline counts used on the four linked pages so the module
     // cards never disagree with the data a visitor sees after clicking through.
@@ -367,7 +369,7 @@
       + picks.filter(function (d) { return d.season === seasonNow; }).length;
     renderModules({
       stats: leaderStats.length,
-      contracts: U.fmtMoney(leaderCts.reduce(function (s, c) { return s + c.totalValue; }, 0), 2),
+      contracts: U.fmtMoney(salaryTotal, 2),
       injury: leagueInj.length || injuries.length,
       transactions: seasonEvents
     });
@@ -399,7 +401,6 @@
     // Latest record per module — used to surface the most recent entry in each panel.
     var latestInj = injuries.slice().sort(function (a, b) { return new Date(b.reportedAt) - new Date(a.reportedAt); })[0];
     var latestTr = transactions.slice().sort(function (a, b) { return new Date(b.date) - new Date(a.date); })[0];
-    var latestCt = contracts.slice().sort(function (a, b) { return String(b.startSeason).localeCompare(String(a.startSeason)); })[0];
 
     var detailCfg = {
       players: {
@@ -497,27 +498,26 @@
       },
       contracts: {
         icon: 'wallet', color: 'var(--accent-violet)',
-        eyebrow: 'MODULE · CAP DATA', title: 'Contract value', sub: 'Billion tracked total',
+        eyebrow: 'MODULE · CAP DATA', title: 'League salaries', sub: 'league-wide · ESPN',
         stats: [
-          statCard(U.fmtMoney(dash.totalContractValue, 2), 'Total tracked value'),
-          statCard(contracts.length, 'Deals'),
-          statCard(U.fmtMoney(contracts.reduce(function (s, c) { return s + c.avgAnnual; }, 0) / contracts.length), 'Average annual'),
-          statCard(U.fmtMoney(Math.max.apply(null, contracts.map(function (c) { return c.avgAnnual; }))), 'Highest annual')
+          statCard(U.fmtMoney(salaryTotal, 2), 'Total league salary'),
+          statCard(leagueSalaries.length, 'Players listed'),
+          statCard(U.fmtMoney(salaryTotal / (leagueSalaries.length || 1)), 'Average annual'),
+          statCard(U.fmtMoney(leagueSalaries.length ? leagueSalaries[0].salary : 0), 'Highest annual')
         ],
         cols: [
-          { label: 'Player', strong: true, html: true, get: function (r) { return pLink(playerById[r.playerId]); } },
+          { label: 'Player', strong: true, html: true, get: function (r) { return U.esc(U.pname(r)); } },
           { label: 'Team', get: function (r) { return U.teamName(r.team); } },
-          { label: 'Type', get: function (r) { return I(r.type); } },
-          { label: 'Term', get: function (r) { return r.startSeason + ' – ' + r.endSeason; } },
-          { label: 'Total value', num: true, get: function (r) { return U.fmtMoney(r.totalValue, 0); } },
-          { label: 'Annual avg', num: true, get: function (r) { return U.fmtMoney(r.avgAnnual, 0); } },
-          { label: 'Guaranteed', num: true, get: function (r) { return U.fmtMoney(r.guaranteed, 0); } }
+          { label: 'Position', get: function (r) { return U.posName(r.position); } },
+          { label: 'Annual salary', num: true, get: function (r) { return U.fmtMoney(r.salary); } },
+          { label: 'Status', html: true, get: function (r) { return U.statusPill(r.status); } },
+          { label: 'Share of top', num: true, get: function (r) { return (leagueSalaries.length && leagueSalaries[0].salary ? Math.round(r.salary / leagueSalaries[0].salary * 100) : 0) + '%'; } }
         ],
-        rows: contracts,
-        latestTag: 'LATEST DEAL',
-        latestText: U.pname(playerById[latestCt.playerId]) + ' · ' + I(latestCt.type) + ' · ' + latestCt.startSeason + ' → ' + latestCt.endSeason,
-        latestIndex: contracts.indexOf(latestCt),
-        note: 'Contract figures are compiled from public reporting and are provided for reference only. They are not official contract documents.',
+        rows: leagueSalaries.slice(0, 20),
+        latestTag: 'TOP SALARY',
+        latestText: (leagueSalaries.length ? U.zhName(leagueSalaries[0].name) + ' · ' + U.fmtMoney(leagueSalaries[0].salary) + ' · ' + U.teamName(leagueSalaries[0].team) : ''),
+        latestIndex: 0,
+        note: 'Salary board from ESPN public roster data. Players without a published salary are omitted; not official NBA data.',
         href: 'contracts.html', linkLabel: 'Contracts'
       }
     };

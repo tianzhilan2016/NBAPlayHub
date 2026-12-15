@@ -139,6 +139,20 @@
       return Array.isArray(rows) ? rows : [];
     },
 
+    /** Real annual salaries from the ESPN roster snapshot, highest first.
+        Only players whose contract salary ESPN actually publishes are included;
+        this is the authoritative source for the salary board (Curry is #1). */
+    async getLeagueSalaries() {
+      var rows = await this.getLeaguePlayers();
+      return rows.filter(function (r) { return typeof r.salary === 'number' && r.salary > 0; })
+        .map(function (r) {
+          return { id: r.id, name: r.name, team: r.team, position: r.position,
+            jersey: r.jersey || '', status: r.status || 'HEALTHY',
+            salary: r.salary, source: r.source || 'ESPN' };
+        })
+        .sort(function (a, b) { return b.salary - a.salary || String(a.name).localeCompare(String(b.name)); });
+    },
+
     // League top-100 scorers with current-season stats (ESPN snapshot).
     // Returns [] when not generated yet; stats.html falls back to the
     // curated top-20 leaderSeasonStats in that case.
