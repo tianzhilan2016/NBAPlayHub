@@ -7,7 +7,7 @@
 <meta name="description" content="Sortable season-by-season statistics table and production trends across the tracked NBA player sample.">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/stats.html">
-<link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/stats.html?lang=en">
+<link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/stats.html">
 <link rel="alternate" hreflang="zh" href="https://tianzhilan2016.github.io/NBAPlayHub/stats.html?lang=zh">
 <link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/stats.html">
 <meta property="og:url" content="https://tianzhilan2016.github.io/NBAPlayHub/stats.html">
@@ -104,7 +104,7 @@
     state.season = latest || 'ALL';
     players = await window.DataService.getScoringLeaders();
     var teams = Array.from(new Set(stats.map(function(s){return s.team;}))).sort();
-    document.getElementById('season-filter').innerHTML = latest ? '<option value="'+latest+'">'+latest+'</option>' : '';
+    document.getElementById('season-filter').innerHTML = latest ? '<option value="'+latest+'">'+latest+' '+I('Season')+'</option>' : '';
     document.getElementById('team-filter').innerHTML = '<option value="ALL">'+I('All teams')+'</option>'+teams.map(function(t){return '<option value="'+t+'">'+U.esc(U.teamName(t))+'</option>';}).join('');
     document.getElementById('result-count').innerHTML = '<b>'+stats.length+'</b> '+I('players');
 

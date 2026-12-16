@@ -248,7 +248,7 @@
     /* ---------- transactions ---------- */
     'Module 02 · Event history': '模块 02 · 事件历史',
     'Draft selections, trades, signings and extensions across the tracked roster.': '追踪阵容中的选秀、交易、签约与续约。',
-    "Every trade, sign-and-trade and free-agent change of team this season, compiled from public reporting. Switch season to browse the tracked roster's career events.": '本赛季全部交易、先签后换与换队签约，据公开报道汇编。切换赛季可查看追踪球员的生涯事件。',
+    "Every trade, sign-and-trade and free-agent change of team this season, compiled from public reporting.": '本赛季全部交易、先签后换与换队签约，据公开报道汇编。',
     'All events': '全部事件',
     'Trade': '交易',
     'Sign-and-trade': '先签后换',
@@ -685,7 +685,7 @@
      window.name, and is also carried in the URL as ?lang=en on every
      internal link. The URL parameter is the source of truth on load: it
      survives hosts that isolate web storage per page (embedded previews,
-     file:// pages, private modes) where localStorage alone resets to zh. */
+     file:// pages, private modes) where localStorage alone resets to en. */
   var STORAGE_KEY = 'playerhub-lang';
   var LANG_PARAM = 'lang';
 
@@ -723,9 +723,9 @@
     } catch (e) {}
   }
 
-  // Priority: explicit ?lang= > stored preference (local > session > cookie > window.name) > zh.
+  // Priority: explicit ?lang= > stored preference (local > session > cookie > window.name) > en.
   var langFromUrl = queryLang();
-  var current = langFromUrl || storageLang('local') || storageLang('session') || cookieLang() || windowNameLang() || 'zh';
+  var current = langFromUrl || storageLang('local') || storageLang('session') || cookieLang() || windowNameLang() || 'en';
   if (langFromUrl) saveLang(langFromUrl);
 
   function syncHtmlLang(lang) {
@@ -733,7 +733,7 @@
   }
 
   // Keep the canonical URL aligned with the rendered language. The default
-  // (no ?lang=) resolves to zh, so only the English variant needs the param.
+  // (no ?lang=) resolves to en, so only the Chinese variant needs the param.
   function syncCanonical(lang) {
     try {
       var link = document.querySelector('link[rel="canonical"]');
@@ -741,7 +741,7 @@
       var u = new URL(link.href);
       u.search = '';
       u.hash = '';
-      if (lang === 'en') u.searchParams.set('lang', 'en');
+      if (lang === 'zh') u.searchParams.set('lang', 'zh');
       var next = u.toString();
       if (link.href !== next) link.href = next;
     } catch (e) {}

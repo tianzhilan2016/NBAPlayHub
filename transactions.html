@@ -7,7 +7,7 @@
 <meta name="description" content="Every 2026-27 trade, sign-and-trade and free-agent change of team, plus career transaction history for the tracked roster.">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/transactions.html">
-<link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/transactions.html?lang=en">
+<link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/transactions.html">
 <link rel="alternate" hreflang="zh" href="https://tianzhilan2016.github.io/NBAPlayHub/transactions.html?lang=zh">
 <link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/transactions.html">
 <meta property="og:url" content="https://tianzhilan2016.github.io/NBAPlayHub/transactions.html">
@@ -46,13 +46,12 @@
 <div id="site-nav"></div>
 <main class="main"><div class="container">
 
-  <div class="section-head reveal"><div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Transactions">Transactions</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Every trade, sign-and-trade and free-agent change of team this season, compiled from public reporting. Switch season to browse the tracked roster's career events.">Every trade, sign-and-trade and free-agent change of team this season, compiled from public reporting. Switch season to browse the tracked roster's career events.</p></div><span class="result-count" id="result-count"></span></div>
+  <div class="section-head reveal"><div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Transactions">Transactions</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Every trade, sign-and-trade and free-agent change of team this season, compiled from public reporting.">Every trade, sign-and-trade and free-agent change of team this season, compiled from public reporting.</p></div><span class="result-count" id="result-count"></span></div>
 
   <div class="card reveal" style="margin-bottom:24px;padding:16px 18px">
     <div class="toolbar" style="margin-bottom:0">
       <div class="filter-group" id="type-filters"></div>
       <select class="select" id="team-filter" aria-label="Filter by team"></select>
-      <select class="select" id="season-filter" aria-label="Filter by season"></select>
       <div class="filter-group" style="margin-left:auto">
         <button class="filter-chip active" data-view="timeline" data-i18n="Timeline">Timeline</button>
         <button class="filter-chip" data-view="table" data-i18n="Table">Table</button>
@@ -73,7 +72,7 @@
   var U = window.UI;
   var I = U.I;
   var LANG = U.curLang();
-  var state = { type:'ALL', team:'ALL', season:'ALL', view:'timeline' };
+  var state = { type:'ALL', team:'ALL', view:'timeline' };
   var rows = [], players = [], seasonNow = '2026-27';
 
   var TYPES = [
@@ -156,6 +155,8 @@
         pos: d.pos, tradeTo: d.tradeTo
       };
     }));
+    // Current season only: drop career events from prior seasons.
+    rows = rows.filter(function (t) { return t.season === seasonNow; });
 
     document.getElementById('type-filters').innerHTML = TYPES.map(function(t){
       return '<button class="filter-chip' + (t.v==='ALL'?' active':'') + '" data-type="'+t.v+'">'+I(t.l)+'</button>';
@@ -164,13 +165,6 @@
     var teams = Array.from(new Set(rows.map(function(t){return t.toTeam;}).filter(Boolean))).sort();
     document.getElementById('team-filter').innerHTML = '<option value="ALL">' + I('All teams') + '</option>' + teams.map(function(t){return '<option value="'+t+'">'+U.esc(U.teamName(t))+'</option>';}).join('');
 
-    var seasons = Array.from(new Set(rows.map(function(t){return t.season;}))).sort().reverse();
-    document.getElementById('season-filter').innerHTML = '<option value="ALL">' + I('All seasons') + '</option>' + seasons.map(function(s){
-      return '<option value="'+s+'"' + (s === seasonNow ? ' selected' : '') + '>' + s + (s === seasonNow && LANG === 'zh' ? '（本赛季）' : '') + '</option>';
-    }).join('');
-
-    // Default view: the current season only.
-    state.season = seasonNow;
     render();
   })();
 
@@ -178,7 +172,6 @@
     var list = rows.filter(function (t) {
       if (state.type !== 'ALL' && t.type !== state.type) return false;
       if (state.team !== 'ALL' && t.team !== state.team && t.toTeam !== state.team && t.fromTeam !== state.team) return false;
-      if (state.season !== 'ALL' && t.season !== state.season) return false;
       return true;
     });
     // Draft board reads top-down from No. 1; every other feed stays newest-first.
@@ -232,7 +225,6 @@
     var isDraft = state.type === 'DRAFT';
     var pool = rows.filter(function (r) {
       if (state.type !== 'ALL' && r.type !== state.type) return false;
-      if (state.season !== 'ALL' && r.season !== state.season) return false;
       return true;
     }).length;
     document.getElementById('result-count').innerHTML = '<b>' + list.length + '</b> / ' + pool + ' ' + I(isDraft ? 'prospects' : 'moves');
@@ -284,7 +276,6 @@
     render();
   });
   document.getElementById('team-filter').addEventListener('change', function (e) { state.team = e.target.value; render(); });
-  document.getElementById('season-filter').addEventListener('change', function (e) { state.season = e.target.value; render(); });
   document.querySelectorAll('[data-view]').forEach(function (b) {
     b.addEventListener('click', function () {
       state.view = b.dataset.view;
