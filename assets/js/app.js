@@ -42,15 +42,13 @@
     return new URLSearchParams(location.search).get(name);
   }
 
-  // The dated data-status note is only shown on the two data landing pages
-  // (home and injury center). Every other page keeps the disclaimer but drops
-  // the update date, per the site's editorial rule.
+  // The dated data-status note is only shown on the injury center landing
+  // page. Every other page (including the home page) keeps the disclaimer but
+  // drops the update date, per the site's editorial rule.
   function showDataDate() {
     var p = '';
     try { p = (location.pathname || '').toLowerCase(); } catch (e) {}
     if (/\/injuries\.html$/.test(p)) return true;
-    if (/\/index\.html$/.test(p)) return true;
-    if (/\/$/.test(p)) return true; // directory root serves index.html
     return false;
   }
   function dataDateFootnote() {
@@ -966,13 +964,6 @@
     if (global.I18N && global.I18N.apply) global.I18N.apply(document);
     var el = document.getElementById('footer-data-status');
     if (el) el.textContent = dataDateFootnote();
-    // Home body copy carries a bare <b> date that does not go through i18n;
-    // sync it with the same formatter the injury page footer uses.
-    var homeDate = document.getElementById('home-data-date');
-    if (homeDate) {
-      var meta = global.MOCK_DATA && global.MOCK_DATA.meta;
-      if (meta && meta.lastUpdated) homeDate.textContent = fmtDate(meta.lastUpdated);
-    }
   }
 
   function boot() {

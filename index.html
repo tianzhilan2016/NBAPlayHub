@@ -140,7 +140,7 @@
 
   <!-- ================= KPI ================= -->
   <section class="section">
-    <div class="section-head reveal"><div><h2 style="margin-top:10px" data-i18n="League at a glance">League at a glance</h2></div><span class="muted-sm" data-i18n="Snapshot · 2026-12-12 · not live">Snapshot · 2026-12-12 · not live</span></div>
+    <div class="section-head reveal"><div><h2 style="margin-top:10px" data-i18n="League at a glance">League at a glance</h2></div><span class="muted-sm" data-i18n="Snapshot · not live">Snapshot · not live</span></div>
     <div class="kpi-row reveal" id="kpi-row"></div>
   </section>
 
@@ -172,7 +172,7 @@
 
   <section class="section reveal">
     <div class="card" style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
-      <div style="flex:1;min-width:260px"><p style="font-size:13px;color:var(--text-secondary);margin-top:12px;line-height:1.7"><span data-i18n="Player identity, production and contract figures are compiled from public reporting. Data as of">Player identity, production and contract figures are compiled from public reporting. Data as of</span> <b class="mono" id="home-data-date" style="color:var(--text-primary)">2026-12-12</b> <span data-i18n="and is not live. Injury designations follow the cited public reports. Not official NBA data. See">and is not live. Injury designations follow the cited public reports. Not official NBA data. See</span> <a href="methodology.html" style="color:var(--accent-cyan)" data-i18n="Methodology">Methodology</a> <span data-i18n="and">and</span> <a href="disclaimer.html" style="color:var(--accent-cyan)" data-i18n="Disclaimer">Disclaimer</a>.</p></div>
+      <div style="flex:1;min-width:260px"><p style="font-size:13px;color:var(--text-secondary);margin-top:12px;line-height:1.7"><span data-i18n="Player identity, production and contract figures are compiled from public reporting, and is not live. Injury designations follow the cited public reports. Not official NBA data. See">Player identity, production and contract figures are compiled from public reporting, and is not live. Injury designations follow the cited public reports. Not official NBA data. See</span> <a href="methodology.html" style="color:var(--accent-cyan)" data-i18n="Methodology">Methodology</a> <span data-i18n="and">and</span> <a href="disclaimer.html" style="color:var(--accent-cyan)" data-i18n="Disclaimer">Disclaimer</a>.</p></div>
       <a href="about.html" class="btn btn-ghost btn-sm"><span data-i18n="How this works">How this works</span></a>
     </div>
   </section>
@@ -445,7 +445,6 @@
     // Mirror the headline counts used on the four linked pages so the module
     // cards never disagree with the data a visitor sees after clicking through.
     var meta = await window.DataService.getMeta();
-    var dataDate = U.fmtDate(meta && meta.lastUpdated);
     var seasonNow = (meta && meta.season) || '2026-27';
     var seasonEvents = transactions.filter(function (t) { return t.season === seasonNow; }).length
       + moves.filter(function (m) { return m.season === seasonNow; }).length
@@ -511,7 +510,7 @@
         ],
         rows: rosterRows,
         latestTag: 'SNAPSHOT',
-        latestText: dataDate + ' · ' + rosterRows.length + ' ' + I('players'),
+        latestText: rosterRows.length + ' ' + I('players'),
         latestIndex: -1,
         note: 'League-wide roster from ESPN public feed · compiled from public reporting · not official NBA data.',
         href: 'players.html', linkLabel: 'All players'
@@ -623,7 +622,7 @@
       document.getElementById('kpi-detail-latest').innerHTML =
         '<span class="kdl-tag">' + U.esc(I(cfg.latestTag)) + '</span>' +
         '<span class="kdl-text">' + U.esc(cfg.latestText) + '</span>' +
-        '<span class="kdl-hint">' + U.esc(I('As of the 2026-12-12 snapshot')) + '</span>';
+        '<span class="kdl-hint">' + U.esc(I('Compiled from public reporting · not live · not official NBA data.')) + '</span>';
       document.getElementById('kpi-detail-body').innerHTML = buildTable(cfg.cols, cfg.rows, cfg.latestIndex);
       document.getElementById('kpi-detail-note').textContent = I(cfg.note);
       var link = document.getElementById('kpi-detail-link');

@@ -157,6 +157,7 @@
     'All figures on this site are curated sample data for structural and visual validation. Data as of 2026-12-12 and is not live. Not official NBA data. See Methodology and Disclaimer.': '本站所有数据均为精选示例，用于结构与视觉验证。数据截至 2026-12-12，非实时，非 NBA 官方数据。参见数据说明与免责声明。',
     'Player identity, production and contract figures are compiled from public reporting. Data as of': '球员身份、产出与合同数据均据公开报道整理。数据截至',
     'and is not live. Injury designations follow the cited public reports. Not official NBA data. See': '，非实时。伤病状态以所引公开报道为准。非 NBA 官方数据。参见',
+    'Player identity, production and contract figures are compiled from public reporting, and is not live. Injury designations follow the cited public reports. Not official NBA data. See': '球员身份、产出与合同数据均据公开报道整理，非实时。伤病状态以所引公开报道为准。非 NBA 官方数据。参见',
     'and': '与',
     'How this works': '了解详情',
     'Profile': '详情',
@@ -165,6 +166,7 @@
     /* ---------- home · KPI detail panels ---------- */
     'League at a glance': '联盟伤病球员一览',
     'Snapshot · 2026-12-12 · not live': '数据快照 · 2026-12-12 · 非实时',
+    'Snapshot · not live': '数据快照 · 非实时',
     'SNAPSHOT': '快照',
     'LATEST REPORT': '最新报告',
     'LATEST EVENT': '最新事件',
