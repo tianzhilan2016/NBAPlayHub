@@ -771,11 +771,46 @@
     });
   }
 
+  /* ---- Data snapshot date ------------------------------------------------
+     Every visible "data as of / updated" date must reflect the live snapshot
+     timestamp (MOCK_DATA.meta.lastUpdated), which the refresh script updates.
+     Copy in the i18n strings still carries an old hard-coded date; normalize
+     those at render time so the whole site shows one consistent date. */
+  function dataDateParts() {
+    var iso = '';
+    try {
+      var meta = global.MOCK_DATA && global.MOCK_DATA.meta;
+      iso = meta && meta.lastUpdated ? String(meta.lastUpdated) : '';
+    } catch (e) {}
+    var d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d.getTime())) return null;
+    return {
+      iso: d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()),
+      zh: d.getUTCFullYear() + '年' + (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日',
+      en: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+      date: d
+    };
+  }
+  function p2(n) { return n < 10 ? '0' + n : String(n); }
+
+  // Replace any hard-coded snapshot date in a rendered string with the live one.
+  function normalizeDataDate(text, lang) {
+    if (typeof text !== 'string' || !text) return text;
+    var parts = dataDateParts();
+    if (!parts) return text;
+    var target = lang === 'zh' ? parts.zh : parts.iso;
+    // ISO form (2026-12-12), Chinese long form (2026年12月12日), English long form (Dec 12, 2026).
+    return text
+      .replace(/20\d{2}-\d{2}-\d{2}/g, target)
+      .replace(/20\d{2}年\d{1,2}月\d{1,2}日/g, target)
+      .replace(/[A-Z][a-z]{2,8}\s+\d{1,2},\s*20\d{2}/g, target);
+  }
+
   var I18N = {
     lang: current,
     t: function (s) {
-      if (this.lang === 'en' || s == null) return s;
-      return ZH[s] || s;
+      var out = (this.lang === 'en' || s == null) ? s : (ZH[s] || s);
+      return normalizeDataDate(out, this.lang);
     },
     setLang: function (lang) {
       lang = lang === 'en' ? 'en' : 'zh';

@@ -445,6 +445,7 @@
     // Mirror the headline counts used on the four linked pages so the module
     // cards never disagree with the data a visitor sees after clicking through.
     var meta = await window.DataService.getMeta();
+    var dataDate = U.fmtDate(meta && meta.lastUpdated);
     var seasonNow = (meta && meta.season) || '2026-27';
     var seasonEvents = transactions.filter(function (t) { return t.season === seasonNow; }).length
       + moves.filter(function (m) { return m.season === seasonNow; }).length
@@ -510,7 +511,7 @@
         ],
         rows: rosterRows,
         latestTag: 'SNAPSHOT',
-        latestText: '2026-12-12 · ' + rosterRows.length + ' ' + I('players'),
+        latestText: dataDate + ' · ' + rosterRows.length + ' ' + I('players'),
         latestIndex: -1,
         note: 'League-wide roster from ESPN public feed · compiled from public reporting · not official NBA data.',
         href: 'players.html', linkLabel: 'All players'

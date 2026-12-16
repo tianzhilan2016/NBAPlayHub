@@ -380,7 +380,7 @@
             I('"All data on this site is provided for informational purposes only and is compiled from public sources. Injury, transaction, contract and statistical information may be delayed, incomplete or inaccurate. Contract figures are not official documents. Nothing on this site constitutes medical, financial, betting, or professional advice. This site is not affiliated with, endorsed by, or sponsored by the NBA, any team, or any player."') +
           '</div>' +
           '<div class="footer-bottom"><span>© 2026 PLAYER HUB · ' + I('INDEPENDENT DATA PROJECT') + '</span>' +
-            '<span class="status-live"><i></i> ' + I('COMPILED FROM PUBLIC REPORTS · UPDATED 2026-12-12 · NOT LIVE') + '</span></div>' +
+            '<span class="status-live"><i></i> <span id="footer-data-status">' + I('COMPILED FROM PUBLIC REPORTS · UPDATED 2026-12-12 · NOT LIVE') + '</span></span></div>' +
         '</div></footer>';
     }
   }
@@ -942,6 +942,15 @@
   }
 
   /* ---------------- Boot ---------------- */
+  function refreshDataDates() {
+    // The shell and static i18n nodes render before the async data snapshot
+    // arrives, so any date embedded in their copy can be stale. Now that the
+    // real meta is loaded, re-apply every data-i18n node and the footer status.
+    if (global.I18N && global.I18N.apply) global.I18N.apply(document);
+    var el = document.getElementById('footer-data-status');
+    if (el) el.textContent = I('COMPILED FROM PUBLIC REPORTS · UPDATED 2026-12-12 · NOT LIVE');
+  }
+
   function boot() {
     renderShell();
     initTheme();
@@ -950,6 +959,7 @@
     initTooltips();
     initTableSort();
     initSelects();
+    if (global.addEventListener) global.addEventListener('playerhub:data-ready', refreshDataDates);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

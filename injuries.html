@@ -133,7 +133,7 @@
       var seedInj = await DS.getInjuries();
       isLeague = false;
       rows = seedInj.map(function (i) { return normalizeSeed(i, players); });
-      document.getElementById('notice').innerHTML = U.icon('alert',16) + '<span>' + I('Data is illustrative and as of') + ' <b>2026-12-12</b>, ' + I('not live. Status labels follow public reporting conventions and may be delayed or incomplete.') + '</span>';
+      document.getElementById('notice').innerHTML = U.icon('alert',16) + '<span>' + I('Data is illustrative and as of') + ' <b>' + U.esc(U.fmtDate(meta && meta.lastUpdated)) + '</b>, ' + I('not live. Status labels follow public reporting conventions and may be delayed or incomplete.') + '</span>';
     }
 
     var teams = Array.from(new Set(rows.map(function(r){return r.team;}).filter(Boolean))).sort();

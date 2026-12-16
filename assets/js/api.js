@@ -449,6 +449,11 @@
     if (json && Array.isArray(json.players) && json.players.length) {
       global.MOCK_DATA = json;           // swap seed -> fresh snapshot
       global.MOCK_DATA.__source = source;
+      // Let synchronously-rendered UI (footer, info pages) refresh any text
+      // that embeds the data snapshot date now that the real meta is available.
+      try {
+        if (global.dispatchEvent && global.Event) global.dispatchEvent(new global.Event('playerhub:data-ready'));
+      } catch (e) {}
       return true;
     }
     return false;

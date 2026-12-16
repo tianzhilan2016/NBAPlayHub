@@ -79,8 +79,11 @@
     }
   };
 
+  var currentKey = 'about';
+
   function render(key) {
-    var page = PAGES[key] || PAGES.about;
+    currentKey = key || 'about';
+    var page = PAGES[currentKey] || PAGES.about;
     var root = document.getElementById('info-root');
     if (!root) return;
     document.title = I(page.title) + ' — ' + I('Player Hub');
@@ -103,4 +106,10 @@
   }
 
   global.renderInfo = render;
+
+  // Info pages render before the async data snapshot arrives, so the snapshot
+  // date in their copy can be stale. Re-render once the real meta is available.
+  if (global.addEventListener) {
+    global.addEventListener('playerhub:data-ready', function () { render(currentKey); });
+  }
 })(window);
