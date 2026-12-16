@@ -799,7 +799,10 @@
     if (typeof text !== 'string' || !text) return text;
     var parts = dataDateParts();
     if (!parts) return text;
-    var target = lang === 'zh' ? parts.zh : parts.iso;
+    // Match app.js fmtDate(): Chinese long form, English en-US short form.
+    // Using parts.iso here made the home footer show "2026-12-16" while the
+    // injury page footer showed "Dec 16, 2026" — keep both identical.
+    var target = lang === 'zh' ? parts.zh : parts.en;
     // ISO form (2026-12-12), Chinese long form (2026年12月12日), English long form (Dec 12, 2026).
     return text
       .replace(/20\d{2}-\d{2}-\d{2}/g, target)
