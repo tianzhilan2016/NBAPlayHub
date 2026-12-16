@@ -732,6 +732,21 @@
     try { document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN'; } catch (e) {}
   }
 
+  // Keep the canonical URL aligned with the rendered language. The default
+  // (no ?lang=) resolves to zh, so only the English variant needs the param.
+  function syncCanonical(lang) {
+    try {
+      var link = document.querySelector('link[rel="canonical"]');
+      if (!link || !link.href) return;
+      var u = new URL(link.href);
+      u.search = '';
+      u.hash = '';
+      if (lang === 'en') u.searchParams.set('lang', 'en');
+      var next = u.toString();
+      if (link.href !== next) link.href = next;
+    } catch (e) {}
+  }
+
   /* Always write the active language as ?lang=en|zh on every internal link.
      The URL is the single source of truth on load: web storage can be isolated
      per page (file://, embedded previews, private mode) or cleared, and a
@@ -818,6 +833,7 @@
     },
     apply: function (root) {
       syncHtmlLang(I18N.lang);
+      syncCanonical(I18N.lang);
       var nodes = (root || document).querySelectorAll('[data-i18n]');
       Array.prototype.forEach.call(nodes, function (el) {
         var key = el.getAttribute('data-i18n');
