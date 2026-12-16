@@ -85,6 +85,7 @@
     'A structured data terminal for NBA players. Injuries, transactions, contracts and career production — connected in one profile.': '面向 NBA 球员的结构化数据终端。伤病、转会、合同与生涯产出——在一份档案中联动呈现。',
     'INDEPENDENT DATA PROJECT': '独立数据项目',
     'COMPILED FROM PUBLIC REPORTS · UPDATED 2026-12-12 · NOT LIVE': '公开报道汇编 · 更新于 2026-12-12 · 非实时',
+    'COMPILED FROM PUBLIC REPORTS · NOT LIVE': '公开报道汇编 · 非实时',
 
     /* ---------- fixed disclaimer ---------- */
     '"All data on this site is provided for informational purposes only and is compiled from public sources. Injury, transaction, contract and statistical information may be delayed, incomplete or inaccurate. Contract figures are not official documents. Nothing on this site constitutes medical, financial, betting, or professional advice. This site is not affiliated with, endorsed by, or sponsored by the NBA, any team, or any player."': '“本站所有数据仅供参考，整理自公开来源。伤病、转会、合同及统计信息可能存在延迟、缺失或不准确之处。合同金额并非官方文件。本站内容不构成医疗、财务、投注或专业建议。本站与 NBA、任何球队或任何球员均无关联，亦未获其认可或赞助。”',
@@ -586,7 +587,7 @@
     'Source note:': '来源说明：',
     'Drafted': '选中于',
     'Born': '出生于',
-    'Snapshot 2026-12-12 — compiled from public reports, not live.': '快照 2026-12-12 — 据公开报道汇编，非实时。',
+    'Compiled from public reports, not live.': '据公开报道汇编，非实时。',
     'MODULE 01 · CAREER & SEASON STATS': '模块 01 · 生涯与赛季数据',
     'MODULE 02 · SALARY & CONTRACT': '模块 02 · 当前薪资和合同',
     'MODULE 03 · INJURY STATUS & HISTORY': '模块 03 · 伤病状态与历史',
@@ -627,7 +628,7 @@
     'No affiliation': '无关联声明',
     'This site is not affiliated with, endorsed by, or sponsored by the NBA, any team, or any player. Team abbreviations are used for identification purposes only. No official logos, player photography or protected visual assets are used.': '本站与 NBA、任何球队或任何球员均无关联，亦未获其认可或赞助。球队缩写仅用于识别。本站未使用任何官方 Logo、球员照片或受保护的视觉素材。',
     'Sample data': '示例数据',
-    'The current version uses a curated sample dataset dated 2026-12-12. It is not a live feed and may not reflect current reality.': '当前版本使用日期为 2026-12-12 的精选样例数据集。它不是实时数据源，可能与当前情况不符。',
+    'The current version uses a curated sample dataset. It is not a live feed and may not reflect current reality.': '当前版本使用精选样例数据集。它不是实时数据源，可能与当前情况不符。',
     'External sources': '外部来源',
     'Where public reporting is referenced, accuracy is not guaranteed. Corrections can be requested through the contact page.': '引用公开报道时，不保证其准确性。可通过联系页申请更正。',
     'This site does not collect personal information or require accounts. Search, filtering and language switching run entirely in your browser. When traffic measurement is enabled, only aggregate statistics are collected.': '本站不收集个人信息，也不需要注册账号。搜索、筛选和语言切换全部在浏览器内完成。启用流量统计后，仅收集汇总数据。',
@@ -675,7 +676,7 @@
     'For this static Phase 1 build, no live contact address is published. A dedicated address will be added when the site moves to its production domain.': '在静态的第一阶段版本中，暂不公布有效联系邮箱。站点迁移至正式域名后将添加专用邮箱。',
     'What to expect': '预期说明',
     'There is no submission form on this site and no message is stored by the site. Any future contact method will be described here.': '本站没有提交表单，也不会存储任何留言。未来如增加联系方式，将在此处说明。',
-    'All figures on this site are sample data as of 2026-12-12, not live and not official NBA data.': '本站所有数据均为截至 2026-12-12 的示例，非实时、非 NBA 官方数据。',
+    'All figures on this site are sample data, not live and not official NBA data.': '本站所有数据均为示例，非实时、非 NBA 官方数据。',
     'See the full disclaimer.': '参见完整免责声明。',
     'full disclaimer': '完整免责声明'
   };

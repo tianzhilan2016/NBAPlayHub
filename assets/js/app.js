@@ -42,6 +42,23 @@
     return new URLSearchParams(location.search).get(name);
   }
 
+  // The dated data-status note is only shown on the two data landing pages
+  // (home and injury center). Every other page keeps the disclaimer but drops
+  // the update date, per the site's editorial rule.
+  function showDataDate() {
+    var p = '';
+    try { p = (location.pathname || '').toLowerCase(); } catch (e) {}
+    if (/\/injuries\.html$/.test(p)) return true;
+    if (/\/index\.html$/.test(p)) return true;
+    if (/\/$/.test(p)) return true; // directory root serves index.html
+    return false;
+  }
+  function dataDateFootnote() {
+    return showDataDate()
+      ? I('COMPILED FROM PUBLIC REPORTS · UPDATED 2026-12-12 · NOT LIVE')
+      : I('COMPILED FROM PUBLIC REPORTS · NOT LIVE');
+  }
+
   // Human-readable money. Chinese UI uses 万 / 亿 (e.g. 4892万, 1.5亿, 350万);
   // English keeps the standard $M / $B notation. This is the single source of
   // truth for every monetary value on the site.
@@ -380,7 +397,7 @@
             I('"All data on this site is provided for informational purposes only and is compiled from public sources. Injury, transaction, contract and statistical information may be delayed, incomplete or inaccurate. Contract figures are not official documents. Nothing on this site constitutes medical, financial, betting, or professional advice. This site is not affiliated with, endorsed by, or sponsored by the NBA, any team, or any player."') +
           '</div>' +
           '<div class="footer-bottom"><span>© 2026 PLAYER HUB · ' + I('INDEPENDENT DATA PROJECT') + '</span>' +
-            '<span class="status-live"><i></i> <span id="footer-data-status">' + I('COMPILED FROM PUBLIC REPORTS · UPDATED 2026-12-12 · NOT LIVE') + '</span></span></div>' +
+            '<span class="status-live"><i></i> <span id="footer-data-status">' + dataDateFootnote() + '</span></span></div>' +
         '</div></footer>';
     }
   }
@@ -948,7 +965,7 @@
     // real meta is loaded, re-apply every data-i18n node and the footer status.
     if (global.I18N && global.I18N.apply) global.I18N.apply(document);
     var el = document.getElementById('footer-data-status');
-    if (el) el.textContent = I('COMPILED FROM PUBLIC REPORTS · UPDATED 2026-12-12 · NOT LIVE');
+    if (el) el.textContent = dataDateFootnote();
   }
 
   function boot() {

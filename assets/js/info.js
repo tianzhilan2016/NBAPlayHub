@@ -36,7 +36,7 @@
       body: [
         { h: 'No professional advice', p: 'Nothing on this site constitutes medical, financial, betting, or professional advice. Do not use this site as the sole basis for fantasy sports, wagering, medical or financial decisions.' },
         { h: 'No affiliation', p: 'This site is not affiliated with, endorsed by, or sponsored by the NBA, any team, or any player. Team abbreviations are used for identification purposes only. No official logos, player photography or protected visual assets are used.' },
-        { h: 'Sample data', p: 'The current version uses a curated sample dataset dated 2026-12-12. It is not a live feed and may not reflect current reality.' },
+        { h: 'Sample data', p: 'The current version uses a curated sample dataset. It is not a live feed and may not reflect current reality.' },
         { h: 'External sources', p: 'Where public reporting is referenced, accuracy is not guaranteed. Corrections can be requested through the contact page.' }
       ]
     },
@@ -101,7 +101,7 @@
         }).join('') +
       '</div>' +
       '<div class="notice cyan reveal" style="max-width:820px;margin-top:24px">' + global.UI.icon('info',16) +
-        '<span>' + I('All figures on this site are sample data as of 2026-12-12, not live and not official NBA data.') + ' <a href="disclaimer.html" style="color:var(--accent-cyan)">' + I('See the full disclaimer.') + '</a></span></div>';
+        '<span>' + I('All figures on this site are sample data, not live and not official NBA data.') + ' <a href="disclaimer.html" style="color:var(--accent-cyan)">' + I('See the full disclaimer.') + '</a></span></div>';
     global.UI.observeElements(document.querySelectorAll('#info-root .reveal'));
   }
 
