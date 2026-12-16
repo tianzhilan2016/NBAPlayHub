@@ -28,8 +28,29 @@
 var DEFAULT_REPO = 'tianzhilan2016/NBAPlayHub';
 var DEFAULT_BRANCH = 'main';
 var DEFAULT_FILE = 'feedback.txt';
+// The project's GitHub Pages origin is always allowed by default, so the
+// form works even when ALLOWED_ORIGIN is unset or mistyped. Extra origins
+// can be added through the ALLOWED_ORIGIN secret (comma-separated); '*'
+// allows every origin.
+var DEFAULT_ALLOWED = 'https://tianzhilan2016.github.io';
 var MAX_LEN = 2000;
 var MIN_LEN = 5;
+
+function allowedOrigins(allowed) {
+  var list = [DEFAULT_ALLOWED];
+  if (allowed && allowed !== '*') {
+    String(allowed).split(',').forEach(function (s) {
+      var v = String(s).trim();
+      if (v && list.indexOf(v) === -1) list.push(v);
+    });
+  }
+  return list;
+}
+
+function isOriginAllowed(origin, allowed) {
+  // No Origin header (same-origin call, curl, server test) is always fine.
+  return allowed === '*' || !origin || allowedOrigins(allowed).indexOf(origin) !== -1;
+}
 
 function corsHeaders(origin, allowed) {
   var h = {
@@ -37,8 +58,8 @@ function corsHeaders(origin, allowed) {
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400'
   };
-  if (allowed && (origin === allowed || allowed === '*')) {
-    h['Access-Control-Allow-Origin'] = origin || 'null';
+  if (isOriginAllowed(origin, allowed)) {
+    h['Access-Control-Allow-Origin'] = origin || '*';
     h['Vary'] = 'Origin';
   }
   return h;
@@ -132,10 +153,9 @@ export default {
     if (request.method !== 'POST') {
       return json({ ok: false, error: 'Method not allowed' }, 405, cors);
     }
-    // Reject cross-origin requests from sites other than the configured origin.
-    // Allowed when unset (e.g. same-origin tests) but a real deployment should
-    // set ALLOWED_ORIGIN to the GitHub Pages domain.
-    if (allowed && allowed !== '*' && origin && origin !== allowed) {
+    // Reject cross-origin requests from sites outside the allow-list.
+    // The GitHub Pages origin is always in the list; ALLOWED_ORIGIN adds more.
+    if (!isOriginAllowed(origin, allowed)) {
       return json({ ok: false, error: 'Origin not allowed' }, 403, cors);
     }
 
@@ -148,7 +168,9 @@ export default {
 
     var payload;
     try {
-      payload = await request.json();
+      // Parse the body as text so both application/json and the CORS-safelisted
+      // text/plain content type (used by the browser to avoid preflight) work.
+      payload = JSON.parse(await request.text());
     } catch (e) {
       return json({ ok: false, error: 'Invalid JSON' }, 400, cors);
     }
