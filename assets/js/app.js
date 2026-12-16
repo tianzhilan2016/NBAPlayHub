@@ -966,6 +966,13 @@
     if (global.I18N && global.I18N.apply) global.I18N.apply(document);
     var el = document.getElementById('footer-data-status');
     if (el) el.textContent = dataDateFootnote();
+    // Home body copy carries a bare <b> date that does not go through i18n;
+    // sync it with the same formatter the injury page footer uses.
+    var homeDate = document.getElementById('home-data-date');
+    if (homeDate) {
+      var meta = global.MOCK_DATA && global.MOCK_DATA.meta;
+      if (meta && meta.lastUpdated) homeDate.textContent = fmtDate(meta.lastUpdated);
+    }
   }
 
   function boot() {
