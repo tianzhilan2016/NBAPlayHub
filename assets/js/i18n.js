@@ -680,12 +680,12 @@
     'full disclaimer': '完整免责声明'
   };
 
-  /* ---------------- Language persistence ----------------
-     The choice is written to localStorage, sessionStorage, a cookie and
-     window.name, and is also carried in the URL as ?lang=en on every
-     internal link. The URL parameter is the source of truth on load: it
-     survives hosts that isolate web storage per page (embedded previews,
-     file:// pages, private modes) where localStorage alone resets to en. */
+  /* ---------------- Language selection ----------------
+     English is the default for every fresh visit. Stored preferences are
+     written for compatibility but are intentionally NOT read on load, so a
+     stale zh value can never override the default. The only thing that
+     selects a language is the explicit ?lang= URL parameter, which the
+     language switch writes and which is carried on every internal link. */
   var STORAGE_KEY = 'playerhub-lang';
   var LANG_PARAM = 'lang';
 
@@ -693,24 +693,6 @@
   function queryLang() {
     try { return normalizeLang(new URLSearchParams(global.location.search).get(LANG_PARAM)); }
     catch (e) { return ''; }
-  }
-  function storageLang(kind) {
-    try {
-      var st = kind === 'session' ? global.sessionStorage : global.localStorage;
-      return normalizeLang(st.getItem(STORAGE_KEY));
-    } catch (e) { return ''; }
-  }
-  function cookieLang() {
-    try {
-      var m = document.cookie.match(/(?:^|;\s*)playerhub-lang=(en|zh)(?:;|$)/);
-      return m ? m[1] : '';
-    } catch (e) { return ''; }
-  }
-  function windowNameLang() {
-    try {
-      var m = String(global.name || '').match(/(?:^|;)__ph_lang=(en|zh)(?:;|$)/);
-      return m ? m[1] : '';
-    } catch (e) { return ''; }
   }
   function saveLang(lang) {
     try { global.localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
@@ -723,9 +705,11 @@
     } catch (e) {}
   }
 
-  // Priority: explicit ?lang= > stored preference (local > session > cookie > window.name) > en.
+  // Default language is English. Only an explicit ?lang= URL parameter can
+  // override it; stale stored preferences are ignored so returning visitors
+  // still open in English. Switching language writes ?lang= and reloads.
   var langFromUrl = queryLang();
-  var current = langFromUrl || storageLang('local') || storageLang('session') || cookieLang() || windowNameLang() || 'en';
+  var current = langFromUrl || 'en';
   if (langFromUrl) saveLang(langFromUrl);
 
   function syncHtmlLang(lang) {
