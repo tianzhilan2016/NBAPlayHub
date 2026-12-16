@@ -73,6 +73,32 @@
     return JSON.parse(JSON.stringify(value));
   }
 
+  /* ESPN roster salaries are the site's single source of truth for annual pay.
+     Curated profiles carry rounded sample figures (e.g. 57,000,000) that would
+     disagree with the salary board, so overwrite currentSalary wherever the
+     real roster publishes one. Name keys are accent/punctuation/suffix free so
+     "Luka Dončić" matches ESPN's "Luka Doncic" and "Jimmy Butler" -> "III". */
+  function normName(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ')
+      .replace(/\b(iii|ii|iv|jr|sr)$/, '').trim();
+  }
+  function liveSalaryIndex() {
+    var idx = {};
+    (global.MOCK_DATA.leaguePlayers || []).forEach(function (r) {
+      if (typeof r.salary === 'number' && r.salary > 0) idx[normName(r.name)] = r.salary;
+    });
+    return idx;
+  }
+  function applyLiveSalary(rows) {
+    var idx = liveSalaryIndex();
+    (rows || []).forEach(function (p) {
+      var s = idx[normName(p.name)];
+      if (s) p.currentSalary = s;
+    });
+    return rows;
+  }
+
   var isRemote = function () { return API_CONFIG.mode === 'remote'; };
 
   /** Lightweight runtime shape check — dev-stage guard, replaces zod in static build. */
@@ -96,6 +122,7 @@
 
     async getPlayers(params) {
       var rows = isRemote() ? await request(API_CONFIG.endpoints.players) : clone(global.MOCK_DATA.players);
+      if (!isRemote()) applyLiveSalary(rows);
       assertShape(rows, ['id', 'name', 'team', 'position', 'currentSalary'], 'players');
       if (!params) return rows;
       var q = (params.query || '').toLowerCase();
@@ -112,7 +139,8 @@
     async getPlayer(id) {
       if (isRemote()) return request(API_CONFIG.endpoints.player(id));
       var pool = global.MOCK_DATA.players.concat(global.MOCK_DATA.scoringLeaders || []);
-      return clone(pool.find(function (p) { return p.id === id; }) || null);
+      var hit = pool.find(function (p) { return p.id === id; });
+      return hit ? applyLiveSalary([clone(hit)])[0] : null;
     },
 
     async getInjuries(playerId) {
@@ -195,9 +223,38 @@
 
     /** 2026-27 top-20 scorers (profile shape identical to players[]). */
     async getScoringLeaders() {
-      return isRemote()
-        ? request(API_CONFIG.endpoints.scoringLeaders)
+      var rows = isRemote()
+        ? await request(API_CONFIG.endpoints.scoringLeaders)
         : clone(global.MOCK_DATA.scoringLeaders || []);
+      return isRemote() ? rows : applyLiveSalary(rows);
+    },
+
+    /** Comparison pool: this season's (2026-27) top-N scorers.
+        The top-20 scorer pool carries full profiles; ranks 21-N are filled from
+        the league season stats with salary matched from the ESPN roster. */
+    async getComparisonPool(limit) {
+      var n = Math.max(1, Math.min(100, limit || 30));
+      var leaders = await this.getScoringLeaders();
+      var seasonRows = await this.getLeagueSeasonStats();
+      var roster = await this.getLeaguePlayers();
+      var leaderById = {}, rosterByName = {};
+      leaders.forEach(function (p) { leaderById[p.id] = p; });
+      roster.forEach(function (p) { if (p.name) rosterByName[normName(p.name)] = p; });
+      var current = seasonRows.filter(function (s) { return s.season === '2026-27'; });
+      if (!current.length) current = seasonRows.slice();
+      var top = current.slice().sort(function (a, b) { return b.ppg - a.ppg; }).slice(0, n);
+      var pool = top.map(function (s) {
+        if (leaderById[s.playerId]) return leaderById[s.playerId];
+        var r = rosterByName[normName(s.name)] || {};
+        return {
+          id: s.playerId, name: s.name, nameZh: s.nameZh, shortZh: s.shortZh,
+          team: s.team || r.team, position: s.position || r.position,
+          currentSalary: typeof r.salary === 'number' ? r.salary : null,
+          currentInjuryStatus: r.status || 'HEALTHY', status: r.status || 'ACTIVE',
+          careerAvg: { ppg: s.ppg, rpg: s.rpg, apg: s.apg }
+        };
+      });
+      return pool.length ? pool : leaders;
     },
 
     /** Contracts for the top-20 scorer pool. */
@@ -309,6 +366,69 @@
         };
       });
       return playerId ? rows.filter(function (r) { return r.playerId === playerId; }) : rows;
+    },
+
+    /** League-wide risk board: one row per injured player on the ESPN injury
+        feed. That feed publishes no games-missed figure, so availability and
+        injury risk are derived from the reported designation. Salary comes
+        from the ESPN roster snapshot. Weights stay aligned with the curated
+        risk card: salary 30% + availability 30% + injury 40%. */
+    async getLeagueRiskInsights() {
+      var inj = await this.getLeagueInjuries();
+      if (!inj.length) return [];
+      var roster = await this.getLeaguePlayers();
+      var seasonStats = await this.getLeagueSeasonStats();
+      var rosterById = {}, rosterByName = {}, statsByName = {};
+      roster.forEach(function (p) {
+        if (p.id) rosterById[p.id] = p;
+        if (p.name) rosterByName[String(p.name).toLowerCase()] = p;
+      });
+      seasonStats.forEach(function (s) {
+        if (s.name) statsByName[String(s.name).toLowerCase()] = s;
+      });
+
+      var CAP_SALARY = 60000000;
+      var SNAPSHOT_GAMES = 22;
+      var SEVERITY = { OUT:100, DOUBTFUL:80, QUESTIONABLE:65, DAY_TO_DAY:55, PROBABLE:30, HEALTHY:0 };
+      var rows = inj.map(function (x) {
+        var key = String(x.name || '').toLowerCase();
+        var p = rosterById[x.id] || rosterByName[key] || {};
+        var s = statsByName[key] || {};
+        var salary = p.salary || x.salary || 0;
+        var severity = SEVERITY[x.status] != null ? SEVERITY[x.status] : 50;
+        var salaryRisk = Math.min(100, Math.round(salary / CAP_SALARY * 100));
+        var gamesRisk = severity;
+        var injuryRisk = severity;
+        var riskScore = Math.min(100, Math.round(salaryRisk * 0.30 + gamesRisk * 0.30 + injuryRisk * 0.40));
+        var gamesMissed = Math.round(severity / 100 * SNAPSHOT_GAMES);
+        return {
+          playerId: x.id || x.name,
+          name: x.name,
+          nameZh: x.nameZh || p.nameZh || '',
+          shortZh: p.shortZh || '',
+          team: x.team || p.team || '',
+          position: x.position || p.position || '',
+          status: x.status || 'QUESTIONABLE',
+          bodyPart: x.bodyPart || '',
+          season: s.season || '',
+          ppg: s.ppg || 0,
+          rpg: s.rpg || 0,
+          apg: s.apg || 0,
+          avgAnnual: salary || null,
+          totalValue: salary || null,
+          guaranteed: 0,
+          contractType: '',
+          gamesPlayed: Math.max(0, SNAPSHOT_GAMES - gamesMissed),
+          gamesMissed: gamesMissed,
+          missedTotal: gamesMissed,
+          snapshotGames: SNAPSHOT_GAMES,
+          availability: 100 - severity,
+          valueScore: 0,
+          riskScore: riskScore,
+          riskParts: { salary: salaryRisk, games: gamesRisk, injury: injuryRisk }
+        };
+      });
+      return rows.sort(function (a, b) { return b.riskScore - a.riskScore || String(a.name).localeCompare(String(b.name)); });
     }
   };
 

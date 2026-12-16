@@ -148,10 +148,9 @@
         '<td class="num" style="color:var(--accent-rose)">' + (r.gamesMissed == null ? '—' : r.gamesMissed) + '</td><td class="num">' + (r.salary == null ? '—' : U.fmtMoney(r.salary)) + '</td></tr>';
     }).join('');
     document.getElementById('table-root').innerHTML = body
-      ? '<div class="table-wrap reveal"><div class="table-scroll"><table class="data-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div><div class="tbl-foot"><span>' + visible.length + ' ' + I('records shown') + '</span><span>' + I('Status severity → recency') + '</span></div></div>'
+      ? '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div><div class="tbl-foot"><span>' + visible.length + ' ' + I('records shown') + '</span><span>' + I('Status severity → recency') + '</span></div></div>'
       : U.emptyState(I('No injuries match'), I('Try another status or team filter.'));
     document.getElementById('filter-count').innerHTML = '<b>' + visible.length + '</b> ' + I('shown');
-    U.observeElements(document.querySelectorAll('#table-root .reveal'));
     U.initTableSort();
   }
 

@@ -6,6 +6,23 @@
 (function (global) {
   'use strict';
 
+  /* ---------------- Privacy-first analytics ----------------
+     Cloudflare Web Analytics: free, no cookies, no stored IP addresses.
+     Setup: Cloudflare dashboard → Web Analytics → Add a site → copy the
+     token from the JS snippet (data-cf-beacon) and paste it below.
+     Leave empty to disable. Local file:// previews are never tracked.
+     Every page loads app.js, so one token covers the whole site. */
+  var CF_BEACON_TOKEN = 'a3eb619fcdb0434db7e81ca023029a42';
+  function analyticsEnabled() { return !!CF_BEACON_TOKEN; }
+  if (analyticsEnabled() && location.protocol !== 'file:') {
+    var beacon = document.createElement('script');
+    beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    beacon.type = 'module'; // matches Cloudflare's official snippet
+    beacon.defer = true;
+    beacon.setAttribute('data-cf-beacon', JSON.stringify({ token: CF_BEACON_TOKEN }));
+    document.head.appendChild(beacon);
+  }
+
   // Translation shorthand — i18n.js is loaded before this file.
   function I(s) { return global.I18N ? global.I18N.t(s) : s; }
   // Carry the active language in internal links so navigation never loses it.
@@ -273,7 +290,7 @@
     { href: 'injuries.html', label: 'Injuries', icon: 'activity', key: 'injuries' },
     { href: 'transactions.html', label: 'Transactions', icon: 'gitBranch', key: 'transactions' },
     { href: 'contracts.html', label: 'Contracts', icon: 'wallet', key: 'contracts' },
-    { href: 'stats.html', label: 'Career Stats', icon: 'barChart', key: 'stats' },
+    { href: 'stats.html', label: 'Data', icon: 'barChart', key: 'stats' },
     { href: 'compare.html', label: 'Compare', icon: 'columns', key: 'compare' }
   ];
   // Labels stay as source (English) keys; translate at render time so a
@@ -350,13 +367,14 @@
             '<div class="footer-brand"><div class="brand">' + brandMark() + '<span class="brand-name">PLAYER<span>HUB</span></span></div>' +
               '<p>' + I('A structured data terminal for NBA players. Injuries, transactions, contracts and career production — connected in one profile.') + '</p></div>' +
             '<div class="footer-links">' +
-              '<a href="players.html">' + I('All players') + '</a><a href="injuries.html">' + I('Injury center') + '</a><a href="transactions.html">' + I('Transactions') + '</a><a href="contracts.html">' + I('Contracts') + '</a><a href="stats.html">' + I('Career stats') + '</a><a href="compare.html">' + I('Compare players') + '</a>' +
+              '<a href="players.html">' + I('All players') + '</a><a href="injuries.html">' + I('Injury center') + '</a><a href="transactions.html">' + I('Transactions') + '</a><a href="contracts.html">' + I('Contracts') + '</a><a href="stats.html">' + I('Data') + '</a><a href="compare.html">' + I('Compare players') + '</a>' +
             '</div>' +
             '<div class="footer-links">' +
               '<a href="about.html">' + I('About') + '</a><a href="methodology.html">' + I('Methodology') + '</a><a href="disclaimer.html">' + I('Disclaimer') + '</a><a href="privacy.html">' + I('Privacy policy') + '</a><a href="cookies.html">' + I('Cookie policy') + '</a>' +
             '</div>' +
             '<div class="footer-links">' +
-              '<a href="mailto:chao86825@gmail.com">chao86825@gmail.com</a><a href="contact.html">' + I('Data corrections') + '</a><a href="about.html">' + I('Data sources') + '</a>' +
+              '<a href="' + navUrl('feedback.html') + '">' + I('Feedback & suggestions') + '</a>' +
+              '<a href="contact.html">' + I('Data corrections') + '</a><a href="about.html">' + I('Data sources') + '</a>' +
             '</div>' +
           '</div>' +
           '<div class="footer-disclaimer">' +
@@ -951,6 +969,6 @@
     sparkline: sparkline, lineChart: lineChart, barChart: barChart, radarChart: radarChart, legend: legend,
     notice: notice, emptyState: emptyState, breadcrumb: breadcrumb, adSlot: adSlot,
     sortTable: sortTable, initTableSort: initTableSort, renderShell: renderShell, observeElements: observeElements,
-    applyTheme: applyTheme, currentTheme: currentTheme
+    applyTheme: applyTheme, currentTheme: currentTheme, analyticsEnabled: analyticsEnabled
   };
 })(window);

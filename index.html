@@ -104,14 +104,16 @@
   <section class="section">
     <div class="section-head reveal">
       <div><h2 style="margin-top:10px" data-i18n="Contract risk card">Contract risk card</h2></div>
+      <span class="result-count" id="insight-count"></span>
       <a href="compare.html" class="btn btn-ghost btn-sm"><span data-i18n="Open comparison">Open comparison</span> <span id="cmp-arrow"></span></a>
     </div>
     <div class="card panel reveal" style="padding:0;overflow:hidden">
       <div style="padding:20px 24px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
-        <div><h3 style="font-size:16px" data-i18n="Salary, availability &amp; injury risk in one view">Salary, availability &amp; injury risk in one view</h3><p class="muted-sm" style="margin-top:5px" data-i18n="Risk = salary (30%) + games played (30%) + officially reported games missed (40%). Higher salary, fewer games and more missed games mean higher risk. Bar length is the actual score; color runs from green (low) to red (high).">Risk = salary (30%) + games played (30%) + officially reported games missed (40%). Higher salary, fewer games and more missed games mean higher risk. Bar length is the actual score; color runs from green (low) to red (high).</p></div>
+        <div><h3 style="font-size:16px" data-i18n="Salary, availability &amp; injury risk in one view">Salary, availability &amp; injury risk in one view</h3><p class="muted-sm" style="margin-top:5px" data-i18n="Risk = salary (30%) + availability status (30%) + injury designation (40%), estimated from ESPN's public injury board and roster salaries. The feed does not publish games missed. Bar length is the actual score; color runs from green (low) to red (high).">Risk = salary (30%) + availability status (30%) + injury designation (40%), estimated from ESPN's public injury board and roster salaries. The feed does not publish games missed. Bar length is the actual score; color runs from green (low) to red (high).</p></div>
         <div class="chart-legend" style="margin:0"><span class="legend-item"><i class="legend-ramp" style="--legend-color:linear-gradient(90deg,hsl(165,70%,48%),hsl(45,88%,55%),hsl(6,88%,55%))"></i><span data-i18n="Risk · low → high">Risk · low → high</span></span></div>
       </div>
       <div id="insight-bars" style="padding:24px"></div>
+      <div class="pagination" id="insight-pager" style="justify-content:flex-end;margin-top:0;padding:0 24px 20px"></div>
     </div>
   </section>
 
@@ -155,6 +157,7 @@
 (function () {
   var U = window.UI;
   var I = U.I;
+  var leaguePlayers = []; // full ESPN league roster (not the 10-player curated sample)
   document.getElementById('hero-arrow').innerHTML = U.icon('arrowRight', 16);
   document.getElementById('hero-arrow2').innerHTML = U.icon('arrowUpRight', 15);
   document.getElementById('all-arrow').innerHTML = U.icon('arrowRight', 14);
@@ -242,8 +245,8 @@
   }
 
   var modules = [
-    { key:'stats', href:'stats.html', icon:'barChart', title:'Career Stats', desc:'Season-by-season production, totals and trends across the full career arc.', label:'season rows', color:'var(--mod-stats)' },
-    { key:'contracts', href:'contracts.html', icon:'wallet', title:'Contracts', desc:'League-wide annual salaries and featured deal structures with league context.', label:'League salary', color:'var(--mod-contract)' },
+    { key:'stats', href:'stats.html', icon:'barChart', title:'Data', desc:'Season-by-season production, totals and trends across the full career arc.', label:'season rows', color:'var(--mod-stats)' },
+    { key:'contracts', href:'contracts.html', icon:'wallet', title:'Contracts', desc:'League-wide annual salaries ranked and compared with league context.', label:'League salary', color:'var(--mod-contract)' },
     { key:'injury', href:'injuries.html', icon:'activity', title:'Injuries', desc:'Current status, body part, reported timeline and games missed.', label:'listed players', color:'var(--mod-injury)' },
     { key:'transactions', href:'transactions.html', icon:'gitBranch', title:'Transactions', desc:'Draft, trades, signings and extensions mapped across a career timeline.', label:'recorded events', color:'var(--mod-transaction)' }
   ];
@@ -259,8 +262,9 @@
 
   (async function () {
     var dash = await window.DataService.getDashboard();
-    // "Current injuries" KPI reflects the real ESPN league-wide board when
-    // available; the curated 10-player seed still drives risk cards/modules.
+    // League-wide counts come from the ESPN roster/injury snapshots; the
+    // curated 10-player seed still drives risk cards and featured players.
+    leaguePlayers = await window.DataService.getLeaguePlayers();
     var leagueInj = await window.DataService.getLeagueInjuries();
     var leagueOut = leagueInj.filter(function (i) { return i.status === 'OUT'; }).length;
     var latestLeague = leagueInj.slice().sort(function (a, b) { return String(b.reportedAt).localeCompare(String(a.reportedAt)); })[0] || null;
@@ -274,7 +278,7 @@
     var moves = await window.DataService.getLeagueMoves();
     var picks = await window.DataService.getDraftPicks();
     var kpis = [
-      { key:'players', label:I('Tracked players'), value:dash.playerCount, sub:I('Across all positions'), color:'var(--accent-cyan)', decimals:0 },
+      { key:'players', label:I('Tracked players'), value:(leaguePlayers.length || dash.playerCount), sub:I('Across all positions'), color:'var(--accent-cyan)', decimals:0 },
       { key:'injuries', label:I('Current injuries'), value:(leagueInj.length || dash.injuredCount), sub:'<b>' + (leagueInj.length ? leagueOut : dash.outCount) + '</b> ' + I('listed OUT'), color:'var(--accent-rose)', decimals:0 },
       { key:'transactions', label:I('Transactions'), value:dash.transactionCount, sub:I('Draft → extension events'), color:'var(--accent-blue)', decimals:0 },
       { key:'contracts', label:I('League salary'), value:1, money:salaryTotal, sub:I('league total'), color:'var(--accent-violet)', decimals:2 }
@@ -301,8 +305,10 @@
         '<div class="pc-foot"><span class="pc-salary">' + (U.curLang() === 'zh' ? '年薪：' + U.fmtMoney(p.currentSalary) : U.fmtMoney(p.currentSalary) + ' / yr') + '</span><span class="pc-view">' + I('Profile') + ' ' + U.icon('arrowRight', 13) + '</span></div></a>';
     }).join('');
 
-    var insights = await window.DataService.getCrossInsights();
-    insights.sort(function (a,b) { return b.riskScore - a.riskScore; });
+    // All injured players on the ESPN league-wide board, highest risk first.
+    var insights = await window.DataService.getLeagueRiskInsights();
+    var riskPage = 1, riskPerPage = 10;
+    document.getElementById('insight-count').innerHTML = '<b>' + insights.length + '</b> ' + I('injured players');
     // Continuous hue ramp: 0→100 maps red→amber→green (higher hue = better).
     // riskGood inverts the ramp so a high risk score reads as red.
     function scoreHue(score, riskGood) {
@@ -329,33 +335,56 @@
         '<span>' + I('Injury risk') + ' <b>' + Math.round(parts.injury || 0) + '</b></span>' +
         '</div>';
     }
-    document.getElementById('insight-bars').innerHTML = insights.map(function (x, i) {
-      var r = Math.max(0, Math.min(100, x.riskScore));
-      var gplayed = (x.gamesPlayed != null ? x.gamesPlayed : Math.max(0, (x.snapshotGames || 22) - (x.gamesMissed || 0)));
-      var gpTotal = x.snapshotGames || 22;
-      var missed = (x.missedTotal != null ? x.missedTotal : x.gamesMissed) || 0;
-      return '<a href="player.html?id=' + x.playerId + '" class="cr-row reveal" data-delay="' + (i * 30) + '">' +
-        '<div class="cr-player">' +
-          '<span class="cr-rank mono">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
-          '<span class="cr-avatar">' + U.esc(U.initials(x.name)) + '</span>' +
-          '<span class="cr-ident"><span class="cr-name">' + U.esc(U.pname(x)) + '</span>' +
-            '<span class="cr-sub">' + U.esc(U.teamName(x.team)) + ' · ' + U.esc(U.posName(x.position)) + ' · ' + gplayed + '/' + gpTotal + ' ' + I('GP') + '</span></span>' +
-          U.statusPill(x.status) +
-        '</div>' +
-        '<div class="cr-metrics">' +
-          '<div class="cr-metric"><span>' + I('Annual salary') + '</span><b>' + U.fmtMoney(x.avgAnnual) + '</b></div>' +
-          '<div class="cr-metric"><span>' + I('Games missed (official)') + '</span><b>' + missed + '</b></div>' +
-          '<div class="cr-metric"><span>' + I('PPG') + '</span><b>' + (x.ppg || 0).toFixed(1) + '</b></div>' +
-          '<div class="cr-metric"><span>' + I('RPG') + '</span><b>' + (x.rpg || 0).toFixed(1) + '</b></div>' +
-          '<div class="cr-metric"><span>' + I('APG') + '</span><b>' + (x.apg || 0).toFixed(1) + '</b></div>' +
-        '</div>' +
-        '<div class="cr-scores">' +
-          scoreBar('Risk score', r, true) +
-          riskParts(x.riskParts) +
-        '</div>' +
-        '<span class="cr-arrow">' + U.icon('arrowUpRight', 15) + '</span>' +
-      '</a>';
-    }).join('');
+    function renderInsights() {
+      var pages = Math.max(1, Math.ceil(insights.length / riskPerPage));
+      if (riskPage > pages) riskPage = pages;
+      var start = (riskPage - 1) * riskPerPage;
+      var slice = insights.slice(start, start + riskPerPage);
+      document.getElementById('insight-bars').innerHTML = slice.map(function (x, i) {
+        var r = Math.max(0, Math.min(100, x.riskScore));
+        var rank = start + i + 1;
+        // ESPN player ids are not curated profile ids — only link rows that
+        // actually have a profile page, keep the rest visually identical.
+        var hasProfile = players.some(function (p) { return p.id === x.playerId; });
+        var tag = hasProfile ? 'a' : 'div';
+        var href = hasProfile ? ' href="player.html?id=' + x.playerId + '"' : '';
+        return '<' + tag + href + ' class="cr-row">' +
+          '<div class="cr-player">' +
+            '<span class="cr-rank mono">' + (rank < 10 ? '0' : '') + rank + '</span>' +
+            '<span class="cr-avatar">' + U.esc(U.initials(x.name)) + '</span>' +
+            '<span class="cr-ident"><span class="cr-name">' + U.esc(U.pname(x)) + '</span>' +
+              '<span class="cr-sub">' + U.esc(U.teamName(x.team)) + ' · ' + U.esc(U.posName(x.position)) + (x.bodyPart ? ' · ' + U.esc(U.zhInjury(x.bodyPart)) : '') + '</span></span>' +
+            U.statusPill(x.status) +
+          '</div>' +
+          '<div class="cr-metrics">' +
+            '<div class="cr-metric"><span>' + I('Annual salary') + '</span><b>' + U.fmtMoney(x.avgAnnual) + '</b></div>' +
+            '<div class="cr-metric"><span>' + I('Availability') + '</span><b>' + (x.availability != null ? Math.round(x.availability) + '%' : '—') + '</b></div>' +
+            '<div class="cr-metric"><span>' + I('PPG') + '</span><b>' + (x.ppg || 0).toFixed(1) + '</b></div>' +
+            '<div class="cr-metric"><span>' + I('RPG') + '</span><b>' + (x.rpg || 0).toFixed(1) + '</b></div>' +
+            '<div class="cr-metric"><span>' + I('APG') + '</span><b>' + (x.apg || 0).toFixed(1) + '</b></div>' +
+          '</div>' +
+          '<div class="cr-scores">' +
+            scoreBar('Risk score', r, true) +
+            riskParts(x.riskParts) +
+          '</div>' +
+          '<span class="cr-arrow">' + (hasProfile ? U.icon('arrowUpRight', 15) : '') + '</span>' +
+        '</' + tag + '>';
+      }).join('') || U.emptyState(I('No injuries found'), I('Try again later.'));
+
+      var prevOff = riskPage <= 1, nextOff = riskPage >= pages;
+      document.getElementById('insight-pager').innerHTML =
+        '<button type="button" class="page-btn" data-risk-dir="-1"' + (prevOff ? ' disabled style="opacity:.4;cursor:not-allowed"' : '') + '>← ' + I('Previous') + '</button>' +
+        '<span class="muted-sm" style="align-self:center;padding:0 10px">' + riskPage + ' / ' + pages + '</span>' +
+        '<button type="button" class="page-btn" data-risk-dir="1"' + (nextOff ? ' disabled style="opacity:.4;cursor:not-allowed"' : '') + '>' + I('Next') + ' →</button>';
+      document.querySelectorAll('#insight-pager [data-risk-dir]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (b.disabled) return;
+          riskPage += parseInt(b.getAttribute('data-risk-dir'), 10);
+          renderInsights();
+        });
+      });
+    }
+    renderInsights();
     // ===== Today's numbers → per-module detail panels =====
     var injuries = await window.DataService.getInjuries();
     var transactions = await window.DataService.getTransactions();
@@ -402,30 +431,35 @@
     var latestInj = injuries.slice().sort(function (a, b) { return new Date(b.reportedAt) - new Date(a.reportedAt); })[0];
     var latestTr = transactions.slice().sort(function (a, b) { return new Date(b.date) - new Date(a.date); })[0];
 
+    // Roster detail mirrors the league-wide KPI: every ESPN player, with the
+    // curated 10-player sample only as a fallback when that feed is missing.
+    var rosterRows = leaguePlayers.length ? leaguePlayers : players;
+    var rosterStatus = function (p) { return p.status || p.currentInjuryStatus || 'HEALTHY'; };
+    var rosterSalary = function (p) { return p.salary != null ? p.salary : (p.currentSalary || 0); };
+    var paidRoster = rosterRows.filter(function (p) { return rosterSalary(p) > 0; });
+
     var detailCfg = {
       players: {
         icon: 'users', color: 'var(--accent-cyan)',
-        eyebrow: 'MODULE · ROSTER', title: 'Tracked players', sub: 'Across all positions',
+        eyebrow: 'MODULE · ROSTER', title: 'Tracked players', sub: 'league-wide · ESPN',
         stats: [
-          statCard(dash.playerCount, 'Players tracked'),
-          statCard(players.filter(function (p) { return p.currentInjuryStatus === 'HEALTHY'; }).length, 'Healthy'),
-          statCard(players.filter(function (p) { return p.currentInjuryStatus !== 'HEALTHY'; }).length, 'Injured / listed'),
-          statCard(U.fmtMoney(players.reduce(function (s, p) { return s + p.currentSalary; }, 0) / players.length), 'Avg salary')
+          statCard(rosterRows.length, 'Players tracked'),
+          statCard(rosterRows.filter(function (p) { return rosterStatus(p) === 'HEALTHY'; }).length, 'Healthy'),
+          statCard(rosterRows.filter(function (p) { return rosterStatus(p) !== 'HEALTHY'; }).length, 'Injured / listed'),
+          statCard(U.fmtMoney(paidRoster.reduce(function (s, p) { return s + rosterSalary(p); }, 0) / (paidRoster.length || 1)), 'Avg salary')
         ],
         cols: [
-          { label: 'Player', strong: true, html: true, get: function (r) { return pLink(r); } },
+          { label: 'Player', strong: true, html: true, get: function (r) { return playerById[r.id] ? pLink(r) : U.esc(U.pname(r)); } },
           { label: 'Team', get: function (r) { return U.teamName(r.team); } },
           { label: 'Position', get: function (r) { return U.posName(r.position); } },
-          { label: 'PPG', num: true, get: function (r) { return r.careerAvg.ppg.toFixed(1); } },
-          { label: 'RPG', num: true, get: function (r) { return r.careerAvg.rpg.toFixed(1); } },
-          { label: 'APG', num: true, get: function (r) { return r.careerAvg.apg.toFixed(1); } },
-          { label: 'Salary', num: true, get: function (r) { return U.fmtMoney(r.currentSalary); } }
+          { label: 'Status', html: true, get: function (r) { return U.statusPill(rosterStatus(r)); } },
+          { label: 'Annual salary', num: true, get: function (r) { return U.fmtMoney(rosterSalary(r)); } }
         ],
-        rows: players,
+        rows: rosterRows,
         latestTag: 'SNAPSHOT',
-        latestText: '2026-12-12 · ' + dash.playerCount + ' ' + I('players'),
+        latestText: '2026-12-12 · ' + rosterRows.length + ' ' + I('players'),
         latestIndex: -1,
-        note: 'Compiled from public reporting · not live · not official NBA data.',
+        note: 'League-wide roster from ESPN public feed · compiled from public reporting · not official NBA data.',
         href: 'players.html', linkLabel: 'All players'
       },
       injuries: leagueInj.length ? {

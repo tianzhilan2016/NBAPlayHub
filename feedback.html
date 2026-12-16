@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="Feedback — Player Hub">Feedback — Player Hub</title>
+<meta name="description" content="Send feedback and suggestions to the Player Hub project. Your message is stored as plain text in the project repository.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="site-nav"></div>
+<main class="main"><div class="container">
+
+  <div class="section-head"><div>
+    <h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Feedback &amp; suggestions">Feedback &amp; suggestions</h1>
+    <p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Share your ideas, report a data issue, or request a correction.">Share your ideas, report a data issue, or request a correction.</p>
+  </div></div>
+
+  <div class="card panel feedback-card">
+    <form id="feedback-form" novalidate>
+      <label for="feedback-text" class="feedback-label" data-i18n="Your feedback">Your feedback</label>
+      <textarea id="feedback-text" class="feedback-input" rows="8" maxlength="2000"
+        data-i18n="Type your feedback here..." data-i18n-placeholder="Type your feedback here..." placeholder="Type your feedback here..."></textarea>
+      <!-- Honeypot: hidden from humans, bots tend to fill it. -->
+      <div class="feedback-hp" aria-hidden="true"><label for="feedback-website">Website</label><input type="text" id="feedback-website" name="website" tabindex="-1" autocomplete="off"></div>
+      <div class="feedback-meta"><span id="fb-count" class="muted-sm">0 / 2000</span><span class="muted-sm" data-i18n="Plain text only">Plain text only</span></div>
+      <div class="feedback-actions">
+        <button type="submit" class="btn btn-primary" id="fb-submit" data-i18n="Submit feedback">Submit feedback</button>
+        <span id="fb-status" class="feedback-status" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+    <div class="notice amber" style="margin-top:22px" id="fb-notice"></div>
+  </div>
+
+</div></main>
+<div id="site-footer"></div>
+
+<script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
+<script>
+(function () {
+  var U = window.UI;
+  var I = U.I;
+
+  // Paste the deployed Cloudflare Worker URL here. Leave empty to disable
+  // submissions (the form still renders, with a clear "not configured" state).
+  var FEEDBACK_ENDPOINT = 'https://playerhub-feedback.dark-snow-1e43.chao86825.workers.dev';
+
+  var form = document.getElementById('feedback-form');
+  var text = document.getElementById('feedback-text');
+  var website = document.getElementById('feedback-website');
+  var count = document.getElementById('fb-count');
+  var submit = document.getElementById('fb-submit');
+  var status = document.getElementById('fb-status');
+  var notice = document.getElementById('fb-notice');
+
+  notice.innerHTML = U.icon('info', 16) + '<span>' +
+    I('Messages are stored as plain text in this project\'s public GitHub repository. Please do not include private information.') +
+    ' <a href="mailto:chao86825@gmail.com">' + I('Prefer email?') + '</a></span>';
+
+  function setStatus(msg, kind) {
+    status.textContent = msg;
+    status.className = 'feedback-status ' + (kind || '');
+  }
+
+  function refreshCount() {
+    var n = text.value.length;
+    count.textContent = n + ' / 2000';
+    count.classList.toggle('near-limit', n > 1800);
+  }
+  text.addEventListener('input', refreshCount);
+  refreshCount();
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (status.classList.contains('pending')) return;
+
+    var msg = text.value.trim();
+    if (msg.length < 5) {
+      setStatus(I('Please write at least 5 characters.'), 'error');
+      text.focus();
+      return;
+    }
+    if (!FEEDBACK_ENDPOINT) {
+      setStatus(I('Feedback is not configured yet.'), 'error');
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = I('Submitting...');
+    setStatus('', 'pending');
+
+    fetch(FEEDBACK_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: msg,
+        page: location.href,
+        website: website ? website.value : ''
+      })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: res.ok && data && data.ok !== false, data: data };
+      });
+    }).then(function (out) {
+      if (!out.ok) throw new Error((out.data && out.data.error) || 'HTTP error');
+      text.value = '';
+      refreshCount();
+      setStatus(I('Thanks! Your feedback has been saved.'), 'success');
+    }).catch(function (err) {
+      setStatus(I('Could not submit. Please try again later.'), 'error');
+    }).then(function () {
+      submit.disabled = false;
+      submit.textContent = I('Submit feedback');
+      status.classList.remove('pending');
+    });
+  });
+})();
+</script>
+</body>
+</html>

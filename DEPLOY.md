@@ -82,6 +82,33 @@ git push -u origin main
 仓库 → **Actions → update-data → Run workflow**。
 跑完检查 `assets/data/data.json` 是否被更新（`meta.lastUpdated` 应是当前时间）。
 
+### 7. 开启访问量统计（可选，免费）
+用 Cloudflare Web Analytics：无 Cookie、不存访客 IP，提供页面浏览量、来源、国家、设备/浏览器维度。
+1. 注册 Cloudflare 免费账号 → 打开 **Web Analytics**（直达 `https://dash.cloudflare.com/?to=/:account/web-analytics`）→ **Add a site** → 手动填入你的站点域名（如 `用户名.github.io` 或正式域名，GitHub Pages 站点不在下拉里，需手输）→ Done。
+2. 回到站点列表卡片，点 **Manage site**（token 不在 Add a site 弹窗里），复制 JS 片段里的 token（`data-cf-beacon='{"token": "..."}'` 中引号内的字符串）；若没显示片段，先把设置切成 **Enable with JS Snippet installation** 并 Update。
+3. 打开 `assets/js/app.js` 顶部，把 token 粘贴到 `var CF_BEACON_TOKEN = '...';` 的引号里，提交推送。（**本站当前已填好，无需再操作**。）
+4. 全部 14 个页面都加载 `app.js`，一处填写全站生效；本地 `file://` 打开不会统计，避免污染数据。
+5. 等几分钟后到 Cloudflare Web Analytics 面板查看数据。
+
+> 不填 token 时统计完全关闭，页面不会加载任何第三方脚本。若日后迁到 Cloudflare Pages，可在项目 **Metrics → Web Analytics → Enable** 一键开启（会自动注入脚本，此时请把 `CF_BEACON_TOKEN` 留空以免重复统计）。
+>
+> 该方案只给**汇总数据 + 国家级来源**，看不到、也不保存单个访客 IP —— 这是欧盟 GDPR 下的合规做法。隐私与 Cookie 页面已同步说明。
+
+### 8. 开启反馈意见功能（可选，免费）
+页脚右下角「反馈和意见」打开 `feedback.html`，访客提交后由 Cloudflare Worker 把内容追加到仓库的 `feedback.txt`，可在 GitHub 仓库直接查看。GitHub token 只存在 Worker 端，不暴露给浏览器。
+
+1. **建 GitHub token**：GitHub → 头像 → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token。Repository access 选 **Only select repositories → `NBAPlayHub`**；Permissions → Repository permissions → **Contents: Read and write**。生成后复制保存。
+2. **建 Worker**：Cloudflare 控制台 → Workers & Pages → **Create** → Workers → 选 "Hello World" 模板 → 命名（如 `playerhub-feedback`）→ Deploy。
+3. **填代码**：进入 Worker → **Edit code**，把 `workers/feedback.js` 全文粘贴覆盖 → Deploy。
+4. **配密钥**：Worker → Settings → Variables and Secrets → **Add variable → Secret**，逐个添加：
+   - `GITHUB_TOKEN` = 第 1 步的 token
+   - `ALLOWED_ORIGIN` = `https://tianzhilan2016.github.io`
+   - （可选）`REPO` = `tianzhilan2016/NBAPlayHub`、`BRANCH` = `main`、`FILE_PATH` = `feedback.txt`，不填则用脚本内默认值
+5. **填前端地址**：把 Worker 的 URL（`https://<worker名>.<账号>.workers.dev`）粘贴到 `feedback.html` 内联脚本顶部的 `var FEEDBACK_ENDPOINT = '';`，提交推送。
+6. 打开站点反馈页提交一条测试留言，确认仓库根目录生成/更新了 `feedback.txt`。
+
+> 留空 `FEEDBACK_ENDPOINT` 时表单仍显示，但提交会提示「反馈功能尚未配置」，不会发送任何请求。Worker 含输入长度校验（5–2000 字）、honeypot 反垃圾、跨站来源校验，且只保存 IP 的不可逆哈希前缀，不保存原始 IP。隐私政策已同步说明。
+
 ---
 
 ## 三、日常使用与后期数据更新

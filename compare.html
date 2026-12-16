@@ -11,7 +11,7 @@
 <div id="site-nav"></div>
 <main class="main"><div class="container">
 
-  <div class="section-head reveal"><div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Player comparison">Player comparison</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Select two or three players to compare production, contract and availability side by side.">Select two or three players to compare production, contract and availability side by side.</p></div><span class="result-count" id="count"></span></div>
+  <div class="section-head reveal"><div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Player comparison">Player comparison</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Compare two or three of this season's top scorers side by side on 2026-27 production, contract and availability.">Compare two or three of this season's top scorers side by side on 2026-27 production, contract and availability.</p></div><span class="result-count" id="count"></span></div>
 
   <div class="card reveal" style="margin-bottom:24px;padding:16px 18px">
     <div class="toolbar" style="margin-bottom:0">
@@ -26,7 +26,7 @@
 
   <div class="grid-2 reveal" style="margin-top:24px">
     <div class="card panel"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px" data-i18n="Six-axis profile">Six-axis profile</h3><span class="muted-sm" data-i18n="Normalized 0–100 across sample">Normalized 0–100 across sample</span></div><div id="radar" style="margin-top:12px"></div><div id="radar-legend"></div></div>
-    <div class="card panel"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px" data-i18n="Latest season output">Latest season output</h3><span class="muted-sm" data-i18n="PPG / RPG / APG">PPG / RPG / APG</span></div><div id="cmp-chart" style="margin-top:18px"></div><div id="cmp-legend"></div></div>
+    <div class="card panel"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px" data-i18n="Latest season output">Latest season output</h3><span class="muted-sm" data-i18n="PPG / RPG / APG · 2026-27">PPG / RPG / APG · 2026-27</span></div><div id="cmp-chart" style="margin-top:18px"></div><div id="cmp-legend"></div></div>
   </div>
 
   <div class="notice cyan reveal" style="margin-top:24px" id="notice"></div>
@@ -41,17 +41,25 @@
 (function () {
   var U = window.UI;
   var I = U.I;
-  document.getElementById('notice').innerHTML = U.icon('info',16) + '<span>' + I('Comparison scores are normalized against the sample roster and are illustrative. Highlighted values lead within the selected group. Sample data, not official NBA data.') + '</span>';
+  document.getElementById('notice').innerHTML = U.icon('info',16) + '<span>' + I("Comparison scores are normalized against this season's top scorers and are illustrative. Sample data, not official NBA data.") + '</span>';
 
   var players = [], stats = [], insights = [], contracts = [];
   var colors = ['var(--accent-cyan)','var(--accent-violet)','var(--accent-blue)'];
-  var selected = ['anthony-edwards','cade-cunningham','paolo-banchero'];
+  // Default to the current season's (2026-27) top three scorers so the page
+  // opens on real this-season production, not last season's curated sample.
+  var selected = ['luka-doncic','victor-wembanyama','shai-gilgeous-alexander'];
 
   (async function () {
-    players = await window.DataService.getPlayers();
-    stats = await window.DataService.getSeasonStats();
-    insights = await window.DataService.getCrossInsights();
-    contracts = await window.DataService.getContracts();
+    // Comparison pool = this season's (2026-27) top 30 scorers. The league
+    // season feed covers all 30 so every option resolves real season numbers.
+    players = await window.DataService.getComparisonPool(30);
+    stats = await window.DataService.getLeagueSeasonStats();
+    contracts = await window.DataService.getLeaderContracts();
+    // Availability / value context is derived per player from the cross-insight feed.
+    insights = await Promise.all(players.map(function (p) {
+      return window.DataService.getCrossInsights(p.id);
+    }));
+    insights = insights.filter(function (rows) { return rows && rows.length; }).map(function (rows) { return rows[0]; });
     var opts = '<option value="">' + I('— Empty slot —') + '</option>' + players.map(function(p){return '<option value="'+p.id+'">'+U.esc(U.pname(p))+'</option>';}).join('');
     for (var i=0;i<3;i++) {
       var sel = document.getElementById('sel'+i);
@@ -82,13 +90,14 @@
     var metrics = [
       { label:I('Team'), get:function(p){return U.teamName(p.team);}, type:'text' },
       { label:I('Position'), get:function(p){return U.posName(p.position);}, type:'text' },
-      { label:I('Career PPG'), get:function(p){return p.careerAvg.ppg;}, type:'num', digits:1 },
-      { label:I('Career RPG'), get:function(p){return p.careerAvg.rpg;}, type:'num', digits:1 },
-      { label:I('Career APG'), get:function(p){return p.careerAvg.apg;}, type:'num', digits:1 },
-      { label:I('Latest season'), get:function(p){return latest(p.id).season||'—';}, type:'text' },
+      { label:I('Points per game'), get:function(p){return (latest(p.id).ppg||0).toFixed(1);}, type:'num', raw:function(p){return latest(p.id).ppg||0;} },
+      { label:I('Rebounds per game'), get:function(p){return (latest(p.id).rpg||0).toFixed(1);}, type:'num', raw:function(p){return latest(p.id).rpg||0;} },
+      { label:I('Assists per game'), get:function(p){return (latest(p.id).apg||0).toFixed(1);}, type:'num', raw:function(p){return latest(p.id).apg||0;} },
+      { label:I('Season'), get:function(p){return latest(p.id).season||'—';}, type:'text' },
+      { label:I('Games played'), get:function(p){return latest(p.id).gp!=null?latest(p.id).gp:'—';}, type:'num', raw:function(p){return latest(p.id).gp||0;} },
+      { label:I('TS%'), get:function(p){var s=latest(p.id);return s.tsPct!=null?U.fmtPct(s.tsPct):'—';}, type:'num', raw:function(p){return latest(p.id).tsPct||0;} },
       { label:I('Salary'), get:function(p){return U.fmtMoney(p.currentSalary);}, type:'num', raw:function(p){return p.currentSalary;} },
-      { label:I('Availability'), get:function(p){var x=insights.find(function(i){return i.playerId===p.id;});return x?x.availability+'%':'—';}, type:'num', raw:function(p){var x=insights.find(function(i){return i.playerId===p.id;});return x?x.availability:0;} },
-      { label:I('Status'), get:function(p){return I(p.currentInjuryStatus.replace('_',' '));}, type:'text' }
+      { label:I('Availability'), get:function(p){var x=insights.find(function(i){return i.playerId===p.id;});return x?x.availability+'%':'—';}, type:'num', raw:function(p){var x=insights.find(function(i){return i.playerId===p.id;});return x?x.availability:0;} }
     ];
 
     document.getElementById('compare-grid').innerHTML = chosen.map(function (p, i) {
@@ -104,19 +113,28 @@
         '<button class="cmp-remove" data-slot="'+selected.indexOf(p.id)+'" aria-label="Remove player">'+U.icon('x',15)+'</button></div>'+rows+'</div>';
     }).join('');
 
-    // Radar — normalized against max across all sample players
-    var maxVals = { ppg:Math.max.apply(null,players.map(function(p){return p.careerAvg.ppg;})), rpg:Math.max.apply(null,players.map(function(p){return p.careerAvg.rpg;})), apg:Math.max.apply(null,players.map(function(p){return p.careerAvg.apg;})), spg:5, bpg:4, eff:100 };
+    // Radar — current-season (2026-27) outputs, normalized against this season's top peers.
+    var seasonRows = stats.filter(function(s){return s.season==='2026-27';});
+    var maxVals = {
+      ppg: Math.max.apply(null, seasonRows.map(function(s){return s.ppg;})),
+      rpg: Math.max.apply(null, seasonRows.map(function(s){return s.rpg;})),
+      apg: Math.max.apply(null, seasonRows.map(function(s){return s.apg;})),
+      spg: Math.max.apply(null, seasonRows.map(function(s){return s.spg;})),
+      bpg: Math.max.apply(null, seasonRows.map(function(s){return s.bpg;})),
+      eff: 100
+    };
     var axes = ['PTS','REB','AST','STL','BLK','EFF'].map(function(a){return I(a);});
     var data = chosen.map(function (p,i) {
       var s = latest(p.id);
-      var ins = insights.find(function(x){return x.playerId===p.id;})||{};
+      var ts = s.tsPct != null ? s.tsPct : (p.careerAvg.ppg/((p.currentSalary/1e7)||1));
+      var effScore = Math.max(0, Math.min(100, Math.round((ts||0)/0.65*100)));
       var vals = [
-        p.careerAvg.ppg/maxVals.ppg*100,
-        p.careerAvg.rpg/maxVals.rpg*100,
-        p.careerAvg.apg/maxVals.apg*100,
-        (s.spg||0)/maxVals.spg*100,
-        (s.bpg||0)/maxVals.bpg*100,
-        ins.valueScore||50
+        (s.ppg||0)/maxVals.ppg*100,
+        (s.rpg||0)/maxVals.rpg*100,
+        (s.apg||0)/maxVals.apg*100,
+        (s.spg||0)/(maxVals.spg||1)*100,
+        (s.bpg||0)/(maxVals.bpg||1)*100,
+        effScore
       ];
       return {name:U.pshort(p),color:colors[i],values:vals};
     });

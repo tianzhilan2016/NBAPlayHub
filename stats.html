@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title data-i18n="Career Stats — Player Hub">Career Stats — Player Hub</title>
+<title data-i18n="Data — Player Hub">Data — Player Hub</title>
 <meta name="description" content="Sortable season-by-season statistics table and production trends across the tracked NBA player sample.">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -11,11 +11,11 @@
 <div id="site-nav"></div>
 <main class="main"><div class="container">
 
-  <div class="section-head reveal"><div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Career data">Career data</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="League top 100 scorers for this season, with scoring and accuracy leaders. Click any column header to sort.">League top 100 scorers for this season, with scoring and accuracy leaders. Click any column header to sort.</p></div><span class="result-count" id="result-count"></span></div>
+  <div class="section-head reveal"><div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Data">Data</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="League top 100 scorers for this season, with scoring and true-shooting leaders. Click any column header to sort.">League top 100 scorers for this season, with scoring and true-shooting leaders. Click any column header to sort.</p></div><span class="result-count" id="result-count"></span></div>
 
   <div class="grid-2" style="margin-bottom:24px">
     <div class="card panel reveal"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px" data-i18n="League scoring distribution">League scoring distribution</h3><span class="muted-sm" data-i18n="Top 10 scorers · this season">Top 10 scorers · this season</span></div><div id="ppg-chart" style="margin-top:18px"></div></div>
-    <div class="card panel reveal"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px" data-i18n="Scoring accuracy ranking">Scoring accuracy ranking</h3><span class="muted-sm" data-i18n="Top 10 · ranked by accuracy">Top 10 · ranked by accuracy</span></div><div id="trend-chart" style="margin-top:18px"></div><div id="trend-legend"></div></div>
+    <div class="card panel reveal"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3 style="font-size:16px" data-i18n="True shooting ranking">True shooting ranking</h3><span class="muted-sm" data-i18n="Top 10 · ranked by TS%">Top 10 · ranked by TS%</span></div><div id="trend-chart" style="margin-top:18px"></div><div id="trend-legend"></div></div>
   </div>
 
   <div class="card reveal" style="margin-bottom:20px;padding:16px 18px">
@@ -80,11 +80,13 @@
       return {label:U.pshort(p),value:s.ppg,color:'var(--accent-cyan)'};
     }),{decimals:0,labelMax:6});
 
-    // Accuracy chart: the top 10 shooters (FG3%) this season, high to low.
-    var accRows = latestRows.slice().sort(function(a,b){return b.fg3Pct-a.fg3Pct;}).slice(0,10);
+    // Efficiency chart: the top 10 true-shooting rates (TS%) this season.
+    // TS% = PTS / (2 × (FGA + 0.44 × FTA)), computed from ESPN box-score totals.
+    var accRows = latestRows.slice().filter(function(s){return s.tsPct != null;})
+      .sort(function(a,b){return b.tsPct-a.tsPct;}).slice(0,10);
     document.getElementById('trend-chart').innerHTML = U.barChart(accRows.map(function(s){
       var p = playerOf(s);
-      return {label:U.pshort(p),value:s.fg3Pct*100,color:'var(--accent-violet)',tip:U.pname(p)+' · '+U.fmtPct(s.fg3Pct)};
+      return {label:U.pshort(p),value:s.tsPct*100,color:'var(--accent-violet)',tip:U.pname(p)+' · '+U.fmtPct(s.tsPct)};
     }),{decimals:0,labelMax:6,prefix:'',suffix:'%'});
     document.getElementById('trend-legend').innerHTML = '';
     render();
@@ -115,9 +117,8 @@
         '<td class="num">'+s.spg.toFixed(1)+'</td><td class="num">'+s.bpg.toFixed(1)+'</td><td class="num">'+s.tov.toFixed(1)+'</td><td class="num">'+U.fmtPct(s.ftPct)+'</td><td class="num">'+U.fmtPct(s.tsPct)+'</td></tr>';
     }).join('');
     document.getElementById('table-root').innerHTML = body
-      ? '<div class="table-wrap reveal"><div class="table-scroll"><table class="data-table stats-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div><div class="tbl-foot"><span>'+I('Numeric columns use tabular figures')+'</span></div></div>'
+      ? '<div class="table-wrap"><div class="table-scroll"><table class="data-table stats-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div><div class="tbl-foot"><span>'+I('Numeric columns use tabular figures')+'</span></div></div>'
       : U.emptyState(I('No stat rows'),I('Try another season, team or search term.'));
-    U.observeElements(document.querySelectorAll('#table-root .reveal'));
     U.initTableSort();
   }
 

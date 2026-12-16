@@ -43,11 +43,13 @@
     privacy: {
       eyebrow: 'Legal',
       title: 'Privacy policy',
-      intro: 'This static site is designed to collect as little information as possible. There are no accounts, no sign-in and no forms that submit data to a server.',
+      intro: 'This static site is designed to collect as little information as possible. There are no accounts and no sign-in. The only data you submit is an optional feedback message.',
       body: [
-        { h: 'Information we collect', p: 'Phase 1 does not collect personal information. No analytics, advertising or third-party tracking scripts are loaded. Search and filtering run entirely in your browser.' },
+        { h: 'Information we collect', p: 'Search, filtering and language switching run entirely in your browser. If you choose to send feedback, we store the message text, the page URL it was sent from, the submission time and a one-way hash prefix of your IP address. No other personal information is collected.' },
+        { h: 'Feedback messages', p: 'Feedback submitted on the feedback page is appended as plain text to a file in this project\'s public GitHub repository. Do not include private information in your message. The IP hash is irreversible and is used only to spot repeated spam; raw IP addresses are never stored in the file.' },
+        { h: 'Privacy-first analytics', p: 'Traffic is measured with Cloudflare Web Analytics when enabled. It sets no cookies, writes nothing to local storage and does not store visitor IP addresses or User-Agent strings. The dashboard shows aggregate page views, referrers, countries, device types and browsers — not individual visitors. No advertising, retargeting or cross-site tracking scripts are loaded.' },
         { h: 'Local storage', p: 'This version does not write to local storage or cookies for functional purposes. Preference storage may be introduced in a later phase and will be described here first.' },
-        { h: 'Logs', p: 'Static hosting providers may keep standard server access logs (such as IP address and user agent) as part of delivering the site. These are controlled by your hosting provider.' },
+        { h: 'Logs', p: 'Static hosting providers may keep standard server access logs (such as IP address and user agent) as part of delivering the site. These are controlled by your hosting provider and are not used by this site for analytics.' },
         { h: 'Future changes', p: 'If data collection is introduced, this policy will be updated before it takes effect. Material changes will be clearly noted on this page.' },
         { h: 'Contact', p: 'Questions about privacy can be sent through the contact page.' }
       ]
@@ -55,10 +57,10 @@
     cookies: {
       eyebrow: 'Legal',
       title: 'Cookie policy',
-      intro: 'This site currently uses no cookies and no equivalent tracking technologies.',
+      intro: 'This site sets no cookies. Traffic measurement, when enabled, is cookieless and does not store IP addresses.',
       body: [
         { h: 'What cookies are', p: 'Cookies are small text files stored by a browser. They are commonly used for session state, preferences and analytics.' },
-        { h: 'Cookies on this site', p: 'Phase 1 sets no cookies. No advertising networks, social plugins or analytics providers are embedded. Browsing this site does not create a tracking profile here.' },
+        { h: 'Cookies on this site', p: 'This site sets no cookies. The optional traffic measurement uses Cloudflare Web Analytics, which uses no cookies, local storage or persistent identifiers and does not store IP addresses. No advertising networks or social plugins are embedded.' },
         { h: 'Third-party hosting', p: 'A hosting platform may set technical cookies as part of serving a static site or enforcing security rules. Such cookies are governed by the provider’s own policy.' },
         { h: 'Managing cookies', p: 'You can block or delete cookies in your browser settings at any time. Blocking cookies will not affect the current functionality of this site.' },
         { h: 'Updates', p: 'If cookies are introduced in a later phase, this page will be updated to describe their purpose, duration and consent behavior.' }

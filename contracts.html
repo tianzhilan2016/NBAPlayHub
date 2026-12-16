@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="Salary &amp; Contracts — Player Hub">Salary & Contracts — Player Hub</title>
-<meta name="description" content="League-wide annual salary board from ESPN roster data, plus deal structures, guarantees and option terms. Compiled from public reporting.">
+<meta name="description" content="League-wide annual salary board from ESPN roster data, ranked and compared. Compiled from public reporting.">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 <div id="site-nav"></div>
 <main class="main"><div class="container">
 
-  <div class="section-head reveal"><div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Salary & contracts">Salary & contracts</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Real annual salaries from ESPN rosters, ranked league-wide, plus featured deal structures.">Real annual salaries from ESPN rosters, ranked league-wide, plus featured deal structures.</p></div></div>
+  <div class="section-head reveal"><div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Salary & contracts">Salary & contracts</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Real annual salaries from ESPN rosters, ranked league-wide.">Real annual salaries from ESPN rosters, ranked league-wide.</p></div></div>
 
   <div class="notice reveal" style="margin-bottom:24px" id="salary-notice"></div>
 
@@ -32,9 +32,6 @@
   <div id="table-root"></div>
   <div class="pagination" id="pagination"></div>
 
-  <div class="section-head reveal" style="margin-top:40px"><div><h2 style="font-size:clamp(22px,3vw,30px)" data-i18n="Featured deal structures">Featured deal structures</h2><p class="text-secondary" style="margin-top:8px;font-size:13px" data-i18n="Contract term, guarantees and options for this season's top 20 scorers, compiled from public reporting.">Contract term, guarantees and options for this season's top 20 scorers, compiled from public reporting.</p></div></div>
-  <div id="deal-root"></div>
-  <div class="muted-sm reveal" style="margin-top:16px" data-i18n="Salary figures come from ESPN public roster data; deal structures are compiled from public reporting, not official documents. Missing option data renders as “—”.">Salary figures come from ESPN public roster data; deal structures are compiled from public reporting, not official documents. Missing option data renders as “—”.</div>
 
 </div></main>
 <div id="site-footer"></div>
@@ -47,12 +44,13 @@
   var U = window.UI;
   var I = U.I;
   document.getElementById('search-icon').innerHTML = U.icon('search',16);
-  document.getElementById('salary-notice').innerHTML = U.icon('info',16) + '<span>' + I('Annual salaries are published by ESPN on each roster; players without a published salary are omitted. Deal structures below are compiled from public reporting and are not official contract documents.') + '</span>';
+  document.getElementById('salary-notice').innerHTML = U.icon('info',16) + '<span>' + I('Annual salaries come from ESPN roster data; players without a published salary are omitted. Equal salaries are tied ranks, listed in a fixed English-name order, and may differ slightly from specialist salary trackers.') + '</span>';
 
   // The salary board is driven by real ESPN roster salary data — NOT by the
   // curated top-20 scorer contract pool, which is why the league's highest-paid
   // player (Stephen Curry) must appear here.
   var salaries = [], deals = [], leaders = [], profiles = [];
+  var rankOf = {}, tiedRanks = {};
   var state = { q:'', sort:'salary', page:1, perPage:25 };
 
   (async function () {
@@ -74,6 +72,14 @@
           salary: c.avgAnnual, source: 'SEED' };
       }).sort(function (a,b) { return b.salary - a.salary; });
     }
+
+    // Competition ranking on the full salary board: identical salaries share
+    // one rank, so the number is a stable league rank, not a row counter that
+    // changes when the visitor searches or re-sorts the table.
+    salaries.forEach(function (r, i) {
+      rankOf[r.name] = (i > 0 && r.salary === salaries[i-1].salary) ? rankOf[salaries[i-1].name] : i + 1;
+    });
+    Object.keys(rankOf).forEach(function (n) { tiedRanks[rankOf[n]] = (tiedRanks[rankOf[n]] || 0) + 1; });
 
     var total = salaries.reduce(function (s, r) { return s + r.salary; }, 0);
     var avg = total / (salaries.length || 1);
@@ -113,8 +119,13 @@
 
     U.observeElements(document.querySelectorAll('.kpi-row .reveal, .kpi-row .count-up, #band-bars .bar-fill, .grid-2 .reveal'));
     render();
-    renderDeals();
   })();
+
+  function rankLabel(r) {
+    var k = rankOf[r.name] || 0;
+    if ((tiedRanks[k] || 0) <= 1) return String(k);
+    return U.curLang() === 'zh' ? '并列' + k : 'T' + k;
+  }
 
   function sorted() {
     var q = state.q;
@@ -137,18 +148,18 @@
     var top = salaries.length ? salaries[0].salary : 0;
     document.getElementById('result-count').innerHTML = '<b>'+list.length+'</b> '+I('of')+' '+salaries.length+' '+I('players');
 
-    var head = '<th class="no-sort">'+I('#')+'</th><th class="no-sort">'+I('Player')+'</th><th class="no-sort">'+I('Team')+'</th><th class="no-sort">'+I('Position')+'</th><th class="num">'+I('Annual salary')+'</th><th class="no-sort">'+I('Status')+'</th><th class="num">'+I('Share of top')+'</th>';
+    var head = '<th class="no-sort">'+I('Rank')+'</th><th class="no-sort">'+I('Player')+'</th><th class="no-sort">'+I('Team')+'</th><th class="no-sort">'+I('Position')+'</th><th class="num">'+I('Annual salary')+'</th><th class="no-sort">'+I('Status')+'</th><th class="num">'+I('Share of top')+'</th>';
     var body = slice.map(function (r, i) {
       var detail = profiles.find(function (p) { return String(p.name).toLowerCase() === String(r.name).toLowerCase(); });
       var nameHtml = U.esc(U.pname(r));
       if (detail) nameHtml = '<a class="dt-link" href="' + U.esc(U.navUrl('player.html?id=' + detail.id)) + '">' + nameHtml + '</a>';
-      return '<tr><td class="num">'+(start + i + 1)+'</td><td class="strong">'+nameHtml+'</td>' +
+      return '<tr><td class="num">'+rankLabel(r)+'</td><td class="strong">'+nameHtml+'</td>' +
         '<td>'+U.esc(U.teamName(r.team))+'</td><td>'+U.esc(U.posName(r.position))+'</td>' +
         '<td class="num accent">'+U.fmtMoney(r.salary)+'</td><td>'+U.statusPill(r.status)+'</td>' +
         '<td class="num">'+(top ? Math.round(r.salary / top * 100) : 0)+'%</td></tr>';
     }).join('');
     document.getElementById('table-root').innerHTML = body
-      ? '<div class="table-wrap reveal"><div class="table-scroll"><table class="data-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div><div class="tbl-foot"><span>'+list.length+' '+I('records')+'</span><span>'+I('Click headers to sort · All amounts USD')+'</span></div></div>'
+      ? '<div class="table-wrap reveal"><div class="table-scroll"><table class="data-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div><div class="tbl-foot"><span>'+list.length+' '+I('records')+'</span><span>'+I('Equal salaries share a rank · All amounts USD')+'</span></div></div>'
       : U.emptyState(I('No salaries found'), I('Try a different search term.'));
     document.getElementById('pagination').innerHTML = pages <= 1 ? '' : Array.from({length:pages},function(_,i){
       return '<button class="page-btn' + (state.page===i+1?' active':'') + '" data-page="' + (i+1) + '">' + (i+1) + '</button>';
@@ -158,23 +169,6 @@
     });
     U.observeElements(document.querySelectorAll('#table-root .reveal'));
     U.initTableSort();
-  }
-
-  function renderDeals() {
-    var byId = {};
-    leaders.forEach(function (p) { byId[p.id] = p; });
-    var head = '<th class="no-sort">'+I('#')+'</th><th class="no-sort">'+I('Player')+'</th><th class="no-sort">'+I('Team')+'</th><th class="no-sort">'+I('Type')+'</th><th class="no-sort">'+I('Term')+'</th><th class="num">'+I('Total value')+'</th><th class="num">'+I('Annual avg')+'</th><th class="num">'+I('Guaranteed')+'</th><th class="no-sort">'+I('Options')+'</th>';
-    var body = deals.map(function (c, i) {
-      var p = byId[c.playerId] || {};
-      return '<tr><td class="num">'+(i+1)+'</td><td><a class="dt-link" href="'+U.esc(U.navUrl('player.html?id='+c.playerId))+'">'+U.esc(U.pname(p))+'</a></td><td>'+U.esc(U.teamName(c.team))+'</td>' +
-        '<td><span class="pill soft">'+U.esc(I(c.type.replace(/_/g,' ')))+'</span></td><td class="mono" style="font-size:11px">'+c.startSeason+' → '+c.endSeason+'</td>' +
-        '<td class="num">'+U.fmtMoney(c.totalValue,0)+'</td><td class="num accent">'+U.fmtMoney(c.avgAnnual)+'</td><td class="num">'+U.fmtMoney(c.guaranteed,0)+'</td>' +
-        '<td>'+(c.options?'<span class="pill" style="--pill-color:var(--accent-violet)">'+U.esc(I(c.options.replace(/_/g,' ')))+'</span>':'<span class="text-tertiary">—</span>')+'</td></tr>';
-    }).join('');
-    document.getElementById('deal-root').innerHTML = body
-      ? '<div class="table-wrap reveal"><div class="table-scroll"><table class="data-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div><div class="tbl-foot"><span>'+deals.length+' '+I('contracts')+'</span><span>'+I('All amounts USD')+'</span></div></div>'
-      : U.emptyState(I('No contracts found'), I('Try a different search term.'));
-    U.observeElements(document.querySelectorAll('#deal-root .reveal'));
   }
 
   document.getElementById('q').addEventListener('input', function(e){ state.q = e.target.value; state.page = 1; render(); });
