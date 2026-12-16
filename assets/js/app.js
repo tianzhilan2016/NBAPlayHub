@@ -373,7 +373,6 @@
               '<a href="about.html">' + I('About') + '</a><a href="methodology.html">' + I('Methodology') + '</a><a href="disclaimer.html">' + I('Disclaimer') + '</a><a href="privacy.html">' + I('Privacy policy') + '</a><a href="cookies.html">' + I('Cookie policy') + '</a>' +
             '</div>' +
             '<div class="footer-links">' +
-              '<a href="' + navUrl('feedback.html') + '">' + I('Feedback & suggestions') + '</a>' +
               '<a href="contact.html">' + I('Data corrections') + '</a><a href="about.html">' + I('Data sources') + '</a>' +
             '</div>' +
           '</div>' +

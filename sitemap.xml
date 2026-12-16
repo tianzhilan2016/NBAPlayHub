@@ -1,17 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://playerintel.example.com/</loc><priority>1.0</priority></url>
-  <url><loc>https://playerintel.example.com/players.html</loc><priority>0.9</priority></url>
-  <url><loc>https://playerintel.example.com/injuries.html</loc><priority>0.8</priority></url>
-  <url><loc>https://playerintel.example.com/transactions.html</loc><priority>0.8</priority></url>
-  <url><loc>https://playerintel.example.com/contracts.html</loc><priority>0.8</priority></url>
-  <url><loc>https://playerintel.example.com/stats.html</loc><priority>0.8</priority></url>
-  <url><loc>https://playerintel.example.com/compare.html</loc><priority>0.7</priority></url>
-  <url><loc>https://playerintel.example.com/about.html</loc><priority>0.4</priority></url>
-  <url><loc>https://playerintel.example.com/methodology.html</loc><priority>0.4</priority></url>
-  <url><loc>https://playerintel.example.com/disclaimer.html</loc><priority>0.3</priority></url>
-  <url><loc>https://playerintel.example.com/privacy.html</loc><priority>0.3</priority></url>
-  <url><loc>https://playerintel.example.com/cookies.html</loc><priority>0.3</priority></url>
-  <url><loc>https://playerintel.example.com/contact.html</loc><priority>0.3</priority></url>
-  <url><loc>https://playerintel.example.com/feedback.html</loc><priority>0.3</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/</loc><priority>1.0</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/players.html</loc><priority>0.9</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/injuries.html</loc><priority>0.8</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/transactions.html</loc><priority>0.8</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/contracts.html</loc><priority>0.8</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/stats.html</loc><priority>0.8</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/compare.html</loc><priority>0.7</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/about.html</loc><priority>0.4</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/methodology.html</loc><priority>0.4</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/disclaimer.html</loc><priority>0.3</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/privacy.html</loc><priority>0.3</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/cookies.html</loc><priority>0.3</priority></url>
+  <url><loc>https://tianzhilan2016.github.io/NBAPlayHub/contact.html</loc><priority>0.3</priority></url>
 </urlset>
