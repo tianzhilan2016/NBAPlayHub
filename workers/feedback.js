@@ -16,53 +16,39 @@
 
      secrets (dashboard: Worker → Settings → Variables → Secrets):
        npx wrangler secret put GITHUB_TOKEN   # fine-grained PAT, Contents: write
-       npx wrangler secret put ALLOWED_ORIGIN # e.g. https://tianzhilan2016.github.io
        # optional overrides:
        npx wrangler secret put REPO           # default tianzhilan2016/NBAPlayHub
        npx wrangler secret put BRANCH         # default main
        npx wrangler secret put FILE_PATH      # default feedback.txt
 
-   Then paste the deployed Worker URL into FEEDBACK_ENDPOINT in feedback.html.
+   NOTE ON CORS: the feedback form is public and sends no credentials, so
+   every origin is allowed with a wildcard. No ALLOWED_ORIGIN secret is
+   needed. Spam is handled by the honeypot, length checks and server token.
+
+   CHECK THE DEPLOY: open the Worker URL in a browser. The JSON response has
+   a "version" field — it must read "v3-open-cors". If it shows an older
+   value (or no version at all), the new code has NOT been deployed yet.
    ========================================================================= */
 
 var DEFAULT_REPO = 'tianzhilan2016/NBAPlayHub';
 var DEFAULT_BRANCH = 'main';
 var DEFAULT_FILE = 'feedback.txt';
-// The project's GitHub Pages origin is always allowed by default, so the
-// form works even when ALLOWED_ORIGIN is unset or mistyped. Extra origins
-// can be added through the ALLOWED_ORIGIN secret (comma-separated); '*'
-// allows every origin.
-var DEFAULT_ALLOWED = 'https://tianzhilan2016.github.io';
 var MAX_LEN = 2000;
 var MIN_LEN = 5;
+// Bump this string whenever the Worker is edited. Opening the Worker URL in
+// a browser shows it, which confirms a deploy actually went through.
+var VERSION = 'v3-open-cors';
 
-function allowedOrigins(allowed) {
-  var list = [DEFAULT_ALLOWED];
-  if (allowed && allowed !== '*') {
-    String(allowed).split(',').forEach(function (s) {
-      var v = String(s).trim();
-      if (v && list.indexOf(v) === -1) list.push(v);
-    });
-  }
-  return list;
-}
-
-function isOriginAllowed(origin, allowed) {
-  // No Origin header (same-origin call, curl, server test) is always fine.
-  return allowed === '*' || !origin || allowedOrigins(allowed).indexOf(origin) !== -1;
-}
-
-function corsHeaders(origin, allowed) {
-  var h = {
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+// Public, credential-free endpoint: allow every origin with a wildcard.
+// Access-Control-Allow-Origin: * is valid because the browser fetch does not
+// send credentials (it uses the default credentials: 'same-origin').
+function corsHeaders() {
+  return {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400'
   };
-  if (isOriginAllowed(origin, allowed)) {
-    h['Access-Control-Allow-Origin'] = origin || '*';
-    h['Vary'] = 'Origin';
-  }
-  return h;
 }
 
 function json(body, status, headers) {
@@ -95,7 +81,7 @@ function ghHeaders(token) {
   };
 }
 
-async function readFile(env, repo, branch, path, token) {
+async function readFile(repo, branch, path, token) {
   var url = 'https://api.github.com/repos/' + repo + '/contents/' + encodeURI(path) +
     '?ref=' + encodeURIComponent(branch);
   var res = await fetch(url, { headers: ghHeaders(token) });
@@ -105,7 +91,7 @@ async function readFile(env, repo, branch, path, token) {
   return { content: fromBase64Utf8(data.content), sha: data.sha };
 }
 
-async function writeFile(env, repo, branch, path, token, content, sha) {
+async function writeFile(repo, branch, path, token, content, sha) {
   var url = 'https://api.github.com/repos/' + repo + '/contents/' + encodeURI(path);
   var body = {
     message: 'feedback: append message ' + new Date().toISOString(),
@@ -133,30 +119,25 @@ function safeText(s) {
 
 export default {
   async fetch(request, env) {
-    var origin = request.headers.get('Origin') || '';
-    var allowed = env.ALLOWED_ORIGIN || '';
-    var cors = corsHeaders(origin, allowed);
+    var cors = corsHeaders();
 
+    // Preflight (sent by the browser for application/json requests). The
+    // wildcard headers here make it always succeed.
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: cors });
     }
     // A plain browser visit (GET) is not a submission — this URL is an API
-    // endpoint, not a web page. Explain that instead of a bare error so people
-    // who open the URL directly know it is working as intended.
+    // endpoint, not a web page. The version field lets you verify a deploy.
     if (request.method === 'GET') {
       return json({
         ok: true,
+        version: VERSION,
         info: 'Feedback endpoint is live. This URL accepts POST requests from the feedback page only; there is no page to view here.',
         usage: 'POST JSON: {"text":"your feedback","page":"...","website":""}'
       }, 200, cors);
     }
     if (request.method !== 'POST') {
       return json({ ok: false, error: 'Method not allowed' }, 405, cors);
-    }
-    // Reject cross-origin requests from sites outside the allow-list.
-    // The GitHub Pages origin is always in the list; ALLOWED_ORIGIN adds more.
-    if (!isOriginAllowed(origin, allowed)) {
-      return json({ ok: false, error: 'Origin not allowed' }, 403, cors);
     }
 
     var token = env.GITHUB_TOKEN || '';
@@ -168,8 +149,8 @@ export default {
 
     var payload;
     try {
-      // Parse the body as text so both application/json and the CORS-safelisted
-      // text/plain content type (used by the browser to avoid preflight) work.
+      // Parse as text so both application/json and the CORS-safelisted
+      // text/plain content type work.
       payload = JSON.parse(await request.text());
     } catch (e) {
       return json({ ok: false, error: 'Invalid JSON' }, 400, cors);
@@ -208,9 +189,9 @@ export default {
       msg + '\n';
 
     try {
-      var current = await readFile(env, repo, branch, path, token);
+      var current = await readFile(repo, branch, path, token);
       var next = current.content + entry;
-      await writeFile(env, repo, branch, path, token, next, current.sha);
+      await writeFile(repo, branch, path, token, next, current.sha);
       return json({ ok: true }, 200, cors);
     } catch (err) {
       return json({ ok: false, error: String(err && err.message || err) }, 502, cors);
