@@ -80,7 +80,7 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
-<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script><script src="assets/js/share.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -122,6 +122,8 @@
   function assetLabel(a) { return LANG === 'zh' ? (ASSET_ZH[a] || a) : a; }
 
   (async function () {
+    U.showLoading(['#result-count', '#view-root']);
+    try {
     var meta = await window.DataService.getMeta();
     seasonNow = (meta && meta.season) || '2026-27';
     players = await window.DataService.getPlayers();
@@ -180,6 +182,10 @@
     document.getElementById('team-filter').innerHTML = '<option value="ALL">' + I('All teams') + '</option>' + teams.map(function(t){return '<option value="'+t+'">'+U.esc(U.teamName(t))+'</option>';}).join('');
 
     render();
+    } catch (err) {
+      if (window.console) console.error('[data] transactions load failed:', err);
+      U.showLoadError(['#result-count', '#view-root']);
+    }
   })();
 
   function filtered() {

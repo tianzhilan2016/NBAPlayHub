@@ -95,7 +95,7 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
-<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script><script src="assets/js/share.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -113,6 +113,8 @@
   }).join('');
 
   (async function () {
+    U.showLoading(['#roster-body', '#result-count']);
+    try {
     // Primary source: full league directory from the ESPN roster snapshot.
     roster = await window.DataService.getLeaguePlayers();
     if (!roster.length) {
@@ -136,6 +138,10 @@
       teams.map(function (t) { return '<option value="' + U.esc(t) + '">' + U.esc(U.teamName(t)) + '</option>'; }).join('');
     renderHead();
     render();
+    } catch (err) {
+      if (window.console) console.error('[data] players load failed:', err);
+      U.showLoadError(['#roster-body', '#result-count']);
+    }
   })();
 
   function renderHead() {

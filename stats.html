@@ -83,7 +83,7 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
-<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script><script src="assets/js/share.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -106,6 +106,8 @@
   }
 
   (async function () {
+    U.showLoading(['#result-count', '#ppg-chart', '#trend-chart', '#filter-count', '#table-root']);
+    try {
     // League-wide top-100 scorers of the current season (ESPN snapshot).
     stats = await window.DataService.getLeagueSeasonStats();
     var allSeasons = Array.from(new Set(stats.map(function(s){return s.season;}))).sort().reverse();
@@ -138,7 +140,29 @@
       return {label:U.pshort(p),value:s.tsPct*100,color:'var(--accent-violet)',tip:U.pname(p)+' · '+U.fmtPct(s.tsPct)};
     }),{decimals:0,labelMax:6,prefix:'',suffix:'%'});
     document.getElementById('trend-legend').innerHTML = '';
+
+    // Footer share bar carries this data page's headline numbers.
+    var top = latestRows[0];
+    var topP = top ? playerOf(top) : null;
+    window.Share.setContext({
+      kind: 'stats',
+      name: topP ? U.pname(topP) : I('Career Stats'),
+      team: topP && topP.team ? U.teamName(topP.team) : '—',
+      title: I('Season scoring leader') + (latest ? ' · ' + latest : ''),
+      bodyPart: '—',
+      expectedReturn: '—',
+      extra: top ? [
+        { label: I('PPG'), value: top.ppg.toFixed(1) },
+        { label: 'TS%', value: top.tsPct != null ? U.fmtPct(top.tsPct) : '—' },
+        { label: I('players'), value: String(stats.length) }
+      ] : [],
+      url: window.Share.pageUrl('stats.html?' + (U.curLang() === 'zh' ? 'lang=zh' : 'lang=en'))
+    });
     render();
+    } catch (err) {
+      if (window.console) console.error('[data] stats load failed:', err);
+      U.showLoadError(['#result-count', '#ppg-chart', '#trend-chart', '#filter-count', '#table-root']);
+    }
   })();
 
   function render() {

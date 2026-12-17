@@ -85,7 +85,7 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
-<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script><script src="assets/js/share.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -99,6 +99,8 @@
   var selected = ['luka-doncic','victor-wembanyama','shai-gilgeous-alexander'];
 
   (async function () {
+    U.showLoading(['#compare-grid', '#radar', '#cmp-chart']);
+    try {
     // Comparison pool = this season's (2026-27) top 30 scorers. The league
     // season feed covers all 30 so every option resolves real season numbers.
     players = await window.DataService.getComparisonPool(30);
@@ -121,6 +123,10 @@
       });
     }
     render();
+    } catch (err) {
+      if (window.console) console.error('[data] compare load failed:', err);
+      U.showLoadError(['#compare-grid', '#radar', '#cmp-chart']);
+    }
   })();
 
   function latest(id) {

@@ -216,7 +216,7 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
-<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script><script src="assets/js/share.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -325,6 +325,10 @@
   }
 
   (async function () {
+    // Show an explicit loading state before any data resolves so panels never
+    // flash a misleading "0" or render blank while the snapshot is loading.
+    U.showLoading(['#kpi-row', '#module-grid', '#featured-grid', '#insight-bars', '#insight-count']);
+    try {
     var dash = await window.DataService.getDashboard();
     // League-wide counts come from the ESPN roster/injury snapshots; the
     // curated 10-player seed still drives risk cards and featured players.
@@ -659,6 +663,10 @@
 
     // Observe newly inserted animated elements
     U.observeElements(document.querySelectorAll('#insight-bars .reveal, #insight-bars .bar-fill, #module-grid .reveal, #kpi-row .reveal, #kpi-row .count-up, #featured-grid .reveal'));
+    } catch (err) {
+      if (window.console) console.error('[data] home load failed:', err);
+      U.showLoadError(['#kpi-row', '#module-grid', '#featured-grid', '#insight-bars', '#insight-count']);
+    }
   })();
 })();
 </script>

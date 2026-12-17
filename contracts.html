@@ -85,7 +85,7 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
-<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script><script src="assets/js/share.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -100,6 +100,8 @@
   var state = { q:'', sort:'salary', page:1, perPage:25 };
 
   (async function () {
+    U.showLoading(['#kpi-row', '#salary-chart', '#band-bars', '#result-count', '#table-root']);
+    try {
     salaries = await window.DataService.getLeagueSalaries();
     deals = await window.DataService.getLeaderContracts();
     leaders = await window.DataService.getScoringLeaders();
@@ -165,6 +167,10 @@
 
     U.observeElements(document.querySelectorAll('.kpi-row .reveal, .kpi-row .count-up, #band-bars .bar-fill, .grid-2 .reveal'));
     render();
+    } catch (err) {
+      if (window.console) console.error('[data] contracts load failed:', err);
+      U.showLoadError(['#kpi-row', '#salary-chart', '#band-bars', '#result-count', '#table-root']);
+    }
   })();
 
   function rankLabel(r) {

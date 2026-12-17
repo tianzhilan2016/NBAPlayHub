@@ -705,6 +705,55 @@
     return '<div class="empty-state">' + icon('layers', 48) + '<h3>' + esc(title) + '</h3><p>' + esc(text) + '</p></div>';
   }
 
+  /* Async data states. Pages render their numbers only after the snapshot is
+     ready; until then these placeholders replace would-be "0" / blank panels
+     with an explicit, localized loading indicator. On failure they show a
+     clear error instead of leaving a misleading zero on screen. */
+  function loadingMarkup(text) {
+    return '<div class="data-loading" role="status" aria-live="polite">' +
+      '<span class="data-loading-spinner" aria-hidden="true"></span>' +
+      '<span class="data-loading-text">' + esc(text || I('Loading...')) + '</span></div>';
+  }
+  function loadErrorMarkup(text) {
+    return '<div class="data-loading data-loading-error" role="alert">' +
+      icon('alert', 26) +
+      '<span class="data-loading-text">' + esc(text || I('Could not load data. Please refresh the page.')) + '</span></div>';
+  }
+  function _asyncStateMarkup(inner, tagName) {
+    // A <tbody>/<thead> can only hold rows; wrap the placeholder in a single
+    // full-width cell so the markup stays valid and the spinner is centered.
+    var tag = String(tagName || '').toUpperCase();
+    if (tag === 'TBODY' || tag === 'THEAD' || tag === 'TR') {
+      return '<tr><td colspan="99">' + inner + '</td></tr>';
+    }
+    return inner;
+  }
+  // Small inline count labels get a compact text-only state, not a big spinner.
+  function _isCompact(target) {
+    return !!(target.classList && (target.classList.contains('result-count') || target.classList.contains('filter-count')));
+  }
+  function _stateMarkup(target, text, isError) {
+    if (_isCompact(target)) {
+      return '<span class="data-loading-inline' + (isError ? ' is-error' : '') + '">' +
+        esc(isError ? (text || I('Data unavailable')) : (text || I('Loading...'))) + '</span>';
+    }
+    return isError ? loadErrorMarkup(text) : loadingMarkup(text);
+  }
+  function _resolveTargets(el) {
+    var list = Array.isArray(el) ? el : [el];
+    return list.map(function (x) { return typeof x === 'string' ? $(x) : x; }).filter(Boolean);
+  }
+  function showLoading(el, text) {
+    _resolveTargets(el).forEach(function (target) {
+      target.innerHTML = _asyncStateMarkup(_stateMarkup(target, text, false), target.tagName);
+    });
+  }
+  function showLoadError(el, text) {
+    _resolveTargets(el).forEach(function (target) {
+      target.innerHTML = _asyncStateMarkup(_stateMarkup(target, text, true), target.tagName);
+    });
+  }
+
   function breadcrumb(items) {
     return '<div class="breadcrumb">' + items.map(function (it, i) {
       var seg = it.href ? '<a href="' + navUrl(it.href) + '">' + esc(it.label) + '</a>' : '<span>' + esc(it.label) + '</span>';
@@ -992,6 +1041,8 @@
     icon: icon, brandMark: brandMark,
     sparkline: sparkline, lineChart: lineChart, barChart: barChart, radarChart: radarChart, legend: legend,
     notice: notice, emptyState: emptyState, breadcrumb: breadcrumb, adSlot: adSlot,
+    loadingMarkup: loadingMarkup, loadErrorMarkup: loadErrorMarkup,
+    showLoading: showLoading, showLoadError: showLoadError,
     sortTable: sortTable, initTableSort: initTableSort, renderShell: renderShell, observeElements: observeElements,
     applyTheme: applyTheme, currentTheme: currentTheme, analyticsEnabled: analyticsEnabled
   };

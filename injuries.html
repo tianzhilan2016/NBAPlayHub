@@ -82,6 +82,7 @@
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
+<script src="assets/js/share.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -130,6 +131,8 @@
   }
 
   (async function () {
+    U.showLoading(['#status-strip', '#result-count', '#table-root']);
+    try {
     var league = await DS.getLeagueInjuries();
     var players = await DS.getPlayers();
     var meta = await DS.getMeta();
@@ -144,6 +147,19 @@
       isLeague = false;
       rows = seedInj.map(function (i) { return normalizeSeed(i, players); });
     }
+
+    // Footer share bar carries this injury board's summary.
+    var outCount = rows.filter(function (r) { return r.status === 'OUT'; }).length;
+    var teamCount = new Set(rows.map(function (r) { return r.team; }).filter(Boolean)).size;
+    window.Share.setContext({
+      kind: 'injury',
+      name: I('Injury center'),
+      team: I('All teams'),
+      statusText: rows.length + ' ' + I('active designations'),
+      bodyPart: outCount + ' ' + I('Out') + ' · ' + teamCount + ' ' + I('teams'),
+      updated: U.fmtDate(meta && meta.lastUpdated),
+      url: window.Share.pageUrl('injuries.html?' + (U.curLang() === 'zh' ? 'lang=zh' : 'lang=en'))
+    });
 
     var teams = Array.from(new Set(rows.map(function(r){return r.team;}).filter(Boolean))).sort();
     document.getElementById('team-filter').innerHTML = '<option value="ALL">' + I('All teams') + '</option>' + teams.map(function(t){return '<option value="'+U.esc(t)+'">'+U.esc(U.teamName(t))+'</option>';}).join('');
@@ -168,6 +184,10 @@
     document.getElementById('result-count').innerHTML = '<b>' + rows.length + '</b> ' + I('active designations');
     U.observeElements(document.querySelectorAll('.status-strip .reveal, .status-block .count-up'));
     render();
+    } catch (err) {
+      if (window.console) console.error('[data] injuries load failed:', err);
+      U.showLoadError(['#status-strip', '#result-count', '#table-root']);
+    }
   })();
 
   function render() {

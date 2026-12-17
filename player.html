@@ -73,6 +73,7 @@
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
+<script src="assets/js/share.js"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -91,6 +92,8 @@
   }
 
   (async function () {
+    U.showLoading('#player-root');
+    try {
     var player = await window.DataService.getPlayer(id);
     if (!player) {
       document.getElementById('player-root').innerHTML = U.emptyState(I('Player not found'), I('This profile is not in the sample dataset. Return to the player index.'));
@@ -103,6 +106,7 @@
     var transactions = await window.DataService.getTransactions(id);
     var allPlayers = await window.DataService.getPlayers();
     var careerSalaries = await window.DataService.getCareerSalaries(id);
+    var meta = await window.DataService.getMeta();
 
     var ct = contracts[0] || null;
     var inj = injuries[0] || null;
@@ -127,6 +131,23 @@
         '<div class="detail-kpi"><b>' + player.careerTotals.games.toLocaleString() + '</b><span>' + I('Total games played') + '</span></div>' +
       '</div>' +
     '</div>';
+
+    /* ---- Share: footer bar carries this player's data ---- */
+    var shareStatus = player.currentInjuryStatus || '';
+    var shareStatusLabel = shareStatus
+      ? (U.curLang() === 'zh' ? I(shareStatus) : shareStatus.replace(/_/g, '-'))
+      : I('No active designation');
+    window.Share.setContext({
+      kind: 'player',
+      name: U.pname(player),
+      team: U.teamName(player.team),
+      status: shareStatus,
+      statusText: shareStatusLabel,
+      bodyPart: inj ? I(inj.bodyPart) : '—',
+      expectedReturn: inj ? U.fmtDate(inj.expectedReturn) : '—',
+      updated: U.fmtDate(meta && meta.lastUpdated),
+      url: window.Share.pageUrl('player.html?id=' + encodeURIComponent(player.id) + '&lang=' + (U.curLang() === 'zh' ? 'zh' : 'en'))
+    });
 
     html += '<div class="notice cyan reveal" style="margin-bottom:8px">' + U.icon('info',16) + '<span>' + I('Drafted') + ' <b>' + player.draftYear + '</b> · ' + U.esc(U.fmtDraft(player.draftPick)) + ' · ' + I('Born') + ' ' + U.fmtDate(player.birthDate) + '. ' + I('Compiled from public reports, not live.') + '</span></div>';
 
@@ -320,6 +341,10 @@
         th.addEventListener('click', function () { U.sortTable(t, idx, th.classList.contains('num')); });
       });
     });
+    } catch (err) {
+      if (window.console) console.error('[data] player load failed:', err);
+      U.showLoadError('#player-root');
+    }
   })();
 })();
 </script>
