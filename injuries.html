@@ -50,7 +50,6 @@
 
   <div class="status-strip reveal" id="status-strip" style="margin-bottom:24px"></div>
 
-  <div class="notice amber reveal" style="margin-bottom:24px" id="notice"></div>
 
   <div class="card reveal" style="margin-bottom:20px;padding:16px 18px">
     <div class="toolbar" style="margin-bottom:0">
@@ -124,16 +123,12 @@
     if (league && league.length) {
       isLeague = true;
       rows = league.map(normalizeLeague);
-      document.getElementById('notice').innerHTML = U.icon('info',16) + '<span>' +
-        I('League-wide injury report refreshed from ESPN public feed.') + ' ' + I('Updated') + ': <b>' + U.esc(U.fmtDate(meta && meta.lastUpdated)) + '</b>. ' +
-        I('Player names, injury details and status are in English as published by the source; salary and games-missed are not available in this feed.') + '</span>';
       var footer = document.getElementById('page-footnote');
       if (footer) footer.textContent = I('League-wide injury board') + ' · ' + I('Source') + ': ESPN · ' + I('Updated') + ': ' + U.fmtDate(meta && meta.lastUpdated) + ' · ' + I('Injury information does not constitute medical advice.');
     } else {
       var seedInj = await DS.getInjuries();
       isLeague = false;
       rows = seedInj.map(function (i) { return normalizeSeed(i, players); });
-      document.getElementById('notice').innerHTML = U.icon('alert',16) + '<span>' + I('Data is illustrative and as of') + ' <b>' + U.esc(U.fmtDate(meta && meta.lastUpdated)) + '</b>, ' + I('not live. Status labels follow public reporting conventions and may be delayed or incomplete.') + '</span>';
     }
 
     var teams = Array.from(new Set(rows.map(function(r){return r.team;}).filter(Boolean))).sort();

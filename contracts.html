@@ -48,8 +48,6 @@
 
   <div class="section-head reveal"><div><h1 style="margin-top:12px;font-size:clamp(32px,4vw,48px)" data-i18n="Salary & contracts">Salary & contracts</h1><p class="text-secondary" style="margin-top:10px;font-size:14px" data-i18n="Real annual salaries from ESPN rosters, ranked league-wide.">Real annual salaries from ESPN rosters, ranked league-wide.</p></div></div>
 
-  <div class="notice reveal" style="margin-bottom:24px" id="salary-notice"></div>
-
   <div class="kpi-row reveal" id="kpi-row" style="margin-bottom:24px"></div>
 
   <div class="grid-2" style="margin-bottom:24px">
@@ -79,7 +77,6 @@
   var U = window.UI;
   var I = U.I;
   document.getElementById('search-icon').innerHTML = U.icon('search',16);
-  document.getElementById('salary-notice').innerHTML = U.icon('info',16) + '<span>' + I('Annual salaries come from ESPN roster data; players without a published salary are omitted. Equal salaries are tied ranks, listed in a fixed English-name order, and may differ slightly from specialist salary trackers.') + '</span>';
 
   // The salary board is driven by real ESPN roster salary data — NOT by the
   // curated top-20 scorer contract pool, which is why the league's highest-paid
