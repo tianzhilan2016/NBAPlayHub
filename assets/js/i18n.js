@@ -680,7 +680,24 @@
     'There is no submission form on this site and no message is stored by the site. Any future contact method will be described here.': '本站没有提交表单，也不会存储任何留言。未来如增加联系方式，将在此处说明。',
     'All figures on this site are sample data, not live and not official NBA data.': '本站所有数据均为示例，非实时、非 NBA 官方数据。',
     'See the full disclaimer.': '参见完整免责声明。',
-    'full disclaimer': '完整免责声明'
+    'full disclaimer': '完整免责声明',
+
+    /* ---------- SEO meta descriptions (data-i18n-content) ---------- */
+    'A structured data terminal for NBA players: injuries, transactions, contracts and career production in one profile. Sample dataset, not official NBA data.': 'NBA 球员数据终端：伤病、交易、薪资与生涯数据整合在一份档案中。数据来自公开渠道，非 NBA 官方数据。',
+    'About Player Hub: an independent NBA player data terminal connecting injuries, transactions, contracts and career production.': '关于球员数据中心：独立的 NBA 球员数据平台，串联伤病、交易、薪资与生涯表现数据。',
+    'Compare two or three NBA players side by side across production, contract and availability with a six-axis radar chart.': '用六维雷达图并排对比两到三名 NBA 球员的赛场表现、合同与出勤状态。',
+    'Contact and data correction information for the Player Hub independent data project.': '球员数据中心的联系方式与数据纠错说明。',
+    'League-wide annual salary board from ESPN roster data, ranked and compared. Compiled from public reporting.': '基于 ESPN 公开名册的全联盟球员年薪排行榜，支持排名与对比，数据整理自公开报道。',
+    'Cookie policy: this static site sets no cookies; optional traffic measurement is cookieless and does not store IP addresses.': 'Cookie 政策：本静态站点不设置 Cookie；可选的流量统计不依赖 Cookie，也不存储 IP 地址。',
+    'Full site disclaimer: informational use only, no official affiliation, no medical, financial or betting advice.': '全站免责声明：仅供信息参考，与 NBA 官方无隶属关系，不构成医疗、财务或投注建议。',
+    'Send feedback and suggestions to the Player Hub project. Your message is stored as plain text in the project repository.': '向球员数据中心项目提交反馈与建议，留言以纯文本形式存放在项目仓库中。',
+    'League-wide injury board with status breakdown, body part, report time and games missed. Curated sample data.': '全联盟伤病榜单，含状态分布、受伤部位、报告时间与缺阵场次。',
+    'Field definitions, percentage conventions, salary units and derived score methodology for the sample dataset.': '数据说明：字段定义、百分比口径、薪资单位与派生评分方法。',
+    'A complete player profile: career stats, contracts, injuries and transactions in one connected view. Curated sample data.': '完整球员档案：生涯数据、合同、伤病与交易记录，一页联动呈现。',
+    'Full NBA player directory across all 30 teams. Search, filter and sort every player by position, team and availability.': '覆盖全部 30 支球队的 NBA 球员名册，可按位置、球队与出勤状态搜索、筛选和排序。',
+    'Privacy policy for a static site with no accounts or forms, using optional cookieless aggregate analytics that do not store IP addresses.': '隐私政策：本静态站点无账号与表单，使用不存储 IP 地址的可选无 Cookie 聚合统计。',
+    'Sortable season-by-season statistics table and production trends across the tracked NBA player sample.': '可排序的逐赛季数据表与球员表现趋势，覆盖全联盟得分前列球员。',
+    'Every 2026-27 trade, sign-and-trade and free-agent change of team, plus career transaction history for the tracked roster.': '2026-27 赛季全部交易、先签后换与自由球员变动，以及球员生涯交易历史。'
   };
 
   /* ---------------- Language selection ----------------
@@ -731,6 +748,19 @@
       if (lang === 'zh') u.searchParams.set('lang', 'zh');
       var next = u.toString();
       if (link.href !== next) link.href = next;
+    } catch (e) {}
+  }
+
+  // Align social/meta tags with the rendered language so crawlers and social
+  // previews see the same language as the visible page.
+  function syncMeta(lang) {
+    try {
+      var locale = document.querySelector('meta[property="og:locale"]');
+      if (locale) locale.setAttribute('content', lang === 'zh' ? 'zh_CN' : 'en_US');
+      var alt = document.querySelector('meta[property="og:locale:alternate"]');
+      if (alt) alt.setAttribute('content', lang === 'zh' ? 'en_US' : 'zh_CN');
+      var htmlLang = document.querySelector('html');
+      if (htmlLang) htmlLang.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
     } catch (e) {}
   }
 
@@ -859,6 +889,7 @@
     apply: function (root) {
       syncHtmlLang(I18N.lang);
       syncCanonical(I18N.lang);
+      syncMeta(I18N.lang);
       var nodes = (root || document).querySelectorAll('[data-i18n]');
       Array.prototype.forEach.call(nodes, function (el) {
         var key = el.getAttribute('data-i18n');
@@ -866,6 +897,11 @@
         if (el.hasAttribute('data-i18n-placeholder')) el.setAttribute('placeholder', val);
         else if (el.children.length === 0) el.textContent = val;
         else el.setAttribute('aria-label', val);
+      });
+      // SEO meta tags: translate description / og / twitter content attributes.
+      var metaNodes = (root || document).querySelectorAll('[data-i18n-content]');
+      Array.prototype.forEach.call(metaNodes, function (el) {
+        el.setAttribute('content', I18N.t(el.getAttribute('data-i18n-content')));
       });
     },
     init: function () {
