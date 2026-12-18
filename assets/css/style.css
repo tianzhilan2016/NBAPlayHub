@@ -108,7 +108,13 @@ body {
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* `hidden` would force overflow-y to compute to `auto`, turning <body> into
+     a scroll container — a classic reason a position:fixed child (the mobile
+     tab bar) detaches and scrolls away on mobile browsers. `clip` keeps the
+     viewport as the containing block while still clipping horizontal overflow.
+     The `hidden` declaration stays as a fallback for older engines. */
   overflow-x: hidden;
+  overflow-x: clip;
 }
 body::before {
   content: "";
@@ -1547,20 +1553,29 @@ body.share-open { overflow: hidden; }
   --tabbar-h: 60px;
 }
 
-/* ---------- App-style bottom tab bar ---------- */
+/* ---------- App-style bottom tab bar ----------
+   The bar must stay pinned to the viewport on every phone, at any scroll
+   position and in any orientation. Three hardening rules apply:
+   1) the host itself is the fixed layer (one compositing layer, no ancestor
+      that could become a containing block);
+   2) NO backdrop-filter — on mobile WebKit a blurred fixed layer is frequently
+      re-rasterised during scroll and detaches; --bg-menu is ~97% opaque so the
+      blur added almost nothing visually;
+   3) `overflow-x: clip` on <body> (above) keeps <body> out of the scroll-container
+      business that otherwise turns position:fixed into position:absolute. */
 #bottom-tabs { display: none; }
-.bottom-nav {
+#bottom-tabs .bottom-nav {
   position: fixed;
+  top: auto;
   left: 0; right: 0; bottom: 0;
-  z-index: 90;
+  /* Above sticky table headers / hero nodes (<=99), below modals (>=110). */
+  z-index: 105;
   height: calc(var(--tabbar-h) + var(--safe-b));
   padding: 0 var(--safe-l) var(--safe-b) var(--safe-r);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: stretch;
   background: var(--bg-menu);
-  backdrop-filter: blur(20px) saturate(170%);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
   border-top: 1px solid var(--border-strong);
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.4);
 }
@@ -1588,12 +1603,26 @@ body.share-open { overflow: hidden; }
 .bottom-nav .tab:active { background: var(--fill-1); }
 :root[data-theme="light"] .bottom-nav { box-shadow: 0 -10px 30px rgba(16, 30, 54, 0.10); }
 
-/* Reserve space so page content is never hidden behind the bar */
-@media (max-width: 760px) {
+/* Reserve space so page content is never hidden behind the bar.
+   `(pointer: coarse)` makes the bar appear on ANY touch device — phones,
+   landscape phones and unfolded foldables — even when the viewport is wider
+   than 760px, so the five destinations are always reachable. */
+@media (max-width: 760px), (pointer: coarse) {
   #bottom-tabs { display: block; }
   body { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 8px); }
   /* Keep floating chrome above the thumb zone */
   .share-toast { bottom: calc(var(--tabbar-h) + var(--safe-b) + 16px); }
+}
+
+/* Pull the bottom share module close to the content above it on phones.
+   Desktop keeps the roomy 96px spacing; on a phone that gap stacks with the
+   main padding and leaves the share bar stranded far below the last module. */
+@media (max-width: 760px) {
+  .main { padding-bottom: var(--s-5); }
+  .footer { margin-top: var(--s-5); }
+  .share-strip { margin: 0; padding: 14px 16px; }
+  .share-strip-head { margin-bottom: 12px; }
+  .share-strip + .footer-grid { padding-top: var(--s-5); }
 }
 
 /* ---------- Safe-area padding for the fixed top bar ---------- */
@@ -1702,7 +1731,7 @@ body.share-open { overflow: hidden; }
   .sphere-wrap { display: none; }
   .hero-grid { grid-template-columns: 1fr; }
   .main { padding-top: calc(var(--nav-h) + var(--safe-t) + 12px); }
-  .bottom-nav { height: calc(48px + var(--safe-b)); }
+  #bottom-tabs .bottom-nav { height: calc(48px + var(--safe-b)); }
   .bottom-nav .tab { min-height: 48px; }
   :root { --tabbar-h: 48px; }
 }

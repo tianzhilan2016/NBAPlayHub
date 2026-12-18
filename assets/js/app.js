@@ -142,36 +142,44 @@
   }
 
   /* ---------------- Player name localisation ----------------
-     Chinese UI shows the Chinese name (nameZh); English keeps the Latin name.
-     shortName is used for tight spots: chart legends, bar labels, orbit tags. */
+     DISPLAY RULE: surname only, in BOTH languages. Given names are dropped —
+     "卢卡·东契奇" -> "东契奇", "Luka Doncic" -> "Doncic". This applies to every
+     display path (tables, cards, charts, detail title, search results) because
+     they all route through pname/zhName. Full names are still kept on the data
+     objects for pmatch() search, so typing "Luka" or "卢卡" still finds him. */
   function curLang() {
     return global.I18N && global.I18N.lang === 'en' ? 'en' : 'zh';
   }
   /* ESPN feeds have no Chinese names; zh-names.js resolves any English name
-     to a Chinese rendering (exact dictionary + phonetic fallback). */
+     to a Chinese surname (exact dictionary + phonetic fallback). */
   function zhNames() { return global.ZH_NAMES || null; }
-  function zhName(name) {
-    var Z = zhNames();
-    return curLang() === 'zh' && Z ? Z.toZh(name) : String(name || '');
+  // English family name: last token, generational suffixes removed so
+  // "Jaren Jackson Jr." -> "Jackson" and "Luka Doncic" -> "Doncic".
+  function lastNameEn(name) {
+    var parts = String(name || '').replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i, '').trim().split(/\s+/);
+    return parts.length ? parts[parts.length - 1] : '';
   }
-  function zhShort(name) {
-    var Z = zhNames();
-    return curLang() === 'zh' && Z ? Z.toShort(name) : String(name || '');
+  // One canonical resolver: surname only, language-aware, string or object.
+  function familyName(raw, shortZh) {
+    raw = String(raw || '');
+    if (!raw) return '';
+    if (curLang() === 'zh') {
+      if (shortZh) return shortZh;
+      var Z = zhNames();
+      return (Z && Z.toShort(raw)) || raw;
+    }
+    return lastNameEn(raw) || raw;
   }
+  function zhName(name) { return familyName(name); }      // raw string in, surname out
+  function zhShort(name) { return familyName(name); }
   function pname(p) {
     if (!p) return '';
-    if (typeof p === 'string') return p;
-    if (curLang() !== 'zh') return p.name || '';
-    return p.nameZh || zhName(p.name) || p.name || '';
+    if (typeof p === 'string') return familyName(p);
+    return familyName(p.name, p.shortZh);
   }
-  function pshort(p) {
-    if (!p) return '';
-    if (curLang() === 'zh') return p.shortZh || (zhNames() ? zhNames().toShort(p.name) : pname(p));
-    // Drop generational suffixes so "Jaren Jackson Jr." shortens to "Jackson", not "Jr."
-    var parts = String(p.name || '').replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i, '').trim().split(/\s+/);
-    return parts[parts.length - 1];
-  }
-  // Search should hit either name form plus the team code / Chinese team name.
+  function pshort(p) { return pname(p); }
+  // Search should hit the FULL original names plus team code / Chinese team
+  // name — deliberately not the surname-only display form.
   function pmatch(p, q) {
     if (!q) return true;
     var s = q.toLowerCase();
@@ -402,7 +410,9 @@
     // App-style bottom tab bar for touch devices (shown via CSS on small
     // screens). Uses the five primary destinations; the full set stays in the
     // drawer. Built from NAV_ITEMS so labels/icons never drift from the top nav.
-    var TAB_KEYS = ['home', 'players', 'injuries', 'stats', 'compare'];
+    // Five fixed destinations on every phone: Home / Players / Injuries /
+    // Data / Transactions. Compare stays in the top nav + drawer.
+    var TAB_KEYS = ['home', 'players', 'injuries', 'stats', 'transactions'];
     var tabHost = $('#bottom-tabs');
     if (!tabHost) {
       tabHost = document.createElement('div');
@@ -447,6 +457,37 @@
     var onScroll = function () { if (nav) nav.classList.toggle('scrolled', window.scrollY > 16); };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+
+    /* Keep the mobile tab bar glued to the viewport bottom. Some mobile
+       browsers still detach a position:fixed element mid-scroll; if the bar's
+       bottom drifts away from the viewport bottom, force it back. rAF-throttled
+       and display-guarded so desktop (bar hidden) pays no cost. */
+    var tabNav = $('#bottom-tabs .bottom-nav');
+    if (tabNav && global.requestAnimationFrame) {
+      var pinPending = false;
+      var pinBar = function () {
+        pinPending = false;
+        if (!$('#bottom-tabs') || window.getComputedStyle($('#bottom-tabs')).display === 'none') return;
+        var r = tabNav.getBoundingClientRect();
+        // A fixed bar aligns to the LAYOUT viewport (innerHeight), not the
+        // visual viewport — on mobile Safari those differ while the URL bar is
+        // visible, so use innerHeight to avoid false-positive corrections.
+        var vh = window.innerHeight;
+        var drift = Math.abs(r.bottom - vh);
+        if (drift > 40) {
+          tabNav.style.setProperty('bottom', '0px', 'important');
+          tabNav.style.setProperty('position', 'fixed', 'important');
+          tabNav.style.setProperty('transform', 'none', 'important');
+        }
+      };
+      window.addEventListener('scroll', function () {
+        if (pinPending) return;
+        pinPending = true;
+        global.requestAnimationFrame(pinBar);
+      }, { passive: true });
+      window.addEventListener('resize', pinBar, { passive: true });
+      if (global.visualViewport) global.visualViewport.addEventListener('resize', pinBar);
+    }
 
     var backBtn = $('#nav-back');
     if (backBtn) backBtn.addEventListener('click', function () {
