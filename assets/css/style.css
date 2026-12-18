@@ -1526,3 +1526,190 @@ body.share-open { overflow: hidden; }
 .feedback-status.success { color: var(--accent-cyan); }
 .feedback-status.error { color: var(--accent-rose); }
 @media (max-width: 640px) { .feedback-card { max-width: 100%; } }
+
+/* =========================================================================
+   MOBILE APP EXPERIENCE
+   Touch-first layout for phones and foldables. Goals:
+   1) an app-like fixed bottom tab bar,
+   2) every data column visible on a phone (tables become labeled cards,
+      no sideways scroll to discover values),
+   3) safe-area awareness for notches / fold hinges / gesture bars,
+   4) comfortable touch targets and sensible behavior in landscape.
+   All rules are scoped to small / coarse-pointer viewports; desktop is
+   untouched.
+   ========================================================================= */
+
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --tabbar-h: 60px;
+}
+
+/* ---------- App-style bottom tab bar ---------- */
+#bottom-tabs { display: none; }
+.bottom-nav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 90;
+  height: calc(var(--tabbar-h) + var(--safe-b));
+  padding: 0 var(--safe-l) var(--safe-b) var(--safe-r);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: stretch;
+  background: var(--bg-menu);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  border-top: 1px solid var(--border-strong);
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.4);
+}
+.bottom-nav .tab {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; min-width: 0; min-height: var(--tabbar-h);
+  color: var(--text-tertiary); text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s;
+}
+.bottom-nav .tab-ico { display: grid; place-items: center; height: 24px; }
+.bottom-nav .tab-ico svg { width: 21px; height: 21px; stroke-width: 1.8; }
+.bottom-nav .tab-lbl {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.01em;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.bottom-nav .tab.active { color: var(--accent-cyan); }
+.bottom-nav .tab.active .tab-ico { filter: drop-shadow(0 0 7px rgba(var(--rgb-cyan), 0.55)); }
+.bottom-nav .tab.active::before {
+  content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 26px; height: 2px; border-radius: 0 0 3px 3px;
+  background: var(--accent-cyan); box-shadow: 0 0 10px rgba(var(--rgb-cyan), 0.7);
+}
+.bottom-nav .tab:active { background: var(--fill-1); }
+:root[data-theme="light"] .bottom-nav { box-shadow: 0 -10px 30px rgba(16, 30, 54, 0.10); }
+
+/* Reserve space so page content is never hidden behind the bar */
+@media (max-width: 760px) {
+  #bottom-tabs { display: block; }
+  body { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 8px); }
+  /* Keep floating chrome above the thumb zone */
+  .share-toast { bottom: calc(var(--tabbar-h) + var(--safe-b) + 16px); }
+}
+
+/* ---------- Safe-area padding for the fixed top bar ---------- */
+@media (max-width: 760px) {
+  .nav { height: calc(var(--nav-h) + var(--safe-t)); padding-top: var(--safe-t); }
+  .nav-inner { height: var(--nav-h); }
+  .main { padding-top: calc(var(--nav-h) + var(--safe-t) + 24px); }
+  .main.home-main { padding-top: calc(var(--nav-h) + var(--safe-t) + 10px); }
+  .drawer { padding-top: calc(24px + var(--safe-t)); padding-bottom: calc(24px + var(--safe-b)); }
+  .search-overlay { padding-top: calc(12vh + var(--safe-t)); }
+  .container { padding-left: calc(16px + var(--safe-l)); padding-right: calc(16px + var(--safe-r)); }
+}
+
+/* ---------- Touch target sizing ---------- */
+@media (pointer: coarse) {
+  .btn { min-height: 44px; }
+  .btn-sm { min-height: 38px; }
+  .filter-chip, .page-btn, .icon-btn { min-height: 40px; }
+  select.select { height: 40px; }
+  .cselect-trigger { min-height: 40px; }
+  .nav-link { min-height: 40px; }
+  .drawer-link { min-height: 44px; }
+  a, button { -webkit-tap-highlight-color: transparent; }
+}
+
+/* ---------- Table -> labeled cards on phones (all data, no h-scroll) ---------- */
+@media (max-width: 680px) {
+  .table-wrap .table-scroll,
+  .table-wrap .table {
+    overflow: visible !important;
+    max-height: none !important;
+    -webkit-overflow-scrolling: auto;
+  }
+  .table-wrap table.data-table {
+    display: block;
+    width: 100%; min-width: 0 !important;
+    border-collapse: separate;
+  }
+  .table-wrap table.data-table thead { display: none; }
+  .table-wrap table.data-table tbody { display: block; }
+  .table-wrap table.data-table tbody tr {
+    display: block; width: 100%;
+    margin: 0 0 12px; padding: 10px 13px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--fill-1);
+  }
+  .table-wrap table.data-table tbody tr:last-child { margin-bottom: 0; }
+  .table-wrap table.data-table tbody td {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    width: 100%; min-width: 0;
+    padding: 7px 0;
+    border: 0; border-bottom: 1px solid var(--border-subtle);
+    white-space: normal; overflow-wrap: anywhere;
+    text-align: right !important;
+    font-size: 13px;
+  }
+  .table-wrap table.data-table tbody td:last-child { border-bottom: 0; }
+  .table-wrap table.data-table tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    text-align: left;
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+  .table-wrap table.data-table tbody td:first-child::before { color: var(--accent-cyan); }
+  /* Keep linked names comfortably tappable */
+  .table-wrap table.data-table .dt-link { display: inline-block; padding: 4px 0; }
+  /* Table footer note stacks cleanly */
+  .tbl-foot { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+
+/* ---------- Compact grids / charts on narrow phones ---------- */
+@media (max-width: 420px) {
+  h1 { font-size: 34px; }
+  .hero { padding-top: 36px; }
+  .sphere-wrap { min-height: 260px; }
+  .sphere { width: min(280px, 100%); }
+  .kpi-value { font-size: 30px; }
+  .status-block .sb-num { font-size: 34px; }
+  .status-strip { gap: 8px; }
+  .status-block { padding: 14px; }
+  .bar-row { grid-template-columns: 56px 1fr 62px; gap: 8px; }
+  .detail-avatar { width: 64px; height: 64px; font-size: 22px; }
+  .detail-kpi b { font-size: 20px; }
+  .share-strip-actions { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- Foldables / small tablets (unfolded inner screen) ----------
+   When the hinge opens the viewport lands in the 600–1024px band. Restore
+   multi-column grids there so the wider canvas is used instead of a single
+   stretched column. The bottom bar stays for touch; tables use h-scroll at
+   this width (more columns fit, card mode is only for narrow phones). */
+@media (min-width: 600px) and (max-width: 1024px) {
+  .grid-2, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-row { grid-template-columns: repeat(4, 1fr); }
+  .status-strip { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ---------- Landscape / short viewports ---------- */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 950px) {
+  .hero { min-height: 0; padding-top: 18px; padding-bottom: 18px; }
+  .hero h1 { font-size: 30px; }
+  .sphere-wrap { display: none; }
+  .hero-grid { grid-template-columns: 1fr; }
+  .main { padding-top: calc(var(--nav-h) + var(--safe-t) + 12px); }
+  .bottom-nav { height: calc(48px + var(--safe-b)); }
+  .bottom-nav .tab { min-height: 48px; }
+  :root { --tabbar-h: 48px; }
+}
+
+/* ---------- Overscroll / rubber-band polish ---------- */
+@media (max-width: 760px) {
+  html, body { overscroll-behavior-y: contain; }
+  body::after { background-size: 40px 40px; }
+}
+

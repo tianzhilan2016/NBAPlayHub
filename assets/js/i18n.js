@@ -33,6 +33,7 @@
     'Transactions & Trades — Player Hub': '转会与交易 — 球员数据中心',
 
     /* ---------- global nav / footer ---------- */
+    'Primary': '主导航',
     'Players': '球员',
     'Injuries': '伤病',
     'Transactions': '转会交易',

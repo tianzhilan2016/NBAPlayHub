@@ -398,6 +398,29 @@
             '<span class="status-live"><i></i> <span id="footer-data-status">' + dataDateFootnote() + '</span></span></div>' +
         '</div></footer>';
     }
+
+    // App-style bottom tab bar for touch devices (shown via CSS on small
+    // screens). Uses the five primary destinations; the full set stays in the
+    // drawer. Built from NAV_ITEMS so labels/icons never drift from the top nav.
+    var TAB_KEYS = ['home', 'players', 'injuries', 'stats', 'compare'];
+    var tabHost = $('#bottom-tabs');
+    if (!tabHost) {
+      tabHost = document.createElement('div');
+      tabHost.id = 'bottom-tabs';
+      document.body.appendChild(tabHost);
+    }
+    tabHost.innerHTML =
+      '<nav class="bottom-nav" aria-label="' + I('Primary') + '">' +
+        TAB_KEYS.map(function (k) {
+          var item = NAV_ITEMS.filter(function (n) { return n.key === k; })[0];
+          if (!item) return '';
+          var isActive = key === item.key;
+          return '<a href="' + navUrl(item.href) + '" class="tab' + (isActive ? ' active' : '') + '"' + (isActive ? ' aria-current="page"' : '') + '>' +
+            '<span class="tab-ico">' + icon(item.icon, 21) + '</span>' +
+            '<span class="tab-lbl">' + I(item.label) + '</span>' +
+          '</a>';
+        }).join('') +
+      '</nav>';
   }
 
   /* ---------------- Theme (dark only) ----------------
@@ -1015,6 +1038,46 @@
     if (el) el.textContent = dataDateFootnote();
   }
 
+  // Mobile card-mode tables: give every <td> a data-label taken from its
+  // column header, so CSS can render each row as a labeled card on phones
+  // (all columns visible, no sideways scroll). Runs on DOM changes because
+  // every page renders tables asynchronously from the data snapshot.
+  function labelTableCells(root) {
+    var scope = root || document;
+    var tables = scope.querySelectorAll ? scope.querySelectorAll('table.data-table') : [];
+    // If the observer fired on a container that only contains table fragments,
+    // also handle the case where the target itself is a table.
+    if (scope.tagName === 'TABLE' && scope.classList.contains('data-table')) {
+      tables = [scope];
+    }
+    Array.prototype.forEach.call(tables, function (tbl) {
+      var headRow = tbl.querySelector('thead tr');
+      if (!headRow) return;
+      var labels = Array.prototype.map.call(headRow.querySelectorAll('th'), function (th) {
+        return (th.textContent || '').replace(/\s+/g, ' ').trim();
+      });
+      if (!labels.length) return;
+      Array.prototype.forEach.call(tbl.querySelectorAll('tbody tr'), function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) {
+          if (td.tagName !== 'TD') return;
+          if (!td.getAttribute('data-label') && labels[i]) td.setAttribute('data-label', labels[i]);
+        });
+      });
+    });
+  }
+
+  function initResponsiveTables() {
+    labelTableCells(document);
+    if (!global.MutationObserver) return;
+    var pending = false;
+    var mo = new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      setTimeout(function () { pending = false; labelTableCells(document); }, 0);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+
   function boot() {
     renderShell();
     initTheme();
@@ -1023,6 +1086,7 @@
     initTooltips();
     initTableSort();
     initSelects();
+    initResponsiveTables();
     if (global.addEventListener) global.addEventListener('playerhub:data-ready', refreshDataDates);
   }
 
