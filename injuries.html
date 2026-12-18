@@ -15,6 +15,7 @@
 <title data-i18n="Injury Center — Player Hub">Injury Center — Player Hub</title>
 <meta name="description" data-i18n-content="League-wide injury board with status breakdown, body part, report time and games missed. Curated sample data." content="League-wide injury board with status breakdown, body part, report time and games missed. Curated sample data.">
 <link rel="stylesheet" href="assets/css/style.css">
+<script defer src="assets/js/ga4.js"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/injuries.html">
 <link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/injuries.html">
 <link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/injuries.html?lang=zh">
@@ -135,7 +136,7 @@
       salary: p.currentSalary,
       description: i.description || '',
       source: 'curated',
-      link: 'player.html?id=' + i.playerId
+      link: U.playerHref(i.playerId)
     };
   }
 

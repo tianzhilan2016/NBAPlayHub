@@ -15,6 +15,7 @@
 <title data-i18n="All Players — Player Hub">All Players — Player Hub</title>
 <meta name="description" data-i18n-content="Full NBA player directory across all 30 teams. Search, filter and sort every player by position, team and availability." content="Full NBA player directory across all 30 teams. Search, filter and sort every player by position, team and availability.">
 <link rel="stylesheet" href="assets/css/style.css">
+<script defer src="assets/js/ga4.js"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/players.html">
 <link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players.html">
 <link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players.html?lang=zh">
@@ -188,7 +189,7 @@
       return String(p.name).toLowerCase() === String(r.name).toLowerCase();
     });
     var nameHtml = U.esc(U.pname(r));
-    if (detail) nameHtml = '<a href="' + U.esc(window.I18N.localizeUrl('player.html?id=' + detail.id)) + '">' + nameHtml + '</a>';
+    if (detail) nameHtml = '<a href="' + U.esc(window.I18N.localizeUrl(U.playerHref(detail.id))) + '">' + nameHtml + '</a>';
     return '<tr>' +
       '<td class="num">' + (idx + 1) + '</td>' +
       '<td class="strong">' + nameHtml + '</td>' +

@@ -15,6 +15,7 @@
 <title data-i18n="Transactions &amp; Trades — Player Hub">Transactions &amp; Trades — Player Hub</title>
 <meta name="description" data-i18n-content="Every 2026-27 trade, sign-and-trade and free-agent change of team, plus career transaction history for the tracked roster." content="Every 2026-27 trade, sign-and-trade and free-agent change of team, plus career transaction history for the tracked roster.">
 <link rel="stylesheet" href="assets/css/style.css">
+<script defer src="assets/js/ga4.js"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/transactions.html">
 <link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/transactions.html">
 <link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/transactions.html?lang=zh">
@@ -220,7 +221,7 @@
 
   function playerCell(t) {
     var label = U.esc(nameOf(t));
-    return t.playerId ? '<a href="player.html?id=' + t.playerId + '" style="color:inherit">' + label + '</a>' : label;
+    return t.playerId ? '<a href="' + U.playerHref(t.playerId) + '" style="color:inherit">' + label + '</a>' : label;
   }
 
   function timelineItem(t, i) {

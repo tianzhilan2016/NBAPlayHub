@@ -15,6 +15,7 @@
 <title data-i18n="Player Hub — Every NBA player. One complete data profile.">Player Hub — Every NBA player. One complete data profile.</title>
 <meta name="description" data-i18n-content="A structured data terminal for NBA players: injuries, transactions, contracts and career production in one profile. Sample dataset, not official NBA data." content="A structured data terminal for NBA players: injuries, transactions, contracts and career production in one profile. Sample dataset, not official NBA data.">
 <link rel="stylesheet" href="assets/css/style.css">
+<script defer src="assets/js/ga4.js"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/">
 <link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/">
 <link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/?lang=zh">
@@ -271,7 +272,7 @@
   if (orbit) {
     var nodes = starNames.map(function (s) {
       var a = document.createElement('a');
-      a.href = 'player.html?id=' + s.id;
+      a.href = U.playerHref(s.id);
       a.className = 'star-node';
       a.textContent = zhUi ? (s.zh || s.short) : s.short;
       orbit.appendChild(a);
@@ -374,7 +375,7 @@
     document.getElementById('featured-grid').innerHTML = featured.map(function (id, i) {
       var p = players.find(function (x) { return x.id === id; });
       var vals = stats.filter(function (s) { return s.playerId === id; }).map(function (s) { return s.ppg; });
-      return '<a href="player.html?id=' + p.id + '" class="card player-card reveal" data-delay="' + (i * 50) + '">' +
+      return '<a href="' + U.playerHref(p.id) + '" class="card player-card reveal" data-delay="' + (i * 50) + '">' +
         '<div class="pc-head"><div class="pc-avatar">' + U.esc(U.initials(p.name)) + '</div>' + U.statusPill(p.currentInjuryStatus) + '</div>' +
         '<div class="pc-name">' + U.esc(U.pname(p)) + '</div><div class="pc-team">' + U.esc(U.teamName(p.team)) + ' · ' + U.esc(U.posName(p.position)) + '</div>' +
         '<div class="pc-stats"><div class="pc-stat"><b>' + p.careerAvg.ppg.toFixed(1) + '</b><span>' + I('PPG') + '</span></div><div class="pc-stat"><b>' + p.careerAvg.apg.toFixed(1) + '</b><span>' + I('APG') + '</span></div><div class="pc-stat"><b>' + p.careerAvg.rpg.toFixed(1) + '</b><span>' + I('RPG') + '</span></div></div>' +
@@ -424,7 +425,7 @@
         // actually have a profile page, keep the rest visually identical.
         var hasProfile = players.some(function (p) { return p.id === x.playerId; });
         var tag = hasProfile ? 'a' : 'div';
-        var href = hasProfile ? ' href="player.html?id=' + x.playerId + '"' : '';
+        var href = hasProfile ? ' href="' + U.playerHref(x.playerId) + '"' : '';
         return '<' + tag + href + ' class="cr-row">' +
           '<div class="cr-player">' +
             '<span class="cr-rank mono">' + (rank < 10 ? '0' : '') + rank + '</span>' +
@@ -484,7 +485,7 @@
     players.forEach(function (p) { playerById[p.id] = p; });
     function pLink(p) {
       if (!p) return '—';
-      return '<a href="player.html?id=' + p.id + '" class="dt-link">' + U.esc(U.pname(p)) + ' ' + U.icon('arrowUpRight', 11) + '</a>';
+      return '<a href="' + U.playerHref(p.id) + '" class="dt-link">' + U.esc(U.pname(p)) + ' ' + U.icon('arrowUpRight', 11) + '</a>';
     }
     function statCard(value, label) {
       return '<div class="kpi-detail-stat"><b>' + value + '</b><span>' + U.esc(I(label)) + '</span></div>';

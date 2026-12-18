@@ -668,10 +668,10 @@
     'Where public reporting is referenced, accuracy is not guaranteed. Corrections can be requested through the contact page.': '引用公开报道时，不保证其准确性。可通过联系页申请更正。',
     'This site does not collect personal information or require accounts. Search, filtering and language switching run entirely in your browser. When traffic measurement is enabled, only aggregate statistics are collected.': '本站不收集个人信息，也不需要注册账号。搜索、筛选和语言切换全部在浏览器内完成。启用流量统计后，仅收集汇总数据。',
     'Privacy-first analytics': '隐私优先的流量统计',
-    'Traffic is measured with Cloudflare Web Analytics when enabled. It sets no cookies, writes nothing to local storage and does not store visitor IP addresses or User-Agent strings. The dashboard shows aggregate page views, referrers, countries, device types and browsers — not individual visitors. No advertising, retargeting or cross-site tracking scripts are loaded.': '启用后，本站使用 Cloudflare Web Analytics 统计流量。它不写入 Cookie 或本地存储，也不保存访客 IP 地址和 User-Agent。后台仅显示汇总数据：页面浏览量、来源、国家、设备类型和浏览器，不针对个人。本站不加载广告、再营销或跨站跟踪脚本。',
+    'Traffic is measured with Cloudflare Web Analytics (cookieless) and Google Analytics 4. GA4 uses first-party _ga cookies to report aggregate page views, referrers, countries and device types; IP addresses are anonymised and Google Signals, advertising and retargeting are disabled via Consent Mode. No ad-personalisation data is collected. You can opt out of GA4 at any time; the choice is stored locally on your device.': '本站使用 Cloudflare Web Analytics（无 Cookie）与 Google Analytics 4 统计流量。GA4 使用第一方 _ga Cookie 汇总统计页面浏览量、来源、国家和设备类型；IP 地址经过匿名化，并通过 Consent Mode 关闭 Google 信号、广告与再营销功能，不收集广告个性化数据。你可以随时退出 GA4 统计，选择仅保存在本机设备上。',
     'Static hosting providers may keep standard server access logs (such as IP address and user agent) as part of delivering the site. These are controlled by your hosting provider and are not used by this site for analytics.': '静态托管服务商可能会为提供站点服务而保留标准服务器访问日志（如 IP 地址和 User-Agent）。这些日志由托管商管理，本站不将其用于统计分析。',
-    'This site sets no analytics or advertising cookies. The only cookie is a strictly necessary language-preference cookie; traffic measurement, when enabled, is cookieless and does not store IP addresses.': '本站不设置统计或广告类 Cookie。唯一的 Cookie 是严格必要的语言偏好 Cookie；启用流量统计时也不使用 Cookie，且不保存 IP 地址。',
-    'The only cookie is a strictly necessary language-preference cookie named playerhub-lang, set when you switch language. It stores just "zh" or "en", lasts one year, uses SameSite=Lax and is never used for tracking or advertising. The same choice is also kept in localStorage, sessionStorage and the ?lang= URL parameter. No analytics, advertising or social cookies are set. Traffic measurement uses cookieless Cloudflare Web Analytics, which stores no IP addresses.': '唯一的 Cookie 是严格必要的语言偏好 Cookie，名为 playerhub-lang，在你切换语言时设置。它只保存 "zh" 或 "en"，有效期一年，使用 SameSite=Lax，绝不用于追踪或广告。同一选择也保存在 localStorage、sessionStorage 和 ?lang= 网址参数中。本站不设置统计、广告或社交类 Cookie。流量统计使用无 Cookie 的 Cloudflare Web Analytics，不保存 IP 地址。',
+    'This site uses no advertising cookies. Besides the strictly necessary language-preference cookie, Google Analytics 4 may set first-party _ga cookies for aggregate traffic measurement; IP addresses are anonymised and advertising signals are disabled.': '本站不使用广告类 Cookie。除严格必要的语言偏好 Cookie 外，Google Analytics 4 可能设置第一方 _ga Cookie 用于汇流量统计；IP 地址经过匿名化，广告信号已关闭。',
+    'The strictly necessary cookie named playerhub-lang stores only "zh" or "en" when you switch language (one year, SameSite=Lax) and is never used for tracking or advertising. The same choice is also kept in localStorage, sessionStorage and the ?lang= URL parameter. Google Analytics 4 may set first-party _ga cookies (up to two years) for aggregate traffic statistics; IP addresses are anonymised and ad_storage / ad_user_data / ad_personalization are denied through Consent Mode. Cloudflare Web Analytics remains cookieless. No advertising or social cookies are set, and you can opt out of GA4 locally at any time.': '严格必要的 playerhub-lang Cookie 在你切换语言时只保存 "zh" 或 "en"（有效期一年、SameSite=Lax），绝不用于追踪或广告。同一选择也保存在 localStorage、sessionStorage 和 ?lang= 网址参数中。Google Analytics 4 可能设置第一方 _ga Cookie（最长两年）用于汇流量统计；IP 地址经过匿名化，且通过 Consent Mode 拒绝 ad_storage / ad_user_data / ad_personalization。Cloudflare Web Analytics 仍为无 Cookie。本站不设置广告或社交类 Cookie，你可随时在本机退出 GA4 统计。',
     'Privacy policy': '隐私政策',
     'This static site is designed to collect as little information as possible. There are no accounts, no sign-in and no forms that submit data to a server.': '本静态站点以尽可能少地收集信息为设计目标。没有账户、登录，也没有向服务器提交数据的表单。',
     'This static site is designed to collect as little information as possible. There are no accounts and no sign-in. The only data you submit is an optional feedback message.': '本静态站点以尽可能少地收集信息为设计目标。没有账户，也没有登录。你唯一会提交的数据是可选的反馈意见。',
@@ -721,14 +721,14 @@
     'Compare two or three NBA players side by side across production, contract and availability with a six-axis radar chart.': '用六维雷达图并排对比两到三名 NBA 球员的赛场表现、合同与出勤状态。',
     'Contact and data correction information for the Player Hub independent data project.': '球员数据中心的联系方式与数据纠错说明。',
     'League-wide annual salary board from ESPN roster data, ranked and compared. Compiled from public reporting.': '基于 ESPN 公开名册的全联盟球员年薪排行榜，支持排名与对比，数据整理自公开报道。',
-    'Cookie policy: this static site sets no cookies; optional traffic measurement is cookieless and does not store IP addresses.': 'Cookie 政策：本静态站点不设置 Cookie；可选的流量统计不依赖 Cookie，也不存储 IP 地址。',
+    'Cookie policy: the site uses a necessary language cookie and optional first-party GA4 analytics cookies (IP anonymised, ad signals off).': 'Cookie 政策：本站使用必要的语言 Cookie 与可选的第一方 GA4 统计 Cookie（IP 匿名、广告信号关闭）。',
     'Full site disclaimer: informational use only, no official affiliation, no medical, financial or betting advice.': '全站免责声明：仅供信息参考，与 NBA 官方无隶属关系，不构成医疗、财务或投注建议。',
     'Send feedback and suggestions to the Player Hub project. Your message is stored as plain text in the project repository.': '向球员数据中心项目提交反馈与建议，留言以纯文本形式存放在项目仓库中。',
     'League-wide injury board with status breakdown, body part, report time and games missed. Curated sample data.': '全联盟伤病榜单，含状态分布、受伤部位、报告时间与缺阵场次。',
     'Field definitions, percentage conventions, salary units and derived score methodology for the sample dataset.': '数据说明：字段定义、百分比口径、薪资单位与派生评分方法。',
     'A complete player profile: career stats, contracts, injuries and transactions in one connected view. Curated sample data.': '完整球员档案：生涯数据、合同、伤病与交易记录，一页联动呈现。',
     'Full NBA player directory across all 30 teams. Search, filter and sort every player by position, team and availability.': '覆盖全部 30 支球队的 NBA 球员名册，可按位置、球队与出勤状态搜索、筛选和排序。',
-    'Privacy policy for a static site with no accounts or forms, using optional cookieless aggregate analytics that do not store IP addresses.': '隐私政策：本静态站点无账号与表单，使用不存储 IP 地址的可选无 Cookie 聚合统计。',
+    'Privacy policy for a static site with no accounts or forms, using aggregate analytics with anonymised IPs and advertising signals disabled.': '隐私政策：本静态站点无账号与表单，使用 IP 匿名、广告信号关闭的聚合流量统计。',
     'Sortable season-by-season statistics table and production trends across the tracked NBA player sample.': '可排序的逐赛季数据表与球员表现趋势，覆盖全联盟得分前列球员。',
     'Every 2026-27 trade, sign-and-trade and free-agent change of team, plus career transaction history for the tracked roster.': '2026-27 赛季全部交易、先签后换与自由球员变动，以及球员生涯交易历史。'
   };
@@ -811,8 +811,10 @@
     var before = hashIdx >= 0 ? s.slice(0, hashIdx) : s;
     var qIdx = before.indexOf('?');
     var pathPart = qIdx >= 0 ? before.slice(0, qIdx) : before;
-    // Only rewrite links to local pages (".html", "index.html", "/", "").
-    if (pathPart !== '' && pathPart !== '/' && !/\.html?$/i.test(pathPart)) return s;
+    // Only rewrite links to local pages. Accept ".html", "/" and directory-
+    // style player URLs (e.g. "players/anthony-edwards/") so ?lang= survives
+    // navigation between the new path-style profile pages.
+    if (pathPart !== '' && !/\/$/.test(pathPart) && !/\.html?$/i.test(pathPart)) return s;
     var params;
     try { params = new URLSearchParams(qIdx >= 0 ? before.slice(qIdx + 1) : ''); }
     catch (e) { return s; }

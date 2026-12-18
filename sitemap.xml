@@ -64,11 +64,272 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://tianzhilan2016.github.io/NBAPlayHub/player.html</loc>
-    <lastmod>2026-12-17</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/player.html" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/player.html?lang=zh" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/player.html" />
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/anthony-edwards/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/anthony-edwards/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/anthony-edwards/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/anthony-edwards/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/kawhi-leonard/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/kawhi-leonard/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/kawhi-leonard/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/kawhi-leonard/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/cade-cunningham/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/cade-cunningham/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/cade-cunningham/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/cade-cunningham/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/chet-holmgren/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/chet-holmgren/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/chet-holmgren/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/chet-holmgren/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/jalen-williams/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jalen-williams/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jalen-williams/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jalen-williams/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/paolo-banchero/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/paolo-banchero/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/paolo-banchero/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/paolo-banchero/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/jaren-jackson/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jaren-jackson/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jaren-jackson/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jaren-jackson/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/myles-turner/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/myles-turner/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/myles-turner/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/myles-turner/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/ben-simmons/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/ben-simmons/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/ben-simmons/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/ben-simmons/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/jimmy-butler/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jimmy-butler/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jimmy-butler/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jimmy-butler/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/luka-doncic/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/luka-doncic/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/luka-doncic/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/luka-doncic/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/victor-wembanyama/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/victor-wembanyama/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/victor-wembanyama/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/victor-wembanyama/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/shai-gilgeous-alexander/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/shai-gilgeous-alexander/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/shai-gilgeous-alexander/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/shai-gilgeous-alexander/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/scottie-barnes/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/scottie-barnes/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/scottie-barnes/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/scottie-barnes/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/giannis-antetokounmpo/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/giannis-antetokounmpo/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/giannis-antetokounmpo/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/giannis-antetokounmpo/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/jayson-tatum/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jayson-tatum/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jayson-tatum/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jayson-tatum/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/jamal-murray/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jamal-murray/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jamal-murray/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jamal-murray/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/donovan-mitchell/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/donovan-mitchell/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/donovan-mitchell/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/donovan-mitchell/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/jalen-brunson/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jalen-brunson/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jalen-brunson/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/jalen-brunson/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/cooper-flagg/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/cooper-flagg/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/cooper-flagg/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/cooper-flagg/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/darius-acuff/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/darius-acuff/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/darius-acuff/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/darius-acuff/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/franz-wagner/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/franz-wagner/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/franz-wagner/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/franz-wagner/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/tyrese-maxey/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/tyrese-maxey/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/tyrese-maxey/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/tyrese-maxey/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/austin-reaves/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/austin-reaves/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/austin-reaves/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/austin-reaves/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/devin-booker/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/devin-booker/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/devin-booker/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/devin-booker/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/anthony-davis/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/anthony-davis/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/anthony-davis/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/anthony-davis/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/deni-avdija/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/deni-avdija/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/deni-avdija/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/deni-avdija/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/nikola-jokic/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/nikola-jokic/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/nikola-jokic/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/nikola-jokic/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/zion-williamson/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/zion-williamson/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/zion-williamson/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/zion-williamson/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/julius-randle/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/julius-randle/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/julius-randle/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/julius-randle/" />
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -90,16 +351,7 @@
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
-  <url>
-    <loc>https://tianzhilan2016.github.io/NBAPlayHub/feedback.html</loc>
-    <lastmod>2026-12-17</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/feedback.html" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/feedback.html?lang=zh" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/feedback.html" />
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
+<url>
     <loc>https://tianzhilan2016.github.io/NBAPlayHub/contact.html</loc>
     <lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/contact.html" />

@@ -96,7 +96,17 @@
 
 /* ---------- Reset ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 24px); }
+/* Clip horizontal overflow on the ROOT element, never on <body>. Any
+   non-visible overflow-x on <body> (even `clip`) makes some mobile engines
+   turn <body> into the scroll container, so position:fixed children — the
+   mobile tab bar and top bar — detach and scroll away. Keeping <body> at
+   `overflow: visible` guarantees the viewport stays the containing block. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-h) + 24px);
+  overflow-x: hidden;
+  overflow-x: clip;
+}
 body {
   margin: 0;
   min-height: 100vh;
@@ -108,13 +118,7 @@ body {
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* `hidden` would force overflow-y to compute to `auto`, turning <body> into
-     a scroll container — a classic reason a position:fixed child (the mobile
-     tab bar) detaches and scrolls away on mobile browsers. `clip` keeps the
-     viewport as the containing block while still clipping horizontal overflow.
-     The `hidden` declaration stays as a fallback for older engines. */
-  overflow-x: hidden;
-  overflow-x: clip;
+  overflow: visible;
 }
 body::before {
   content: "";

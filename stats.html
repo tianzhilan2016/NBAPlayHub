@@ -15,6 +15,7 @@
 <title data-i18n="Data — Player Hub">Data — Player Hub</title>
 <meta name="description" data-i18n-content="Sortable season-by-season statistics table and production trends across the tracked NBA player sample." content="Sortable season-by-season statistics table and production trends across the tracked NBA player sample.">
 <link rel="stylesheet" href="assets/css/style.css">
+<script defer src="assets/js/ga4.js"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/stats.html">
 <link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/stats.html">
 <link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/stats.html?lang=zh">
@@ -192,7 +193,7 @@
     var body = list.map(function (s, idx) {
       var p = playerOf(s);
       var nameHtml = hasProfile(s.playerId)
-        ? '<a class="dt-link" href="player.html?id='+s.playerId+'">'+U.esc(U.pname(p))+'</a>'
+        ? '<a class="dt-link" href="'+U.playerHref(s.playerId)+'">'+U.esc(U.pname(p))+'</a>'
         : U.esc(U.pname(p));
       return '<tr><td class="num">'+(idx+1)+'</td><td>'+nameHtml+'</td><td>'+U.esc(U.teamName(s.team))+'</td><td class="strong">'+s.season+'</td>' +
         '<td class="num">'+s.gp+'</td><td class="num">'+(s.gs == null ? '—' : s.gs)+'</td><td class="num">'+s.mpg.toFixed(1)+'</td><td class="num accent">'+s.ppg.toFixed(1)+'</td><td class="num">'+s.rpg.toFixed(1)+'</td><td class="num">'+s.apg.toFixed(1)+'</td>' +

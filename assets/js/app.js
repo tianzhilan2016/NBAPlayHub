@@ -28,6 +28,13 @@
   // Carry the active language in internal links so navigation never loses it.
   function navUrl(href) { return global.I18N ? global.I18N.localizeUrl(href) : href; }
 
+  // Canonical path-style URL for a player profile. Falls back to the legacy
+  // query URL only if neither SEO nor this helper's slugger is available.
+  function playerHref(id) {
+    var slug = String(id == null ? '' : id).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return 'players/' + slug + '/';
+  }
+
   /* ---------------- Basics ---------------- */
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -320,7 +327,11 @@
   // language switch / bfcache restore can never leave stale nav text.
 
   function currentKey() {
-    var page = location.pathname.split('/').pop() || 'index.html';
+    var path = location.pathname || '';
+    // Path-style player pages: /players/<slug>/ — highlight Players and show
+    // the back button, same as the legacy player.html?id= pages.
+    if (/\/players\/[^/]+\/?$/.test(path)) return 'players';
+    var page = path.split('/').pop() || 'index.html';
     if (page === 'index.html' || page === '') return 'home';
     if (page.indexOf('player.html') === 0 || page.indexOf('players.html') === 0) return 'players';
     var found = NAV_ITEMS.filter(function (i) { return page.indexOf(i.href) === 0; })[0];
@@ -332,7 +343,9 @@
   // second-level page and gets a back button in the top-left of the nav.
   var TOP_LEVEL = ['index.html', 'players.html', 'injuries.html', 'transactions.html', 'contracts.html', 'stats.html', 'compare.html', ''];
   function isSubPage() {
-    var page = location.pathname.split('/').pop() || 'index.html';
+    var path = location.pathname || '';
+    if (/\/players\/[^/]+\/?$/.test(path)) return true;
+    var page = path.split('/').pop() || 'index.html';
     return TOP_LEVEL.indexOf(page) === -1;
   }
 
@@ -408,29 +421,37 @@
     }
 
     // App-style bottom tab bar for touch devices (shown via CSS on small
-    // screens). Uses the five primary destinations; the full set stays in the
-    // drawer. Built from NAV_ITEMS so labels/icons never drift from the top nav.
-    // Five fixed destinations on every phone: Home / Players / Injuries /
-    // Data / Transactions. Compare stays in the top nav + drawer.
-    var TAB_KEYS = ['home', 'players', 'injuries', 'stats', 'transactions'];
-    var tabHost = $('#bottom-tabs');
-    if (!tabHost) {
-      tabHost = document.createElement('div');
-      tabHost.id = 'bottom-tabs';
-      document.body.appendChild(tabHost);
+    // screens). The five destinations are HARD-CODED here (not derived via a
+    // filter that can silently drop an item) so the bar is ALWAYS exactly five
+    // buttons: Home / Players / Injuries / Data / Transactions. Compare and
+    // Contracts stay in the top nav + drawer.
+    function bottomTabs() {
+      return [
+        { key: 'home', href: 'index.html', label: 'Home', icon: 'home' },
+        { key: 'players', href: 'players.html', label: 'Players', icon: 'users' },
+        { key: 'injuries', href: 'injuries.html', label: 'Injuries', icon: 'activity' },
+        { key: 'stats', href: 'stats.html', label: 'Data', icon: 'barChart' },
+        { key: 'transactions', href: 'transactions.html', label: 'Transactions', icon: 'gitBranch' }
+      ];
     }
-    tabHost.innerHTML =
-      '<nav class="bottom-nav" aria-label="' + I('Primary') + '">' +
-        TAB_KEYS.map(function (k) {
-          var item = NAV_ITEMS.filter(function (n) { return n.key === k; })[0];
-          if (!item) return '';
-          var isActive = key === item.key;
+    function buildBottomNav(activeKey) {
+      return '<nav class="bottom-nav" aria-label="' + I('Primary') + '">' +
+        bottomTabs().map(function (item) {
+          var isActive = activeKey === item.key;
           return '<a href="' + navUrl(item.href) + '" class="tab' + (isActive ? ' active' : '') + '"' + (isActive ? ' aria-current="page"' : '') + '>' +
             '<span class="tab-ico">' + icon(item.icon, 21) + '</span>' +
             '<span class="tab-lbl">' + I(item.label) + '</span>' +
           '</a>';
         }).join('') +
       '</nav>';
+    }
+    var tabHost = $('#bottom-tabs');
+    if (!tabHost) {
+      tabHost = document.createElement('div');
+      tabHost.id = 'bottom-tabs';
+      document.body.appendChild(tabHost);
+    }
+    tabHost.innerHTML = buildBottomNav(key);
   }
 
   /* ---------------- Theme (dark only) ----------------
@@ -458,35 +479,49 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    /* Keep the mobile tab bar glued to the viewport bottom. Some mobile
-       browsers still detach a position:fixed element mid-scroll; if the bar's
-       bottom drifts away from the viewport bottom, force it back. rAF-throttled
-       and display-guarded so desktop (bar hidden) pays no cost. */
-    var tabNav = $('#bottom-tabs .bottom-nav');
-    if (tabNav && global.requestAnimationFrame) {
+    /* Keep the mobile tab bar glued to the viewport bottom on every mobile
+       engine. Adaptive browsers (iOS Safari, some Android WebViews) detach a
+       position:fixed bar mid-scroll or drop a button after a DOM mutation. This
+       watchdog (a) re-builds the bar if it is missing or has fewer than five
+       buttons, and (b) re-pins it when its bottom drifts off the viewport.
+       rAF-throttled and display-guarded so desktop (bar hidden) pays no cost. */
+    if (global.requestAnimationFrame) {
       var pinPending = false;
+      var appKey = currentKey();
       var pinBar = function () {
         pinPending = false;
-        if (!$('#bottom-tabs') || window.getComputedStyle($('#bottom-tabs')).display === 'none') return;
-        var r = tabNav.getBoundingClientRect();
-        // A fixed bar aligns to the LAYOUT viewport (innerHeight), not the
-        // visual viewport — on mobile Safari those differ while the URL bar is
-        // visible, so use innerHeight to avoid false-positive corrections.
-        var vh = window.innerHeight;
-        var drift = Math.abs(r.bottom - vh);
-        if (drift > 40) {
-          tabNav.style.setProperty('bottom', '0px', 'important');
-          tabNav.style.setProperty('position', 'fixed', 'important');
-          tabNav.style.setProperty('transform', 'none', 'important');
+        var host = $('#bottom-tabs');
+        if (!host || window.getComputedStyle(host).display === 'none') return;
+        var nav = host.querySelector('.bottom-nav');
+        // (a) Missing or damaged bar (e.g. an overlay script replaced innerHTML
+        // with fewer than five buttons) — rebuild from the hard-coded list.
+        if (!nav || nav.querySelectorAll('.tab').length !== 5) {
+          host.innerHTML = buildBottomNav(appKey);
+          nav = host.querySelector('.bottom-nav');
+        }
+        if (!nav) return;
+        // (b) Detached bar — force it back to the layout viewport bottom.
+        // Fixed bars align to innerHeight (not visualViewport, which shifts
+        // with the URL bar), so compare against innerHeight to avoid churn.
+        var r = nav.getBoundingClientRect();
+        var drift = Math.abs(r.bottom - window.innerHeight);
+        if (drift > 8) {
+          nav.style.setProperty('bottom', '0px', 'important');
+          nav.style.setProperty('position', 'fixed', 'important');
+          nav.style.setProperty('transform', 'none', 'important');
         }
       };
-      window.addEventListener('scroll', function () {
+      var queuePin = function () {
         if (pinPending) return;
         pinPending = true;
         global.requestAnimationFrame(pinBar);
-      }, { passive: true });
+      };
+      window.addEventListener('scroll', queuePin, { passive: true });
+      window.addEventListener('touchmove', queuePin, { passive: true });
       window.addEventListener('resize', pinBar, { passive: true });
       if (global.visualViewport) global.visualViewport.addEventListener('resize', pinBar);
+      // Run once at startup so any damage from earlier scripts is repaired.
+      global.requestAnimationFrame(pinBar);
     }
 
     var backBtn = $('#nav-back');
@@ -522,7 +557,8 @@
         return;
       }
       results.innerHTML = matches.map(function (p, i) {
-        return '<a class="search-result' + (i === 0 ? ' focused' : '') + '" href="player.html?id=' + p.id + '">' +
+        var profileHref = playerHref(p.id);
+        return '<a class="search-result' + (i === 0 ? ' focused' : '') + '" href="' + profileHref + '">' +
           '<span class="sr-av">' + esc(initials(p.name)) + '</span>' +
           '<span><span class="sr-name">' + esc(pname(p)) + '</span><br><span class="sr-meta">' + esc(teamName(p.team)) + ' · ' + esc(posName(p.position)) + ' · ' + fmtMoney(p.currentSalary) + '</span></span>' +
           '<span class="sr-arrow">' + icon('arrowUpRight', 14) + '</span></a>';
@@ -547,7 +583,7 @@
         $$('.search-result', results).forEach(function (el, i) { el.classList.toggle('focused', i === focusIdx); });
       }
       if (overlay.classList.contains('open') && e.key === 'Enter' && matches.length) {
-        location.href = navUrl('player.html?id=' + matches[focusIdx].id);
+        location.href = navUrl(playerHref(matches[focusIdx].id));
       }
     });
   }
@@ -1139,7 +1175,7 @@
     fmtMoney: fmtMoney, fmtMoneyFull: fmtMoneyFull, fmtPct: fmtPct, fmtNum: fmtNum, fmtDate: fmtDate,
     fmtDraft: fmtDraft, fmtHeight: fmtHeight, fmtWeight: fmtWeight, initials: initials,
     pname: pname, pshort: pshort, pmatch: pmatch, curLang: curLang,
-    zhName: zhName, zhShort: zhShort, navUrl: navUrl,
+    zhName: zhName, zhShort: zhShort, navUrl: navUrl, playerHref: playerHref,
     zhInjury: function (s) { var Z = zhNames(); return curLang() === 'zh' && Z ? Z.zhInjury(s) : String(s || ''); },
     teamName: teamName, posName: posName, posShort: posShort,
     statusColor: statusColor, statusPill: statusPill, MODULE: MODULE,

@@ -15,6 +15,7 @@
 <title data-i18n="Salary &amp; Contracts — Player Hub">Salary & Contracts — Player Hub</title>
 <meta name="description" data-i18n-content="League-wide annual salary board from ESPN roster data, ranked and compared. Compiled from public reporting." content="League-wide annual salary board from ESPN roster data, ranked and compared. Compiled from public reporting.">
 <link rel="stylesheet" href="assets/css/style.css">
+<script defer src="assets/js/ga4.js"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/contracts.html">
 <link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/contracts.html">
 <link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/contracts.html?lang=zh">
@@ -213,7 +214,7 @@
     var body = slice.map(function (r, i) {
       var detail = profiles.find(function (p) { return String(p.name).toLowerCase() === String(r.name).toLowerCase(); });
       var nameHtml = U.esc(U.pname(r));
-      if (detail) nameHtml = '<a class="dt-link" href="' + U.esc(U.navUrl('player.html?id=' + detail.id)) + '">' + nameHtml + '</a>';
+      if (detail) nameHtml = '<a class="dt-link" href="' + U.esc(U.navUrl(U.playerHref(detail.id))) + '">' + nameHtml + '</a>';
       return '<tr><td class="num">'+rankLabel(r)+'</td><td class="strong">'+nameHtml+'</td>' +
         '<td>'+U.esc(U.teamName(r.team))+'</td><td>'+U.esc(U.posName(r.position))+'</td>' +
         '<td class="num accent">'+U.fmtMoney(r.salary)+'</td><td>'+U.statusPill(r.status)+'</td>' +

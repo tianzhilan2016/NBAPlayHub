@@ -45,6 +45,9 @@ on:
     paths-ignore:
       - 'assets/data/data.json'
       - 'assets/data/snapshot.js'
+      # Bot-generated player pages must not re-trigger a data refresh.
+      - 'players/**'
+      - 'sitemap.xml'
 
 permissions:
   contents: write            # needed to commit the refreshed data.json
@@ -71,15 +74,20 @@ jobs:
           NBA_SEASON: '2026'
         run: node scripts/update-data.mjs
 
+      # Regenerate the path-style, prerendered player pages from the fresh
+      # snapshot so their baked core data + structured data stay in sync.
+      - name: Build player pages
+        run: node scripts/build-player-pages.mjs
+
       - name: Commit if changed
         run: |
           git config user.name  "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          if [ -n "$(git status --porcelain assets/data/data.json assets/data/snapshot.js)" ]; then
-            git add assets/data/data.json assets/data/snapshot.js
-            git commit -m "chore(data): refresh NBA snapshot $(date -u +%Y-%m-%d)"
+          if [ -n "$(git status --porcelain assets/data/data.json assets/data/snapshot.js players sitemap.xml)" ]; then
+            git add assets/data/data.json assets/data/snapshot.js players sitemap.xml
+            git commit -m "chore(data): refresh NBA snapshot + player pages $(date -u +%Y-%m-%d)"
             git push
-            echo "Committed updated data.json."
+            echo "Committed updated data.json and player pages."
           else
             echo "No data change; nothing to commit."
           fi

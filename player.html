@@ -15,6 +15,7 @@
 <title data-i18n="Player Profile — Player Hub">Player Profile — Player Hub</title>
 <meta name="description" data-i18n-content="A complete player profile: career stats, contracts, injuries and transactions in one connected view. Curated sample data." content="A complete player profile: career stats, contracts, injuries and transactions in one connected view. Curated sample data.">
 <link rel="stylesheet" href="assets/css/style.css">
+<script defer src="assets/js/ga4.js"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/player.html">
 <link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/player.html">
 <link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/player.html?lang=zh">
@@ -81,6 +82,7 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
+<script src="assets/js/seo.js"></script>
 <script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
 <script src="assets/js/share.js"></script>
 <script>
@@ -88,6 +90,15 @@
   var U = window.UI;
   var I = U.I;
   var id = U.getQuery('id') || 'anthony-edwards';
+
+  // Legacy URL migration: /player.html?id=<slug> -> /players/<slug>/.
+  // Generated path pages have no ?id= and fail the guard, so they never
+  // redirect. file:// previews keep the legacy page working locally.
+  if (U.getQuery('id') && window.SEO && location.protocol !== 'file:') {
+    var lang = U.curLang() === 'zh' ? 'zh' : 'en';
+    location.replace(window.SEO.playerPath(id) + '?lang=' + lang);
+    return;
+  }
 
   function panelHead(num, label, iconName, color, right) {
     return '<div class="module-panel-head"><div class="module-panel-title" style="--module-color:' + color + '">' +
@@ -116,6 +127,29 @@
     var allPlayers = await window.DataService.getPlayers();
     var careerSalaries = await window.DataService.getCareerSalaries(id);
     var meta = await window.DataService.getMeta();
+
+    /* ---- Dynamic SEO: unique canonical + structured data per player ----
+       The static <head> ships a generic player.html canonical for crawlers
+       that never run JS. Once data is loaded we replace it with this
+       player's own /players/<slug>/ URL and inject a Person / SportsTeam /
+       SportsEvent / FAQPage / BreadcrumbList graph. */
+    if (window.SEO) {
+      var statusText = player.currentInjuryStatus
+        ? (U.curLang() === 'zh' ? I(player.currentInjuryStatus) : String(player.currentInjuryStatus).replace(/_/g, ' '))
+        : (U.curLang() === 'zh' ? '健康' : 'Healthy');
+      window.SEO.applyPlayerSeo(player, {
+        lang: U.curLang() === 'zh' ? 'zh' : 'en',
+        data: window.MOCK_DATA || {},
+        statusText: statusText,
+        title: U.pname(player) + ' — ' + I('Player Hub'),
+        description: U.pname(player) + ' · ' + U.teamName(player.team) + ' · ' +
+          player.careerAvg.ppg.toFixed(1) + ' PPG. ' +
+          (U.curLang() === 'zh'
+            ? '伤病、合同、交易与赛季数据，独立汇编，非 NBA 官方数据。'
+            : 'Injuries, contracts, transactions and season stats. Independent compiled data, not official NBA data.'),
+        lastUpdated: meta && meta.lastUpdated
+      });
+    }
 
     var ct = contracts[0] || null;
     var inj = injuries[0] || null;
@@ -155,7 +189,7 @@
       bodyPart: inj ? I(inj.bodyPart) : '—',
       expectedReturn: inj ? U.fmtDate(inj.expectedReturn) : '—',
       updated: U.fmtDate(meta && meta.lastUpdated),
-      url: window.Share.pageUrl('player.html?id=' + encodeURIComponent(player.id) + '&lang=' + (U.curLang() === 'zh' ? 'zh' : 'en'))
+      url: (window.SEO ? window.SEO.playerUrl(player.id) : window.Share.pageUrl('player.html?id=' + encodeURIComponent(player.id))) + '?lang=' + (U.curLang() === 'zh' ? 'zh' : 'en')
     });
 
     html += '<div class="notice cyan reveal" style="margin-bottom:8px">' + U.icon('info',16) + '<span>' + I('Drafted') + ' <b>' + player.draftYear + '</b> · ' + U.esc(U.fmtDraft(player.draftPick)) + ' · ' + I('Born') + ' ' + U.fmtDate(player.birthDate) + '. ' + I('Compiled from public reports, not live.') + '</span></div>';
@@ -333,7 +367,7 @@
     var similar = allPlayers.filter(function (p) { return p.id !== player.id && (p.position === player.position || p.draftYear === player.draftYear); }).slice(0,3);
     if (similar.length) {
       html += '<section class="module-panel reveal"><div class="section-head"><div><div class="eyebrow">' + I('Related') + '</div><h2 style="font-size:22px;margin-top:8px">' + I('Similar profiles') + '</h2></div></div><div class="grid-3">' +
-        similar.map(function (p) { return '<a href="player.html?id=' + p.id + '" class="card"><div class="pc-head"><div class="pc-avatar">' + U.esc(U.initials(p.name)) + '</div>' + U.statusPill(p.currentInjuryStatus) + '</div><div class="pc-name" style="margin-top:14px">' + U.esc(U.pname(p)) + '</div><div class="pc-team">' + U.esc(U.teamName(p.team)) + ' · ' + U.esc(U.posName(p.position)) + ' · ' + I('Drafted') + ' ' + p.draftYear + '</div><div class="pc-foot"><span class="pc-salary">' + p.careerAvg.ppg.toFixed(1) + ' ' + I('PPG career') + '</span><span class="pc-view">' + I('View') + ' ' + U.icon('arrowRight',13) + '</span></div></a>'; }).join('') +
+        similar.map(function (p) { return '<a href="' + (window.SEO ? window.SEO.playerPath(p.id) : 'player.html?id=' + p.id) + '" class="card"><div class="pc-head"><div class="pc-avatar">' + U.esc(U.initials(p.name)) + '</div>' + U.statusPill(p.currentInjuryStatus) + '</div><div class="pc-name" style="margin-top:14px">' + U.esc(U.pname(p)) + '</div><div class="pc-team">' + U.esc(U.teamName(p.team)) + ' · ' + U.esc(U.posName(p.position)) + ' · ' + I('Drafted') + ' ' + p.draftYear + '</div><div class="pc-foot"><span class="pc-salary">' + p.careerAvg.ppg.toFixed(1) + ' ' + I('PPG career') + '</span><span class="pc-view">' + I('View') + ' ' + U.icon('arrowRight',13) + '</span></div></a>'; }).join('') +
         '</div></section>';
     }
 
