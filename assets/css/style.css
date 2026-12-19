@@ -1572,9 +1572,13 @@ body.share-open { overflow: hidden; }
       business that otherwise turns position:fixed into position:absolute. */
 #bottom-tabs { display: none; }
 #bottom-tabs .bottom-nav {
-  position: fixed;
-  top: auto;
-  left: 0; right: 0; bottom: 0;
+  position: fixed !important;
+  top: auto !important;
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  transform: none !important;
+  -webkit-transform: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
   /* Above sticky table headers / hero nodes (<=99), below modals (>=110). */
   z-index: 105;
   height: calc(var(--tabbar-h) + var(--safe-b));
@@ -1615,7 +1619,19 @@ body.share-open { overflow: hidden; }
    landscape phones and unfolded foldables — even when the viewport is wider
    than 760px, so the five destinations are always reachable. */
 @media (max-width: 760px), (pointer: coarse) {
-  #bottom-tabs { display: block; }
+  /* The host itself is the fixed layer so no scrolling ancestor can carry the
+     bar away; the inner nav repeats the pin with !important for engines that
+     detach a fixed child of a fixed parent mid-scroll. */
+  #bottom-tabs {
+    display: block;
+    position: fixed !important;
+    left: 0; right: 0; bottom: 0;
+    z-index: 105;
+    transform: none !important;
+    -webkit-transform: none !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
   body { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 8px); }
   /* Keep floating chrome above the thumb zone */
   .share-toast { bottom: calc(var(--tabbar-h) + var(--safe-b) + 16px); }
@@ -1705,6 +1721,9 @@ body.share-open { overflow: hidden; }
 
 /* ---------- Compact grids / charts on narrow phones ---------- */
 @media (max-width: 420px) {
+  .nav-inner { gap: 8px; }
+  .nav-back { padding: 0 8px; height: 32px; }
+  .nav-back span { display: none; }
   h1 { font-size: 34px; }
   .hero { padding-top: 36px; }
   .sphere-wrap { min-height: 260px; }

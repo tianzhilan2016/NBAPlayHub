@@ -293,7 +293,7 @@
           '<td><span class="pill soft">' + U.esc(typeLabel(t.type)) + '</span></td><td>' + U.esc(t.fromTeam ? U.teamName(t.fromTeam) : '—') + '</td><td class="strong">' + U.esc(U.teamName(t.toTeam)) + '</td>' +
           '<td>' + U.esc(t.season) + '</td><td style="white-space:normal;min-width:260px">' + U.esc(noteOf(t)) + '</td></tr>';
       }).join('');
-      document.getElementById('view-root').innerHTML = '<div class="table-wrap reveal"><div class="table-scroll"><table class="data-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div><div class="tbl-foot"><span>' + list.length + ' ' + I('records') + '</span><span>' + I('Click column headers to sort') + '</span></div></div>';
+      document.getElementById('view-root').innerHTML = '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div><div class="tbl-foot"><span>' + list.length + ' ' + I('records') + '</span><span>' + I('Click column headers to sort') + '</span></div></div>';
     }
     U.observeElements(document.querySelectorAll('#view-root .reveal'));
     U.initTableSort();

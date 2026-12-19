@@ -342,11 +342,20 @@
   // about / methodology / disclaimer / privacy / cookies / contact) is a
   // second-level page and gets a back button in the top-left of the nav.
   var TOP_LEVEL = ['index.html', 'players.html', 'injuries.html', 'transactions.html', 'contracts.html', 'stats.html', 'compare.html', ''];
+  function isMobileViewport() {
+    return !!(global.matchMedia && global.matchMedia('(max-width: 760px), (pointer: coarse)').matches);
+  }
   function isSubPage() {
     var path = location.pathname || '';
     if (/\/players\/[^/]+\/?$/.test(path)) return true;
     var page = path.split('/').pop() || 'index.html';
     return TOP_LEVEL.indexOf(page) === -1;
+  }
+  // Full app feel on phones: EVERY page gets a top-left back button (including
+  // the five bottom-tab destinations and Home), so navigation never depends on
+  // the browser's back gesture. Desktop keeps the back button on sub-pages only.
+  function showBackButton() {
+    return isMobileViewport() || isSubPage();
   }
 
   function renderShell() {
@@ -356,7 +365,7 @@
     if (navEl) {
       navEl.innerHTML =
         '<nav class="nav" id="topnav"><div class="nav-inner">' +
-          (isSubPage() ? '<button class="nav-back" id="nav-back" aria-label="' + I('Back') + '">' + icon('arrowLeft', 18) + '<span>' + I('Back') + '</span></button>' : '') +
+          (showBackButton() ? '<button class="nav-back" id="nav-back" aria-label="' + I('Back') + '">' + icon('arrowLeft', 18) + '<span data-i18n="Back">' + I('Back') + '</span></button>' : '') +
           '<a href="index.html" class="brand">' + brandMark() +
             '<span class="brand-name">PLAYER<span>HUB</span></span><span class="brand-tag">BETA</span></a>' +
           '<div class="nav-links">' +
@@ -502,15 +511,22 @@
           nav = host.querySelector('.bottom-nav');
         }
         if (!nav) return;
-        // (b) Detached bar — force it back to the layout viewport bottom.
-        // Fixed bars align to innerHeight (not visualViewport, which shifts
-        // with the URL bar), so compare against innerHeight to avoid churn.
-        var r = nav.getBoundingClientRect();
-        var drift = Math.abs(r.bottom - window.innerHeight);
-        if (drift > 8) {
-          nav.style.setProperty('bottom', '0px', 'important');
-          nav.style.setProperty('position', 'fixed', 'important');
-          nav.style.setProperty('transform', 'none', 'important');
+        // (b) Unconditionally re-pin on every rAF during scroll/touch. Mobile
+        // browsers can visually hide or shift a fixed compositing layer without
+        // a stable bounding rect (especially on long player profiles), so a
+        // drift-only check misses it. Re-asserting the same values is cheap and
+        // idempotent, and guarantees the bar never detaches or disappears.
+        nav.style.setProperty('bottom', '0px', 'important');
+        nav.style.setProperty('position', 'fixed', 'important');
+        nav.style.setProperty('transform', 'none', 'important');
+        nav.style.setProperty('visibility', 'visible', 'important');
+        nav.style.setProperty('opacity', '1', 'important');
+        var hostStyle = host.style;
+        if (hostStyle.position !== 'fixed' || hostStyle.bottom !== '0px') {
+          hostStyle.setProperty('position', 'fixed', 'important');
+          hostStyle.setProperty('bottom', '0px', 'important');
+          hostStyle.setProperty('visibility', 'visible', 'important');
+          hostStyle.setProperty('opacity', '1', 'important');
         }
       };
       var queuePin = function () {
@@ -520,8 +536,12 @@
       };
       window.addEventListener('scroll', queuePin, { passive: true });
       window.addEventListener('touchmove', queuePin, { passive: true });
+      window.addEventListener('touchstart', queuePin, { passive: true });
       window.addEventListener('resize', pinBar, { passive: true });
-      if (global.visualViewport) global.visualViewport.addEventListener('resize', pinBar);
+      if (global.visualViewport) {
+        global.visualViewport.addEventListener('resize', pinBar);
+        global.visualViewport.addEventListener('scroll', queuePin);
+      }
       // Run once at startup so any damage from earlier scripts is repaired.
       global.requestAnimationFrame(pinBar);
     }
@@ -612,7 +632,7 @@
         }, reduce ? 0 : delay);
         observer.unobserve(el);
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0, rootMargin: '0px' });
 
     $$('.reveal, .draw-path, .count-up, .bar-fill').forEach(function (el) { observer.observe(el); });
 
