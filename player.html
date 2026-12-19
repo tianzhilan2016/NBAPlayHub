@@ -141,7 +141,9 @@
         lang: U.curLang() === 'zh' ? 'zh' : 'en',
         data: window.MOCK_DATA || {},
         statusText: statusText,
-        title: U.pname(player) + ' — ' + I('Player Hub'),
+        title: U.pname(player) + ' — ' + (U.curLang() === 'zh'
+          ? 'NBA 数据、伤病与合同 | Player Hub'
+          : 'NBA Stats, Injury & Contract | Player Hub'),
         description: U.pname(player) + ' · ' + U.teamName(player.team) + ' · ' +
           player.careerAvg.ppg.toFixed(1) + ' PPG. ' +
           (U.curLang() === 'zh'
@@ -373,6 +375,9 @@
 
     document.getElementById('player-root').innerHTML = html;
     U.observeElements(document.querySelectorAll('#player-root .reveal'));
+    if (window.PlayerHubGA && window.PlayerHubGA.playerView) {
+      window.PlayerHubGA.playerView(player.name, player.id);
+    }
     document.querySelectorAll('table.data-table').forEach(function (t) {
       U.$$('thead th', t).forEach(function (th, idx) {
         if (th.classList.contains('no-sort')) return;

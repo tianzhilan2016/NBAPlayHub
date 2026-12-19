@@ -156,12 +156,12 @@ function renderPrerender(d, p, allPlayers) {
       cols.map((c, i) => '<th class="' + (i < 2 ? 'no-sort' : 'num') + '"><span class="th-lbl">' + esc(c) + '</span></th>').join('') +
       '</tr></thead><tbody>' +
       seasons.slice().reverse().map((s) =>
-        '<tr><td class="strong">' + esc(s.season) + '</td><td>' + esc(SEO.teamFull(s.team)) + '</td>' +
-        '<td class="num">' + s.gp + '</td><td class="num">' + s.gs + '</td><td class="num">' + (s.mpg || 0).toFixed(1) + '</td>' +
-        '<td class="num accent">' + (s.ppg || 0).toFixed(1) + '</td><td class="num">' + (s.rpg || 0).toFixed(1) + '</td>' +
-        '<td class="num">' + (s.apg || 0).toFixed(1) + '</td><td class="num">' + (s.spg || 0).toFixed(1) + '</td>' +
-        '<td class="num">' + (s.bpg || 0).toFixed(1) + '</td><td class="num">' + fmtPct(s.ftPct) + '</td>' +
-        '<td class="num">' + fmtPct(s.tsPct) + '</td></tr>').join('') +
+        '<tr><td class="strong" data-label="Season">' + esc(s.season) + '</td><td data-label="Team">' + esc(SEO.teamFull(s.team)) + '</td>' +
+        '<td class="num" data-label="GP">' + s.gp + '</td><td class="num" data-label="GS">' + s.gs + '</td><td class="num" data-label="MPG">' + (s.mpg || 0).toFixed(1) + '</td>' +
+        '<td class="num accent" data-label="PPG">' + (s.ppg || 0).toFixed(1) + '</td><td class="num" data-label="RPG">' + (s.rpg || 0).toFixed(1) + '</td>' +
+        '<td class="num" data-label="APG">' + (s.apg || 0).toFixed(1) + '</td><td class="num" data-label="SPG">' + (s.spg || 0).toFixed(1) + '</td>' +
+        '<td class="num" data-label="BPG">' + (s.bpg || 0).toFixed(1) + '</td><td class="num" data-label="FT%">' + fmtPct(s.ftPct) + '</td>' +
+        '<td class="num" data-label="TS%">' + fmtPct(s.tsPct) + '</td></tr>').join('') +
       '</tbody></table></div></div>';
   }
   h += '</section>';
@@ -178,8 +178,8 @@ function renderPrerender(d, p, allPlayers) {
     h += '<div class="table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr>' +
       '<th class="no-sort">Season</th><th class="no-sort">Team</th><th class="num">Salary</th><th class="no-sort">Option</th>' +
       '</tr></thead><tbody>' +
-      (ct.years || []).map((y) => '<tr><td class="strong">' + esc(y.season) + '</td><td>' + esc(SEO.teamFull(ct.team)) + '</td>' +
-        '<td class="num">' + money(y.salary) + '</td><td>' + (y.option ? esc(y.option) : '—') + '</td></tr>').join('') +
+      (ct.years || []).map((y) => '<tr><td class="strong" data-label="Season">' + esc(y.season) + '</td><td data-label="Team">' + esc(SEO.teamFull(ct.team)) + '</td>' +
+        '<td class="num" data-label="Salary">' + money(y.salary) + '</td><td data-label="Option">' + (y.option ? esc(y.option) : '—') + '</td></tr>').join('') +
       '</tbody></table></div></div>';
   } else {
     h += '<div class="card">No contract record in the sample dataset.</div>';
@@ -266,7 +266,7 @@ function renderPrerender(d, p, allPlayers) {
 function buildPage(template, d, p, allPlayers) {
   const id = p.id;
   const url = SEO.playerUrl(id);
-  const title = displayName(p, 'en') + ' — Player Hub';
+  const title = displayName(p, 'en') + ' — NBA Stats, Injury & Contract | Player Hub';
   const pos = SEO.positionFull(p.position);
   const team = SEO.teamFull(p.team);
   const ca = p.careerAvg || {};

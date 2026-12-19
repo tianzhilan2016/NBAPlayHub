@@ -87,17 +87,26 @@
     var root = document.getElementById('info-root');
     if (!root) return;
     document.title = I(page.title) + ' — ' + I('Player Hub');
+    // The static HTML already ships the full H1 + body (crawlable without JS).
+    // When present, only re-apply i18n + snapshot-date normalization instead of
+    // wiping the DOM and rebuilding it from scratch.
+    if (root.querySelector('h1')) {
+      if (global.I18N && global.I18N.apply) global.I18N.apply(root);
+      return;
+    }
     root.innerHTML =
       '<div class="reveal" style="max-width:820px">' +
-        '<h1 style="margin-top:14px;font-size:clamp(32px,4vw,50px)">' + I(page.title) + '</h1>' +
-        '<p class="text-secondary" style="margin-top:18px;font-size:16px;line-height:1.7">' + I(page.intro) + '</p>' +
+        '<h1 style="margin-top:14px;font-size:clamp(32px,4vw,50px)" data-i18n="' + page.title.replace(/"/g,'&quot;') + '">' + I(page.title) + '</h1>' +
+        '<p class="text-secondary" style="margin-top:18px;font-size:16px;line-height:1.7" data-i18n="' + page.intro.replace(/"/g,'&quot;') + '">' + I(page.intro) + '</p>' +
       '</div>' +
       '<div style="max-width:820px;margin-top:48px">' +
         page.body.map(function (b, i) {
           return '<section class="card reveal" data-delay="' + Math.min(i,8)*40 + '" style="margin-bottom:16px">' +
             '<div class="eyebrow" style="font-size:10px">' + String(i+1).padStart(2,'0') + '</div>' +
-            '<h3 style="margin-top:12px;font-size:18px">' + I(b.h) + '</h3>' +
-            '<p class="text-secondary" style="margin-top:10px;font-size:14px;line-height:1.75">' + I(b.p) + '</p></section>';
+            '<h2 style="margin-top:12px;font-size:18px" data-i18n="' + b.h.replace(/"/g,'&quot;') + '">' + I(b.h) + '</h2>' +
+            (/<a\b/.test(b.p)
+              ? '<p class="text-secondary" style="margin-top:10px;font-size:14px;line-height:1.75">' + b.p + '</p>'
+              : '<p class="text-secondary" style="margin-top:10px;font-size:14px;line-height:1.75" data-i18n="' + b.p.replace(/"/g,'&quot;') + '">' + I(b.p) + '</p>') + '</section>';
         }).join('') +
       '</div>' +
       '<div class="notice cyan reveal" style="max-width:820px;margin-top:24px">' + global.UI.icon('info',16) +

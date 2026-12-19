@@ -151,7 +151,7 @@
       isLeague = true;
       rows = league.map(normalizeLeague);
       var footer = document.getElementById('page-footnote');
-      if (footer) footer.textContent = I('League-wide injury board') + ' · ' + I('Source') + ': ESPN · ' + I('Updated') + ': ' + U.fmtDate(meta && meta.lastUpdated) + ' · ' + I('Injury information does not constitute medical advice.');
+      if (footer) footer.textContent = I('League-wide injury board') + ' · ' + I('Source') + ': ESPN · ' + I('Updated') + ': ' + U.fmtDate(meta && meta.lastUpdated) + ' UTC · ' + I('Injury information does not constitute medical advice.');
     } else {
       var seedInj = await DS.getInjuries();
       isLeague = false;

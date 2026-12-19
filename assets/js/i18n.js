@@ -117,8 +117,10 @@
     'Switch to dark theme': '切换到深色模式',
     'A structured data terminal for NBA players. Injuries, transactions, contracts and career production — connected in one profile.': '面向 NBA 球员的结构化数据终端。伤病、转会、合同与生涯产出——在一份档案中联动呈现。',
     'INDEPENDENT DATA PROJECT': '独立数据项目',
-    'COMPILED FROM PUBLIC REPORTS · UPDATED 2026-12-12 · NOT LIVE': '公开报道汇编 · 更新于 2026-12-12 · 非实时',
+    'COMPILED FROM PUBLIC REPORTS · UPDATED 2026-12-12 UTC · NOT LIVE': '公开报道汇编 · 更新于 2026-12-12 UTC · 非实时',
     'COMPILED FROM PUBLIC REPORTS · NOT LIVE': '公开报道汇编 · 非实时',
+    'Analytics: On': '统计：开启',
+    'Analytics: Off': '统计：关闭',
 
     /* ---------- fixed disclaimer ---------- */
     '"All data on this site is provided for informational purposes only and is compiled from public sources. Injury, transaction, contract and statistical information may be delayed, incomplete or inaccurate. Contract figures are not official documents. Nothing on this site constitutes medical, financial, betting, or professional advice. This site is not affiliated with, endorsed by, or sponsored by the NBA, any team, or any player."': '“本站所有数据仅供参考，整理自公开来源。伤病、转会、合同及统计信息可能存在延迟、缺失或不准确之处。合同金额并非官方文件。本站内容不构成医疗、财务、投注或专业建议。本站与 NBA、任何球队或任何球员均无关联，亦未获其认可或赞助。”',

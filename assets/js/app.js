@@ -60,7 +60,7 @@
   }
   function dataDateFootnote() {
     return showDataDate()
-      ? I('COMPILED FROM PUBLIC REPORTS · UPDATED 2026-12-12 · NOT LIVE')
+      ? I('COMPILED FROM PUBLIC REPORTS · UPDATED 2026-12-12 UTC · NOT LIVE')
       : I('COMPILED FROM PUBLIC REPORTS · NOT LIVE');
   }
 
@@ -416,7 +416,9 @@
             I('"All data on this site is provided for informational purposes only and is compiled from public sources. Injury, transaction, contract and statistical information may be delayed, incomplete or inaccurate. Contract figures are not official documents. Nothing on this site constitutes medical, financial, betting, or professional advice. This site is not affiliated with, endorsed by, or sponsored by the NBA, any team, or any player."') +
           '</div>' +
           '<div class="footer-bottom"><span>© 2026 PLAYER HUB · ' + I('INDEPENDENT DATA PROJECT') + '</span>' +
-            '<span class="status-live"><i></i> <span id="footer-data-status">' + dataDateFootnote() + '</span></span></div>' +
+            '<span class="status-live"><i></i> <span id="footer-data-status">' + dataDateFootnote() + '</span></span>' +
+            '<button type="button" id="analytics-opt-toggle" class="footer-opt" aria-pressed="false" title="' + I('Analytics: On') + '">' +
+              '<span id="analytics-opt-label">' + I('Analytics: On') + '</span></button></div>' +
         '</div></footer>';
     }
 
@@ -1157,6 +1159,7 @@
 
   function boot() {
     renderShell();
+    if (global.PlayerHubGA && global.PlayerHubGA.syncToggle) global.PlayerHubGA.syncToggle();
     initTheme();
     initNav();
     initMotion();

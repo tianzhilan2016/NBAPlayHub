@@ -145,7 +145,7 @@
       },
       {
         '@type': 'WebPage', '@id': pageId, 'url': url,
-        'name': displayName + ' — Player Hub',
+        'name': displayName + ' — ' + (zh ? 'NBA 数据、伤病与合同 | Player Hub' : 'NBA Stats, Injury & Contract | Player Hub'),
         'description': desc,
         'inLanguage': zh ? 'zh-CN' : 'en',
         'isPartOf': { '@id': websiteId },
