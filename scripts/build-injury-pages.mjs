@@ -163,6 +163,8 @@ function zhBodyPart(part) {
 }
 
 /* ----------------------------- shell ----------------------------- */
+const ASSET_VER = '20261223c';
+
 function head(cfg) {
   const { title, desc, canonical, base, graph, titleZh, descZh } = cfg;
   const baseTag = base ? '<base href="' + base + '">' + '\n' : '';
@@ -184,7 +186,7 @@ ${baseTag}<meta charset="UTF-8">
 <meta name="i18n-title-zh" content="${esc(titleZh || '')}">
 <meta name="i18n-desc-zh" content="${esc(descZh || '')}">
 <link rel="stylesheet" href="assets/css/style.css">
-<script defer src="assets/js/ga4.js"></script>
+<script defer src="assets/js/ga4.js?v=20261223c"></script>
 <link rel="canonical" href="${esc(canonical)}">
 <link rel="alternate" hreflang="en" href="${esc(canonical)}">
 <link rel="alternate" hreflang="zh-CN" href="${esc(canonical)}?lang=zh">
@@ -214,10 +216,10 @@ ${SEO.jsonLdScript(graph)}
 function foot(shareJs) {
   return `</div></main>
 <div id="site-footer"></div>
-<script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
-<script src="assets/js/api.js"></script>
-<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script>
-<script src="assets/js/share.js"></script>
+<script src="assets/js/i18n.js?v=20261223c"></script><script src="assets/js/data.js?v=20261223c"></script>
+<script src="assets/js/api.js?v=20261223c"></script>
+<script src="assets/js/zh-names.js?v=20261223c"></script><script src="assets/js/app.js?v=20261223c"></script>
+<script src="assets/js/share.js?v=20261223c"></script>
 <script>
 (function () {
   if (window.Share) window.Share.setContext(${shareJs});
@@ -339,7 +341,7 @@ function buildTeamPage(t) {
     '。本页汇总 ' + t.zh + ' 全部伤员的当前状态、伤病部位、报告时间与预计复出，并随数据快照每日自动更新。';
 
   const tableBody = rows.map((r) =>
-    '<tr><td class="strong">' + esc(r.name) + '</td><td>' + pill(r.status) + '</td><td>' + esc(r.bodyPart || '—') +
+    '<tr><td class="strong">' + bi(r.name, ZH_NAMES ? (ZH_NAMES.toZh(r.name) || r.name) : r.name) + '</td><td>' + pill(r.status) + '</td><td>' + bi(r.bodyPart || '—', ZH_NAMES ? (ZH_NAMES.zhInjury(r.bodyPart) || r.bodyPart || '—') : (r.bodyPart || '—')) +
     '</td><td data-val="' + esc(r.reportedAt) + '">' + dateBi(r.reportedAt) + '</td><td>' + dateBi(r.expectedReturn) + '</td></tr>'
   ).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text-tertiary)">' + bi('No players currently listed as injured.', '当前暂无列入伤病名单的球员。') + '</td></tr>';
 
@@ -417,6 +419,7 @@ function buildPlayerPage(p, forcedRow) {
   const teamZhName = teamCode ? teamZh(teamCode) : '';
   const status = r ? r.status : 'HEALTHY';
   const part = r ? (r.bodyPart || 'Injury') : 'No active designation';
+  const partZh = r ? (ZH_NAMES ? (ZH_NAMES.zhInjury(r.bodyPart) || r.bodyPart) : r.bodyPart) : '无伤病记录';
   const reported = r ? r.reportedAt : '';
   const expected = r ? r.expectedReturn : '';
   const title = display + ' Injury Status — ' + teamEn + ', Expected Return & Updates | Player Hub';
@@ -425,7 +428,7 @@ function buildPlayerPage(p, forcedRow) {
     (r ? ' with ' + part + '. Reported ' + fmtDate(reported) + ', expected return ' + fmtDate(expected) : '.') +
     ' Independent compiled data, not official NBA data.';
   const descZh = teamZhName + '的 ' + p.zh + '（' + display + '）当前伤病状态为「' + statusLabelZh(status) + '」' +
-    (r ? '，伤病部位：' + part + '，报告时间 ' + fmtDateZh(reported) + '，预计复出 ' + fmtDateZh(expected) : '') +
+    (r ? '，伤病部位：' + partZh + '，报告时间 ' + fmtDateZh(reported) + '，预计复出 ' + fmtDateZh(expected) : '') +
     '。独立汇编数据，非 NBA 官方数据。';
 
   const proseEn = r
@@ -437,14 +440,14 @@ function buildPlayerPage(p, forcedRow) {
       '. This page is refreshed automatically when the underlying public injury snapshot changes. Compiled data, not official NBA data.');
   const proseZh = r
     ? ('截至 ' + UPDATED_ZH + '，' + teamZhName + ' 的 ' + p.zh + '（' + display + '）伤病状态为「' + statusLabelZh(status) +
-      '」，伤病部位：' + part + '，报告时间 ' + fmtDateZh(reported) + '，预计复出 ' + fmtDateZh(expected) +
+      '」，伤病部位：' + partZh + '，报告时间 ' + fmtDateZh(reported) + '，预计复出 ' + fmtDateZh(expected) +
       '。本页数据来自公开报道汇编，每日自动更新，非球队官方通告，也不构成医疗建议。')
     : ('截至 ' + UPDATED_ZH + '，' + p.zh + ' 目前未出现在 Player Hub 追踪的伤病名单中。数据随公开伤病快照自动更新，非 NBA 官方数据。');
 
   const faqs = r ? [
     { q: ['What is ' + display + "'s current injury status?", p.zh + '当前的伤病状态是什么？'],
       a: [display + ' is listed as ' + statusLabel(status) + ' (' + part + ') as of ' + UPDATED_EN + '.',
-          '截至 ' + UPDATED_ZH + '，' + p.zh + '的状态为「' + statusLabelZh(status) + '」（' + part + '）。'] },
+          '截至 ' + UPDATED_ZH + '，' + p.zh + '的状态为「' + statusLabelZh(status) + '」（' + partZh + '）。'] },
     { q: ['When is ' + display + ' expected to return?', p.zh + '预计什么时候复出？'],
       a: ['The expected return listed in the public snapshot is ' + fmtDate(expected) + '. Dates can change as teams update designations.',
           '公开快照中列出的预计复出日期为 ' + fmtDateZh(expected) + '。球队更新状态后日期可能变化。'] },
@@ -498,7 +501,7 @@ function buildPlayerPage(p, forcedRow) {
     '<div><div class="kpi-label">' + bi('Player', '球员') + '</div><div style="font-size:15px;font-weight:700;margin-top:6px">' + esc(display) + ' · ' + esc(p.zh) + '</div></div>' +
     '<div><div class="kpi-label">' + bi('Team', '球队') + '</div><div style="font-size:15px;font-weight:700;margin-top:6px">' + esc(teamEn) + ' · ' + esc(teamZhName) + '</div></div>' +
     '<div><div class="kpi-label">' + bi('Status', '状态') + '</div><div style="margin-top:6px">' + pill(status) + '</div></div>' +
-    '<div><div class="kpi-label">' + bi('Body part', '伤病部位') + '</div><div style="font-size:15px;font-weight:700;margin-top:6px">' + esc(part) + '</div></div>' +
+    '<div><div class="kpi-label">' + bi('Body part', '伤病部位') + '</div><div style="font-size:15px;font-weight:700;margin-top:6px">' + bi(part, partZh) + '</div></div>' +
     '<div><div class="kpi-label">' + bi('Reported', '报告时间') + '</div><div class="mono" style="font-size:14px;margin-top:6px">' + dateBi(reported) + '</div></div>' +
     '<div><div class="kpi-label">' + bi('Expected return', '预计复出') + '</div><div class="mono" style="font-size:14px;margin-top:6px">' + dateBi(expected) + '</div></div>' +
     '</div>' + (r && r.description ? '<p class="muted-sm" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border-subtle)">' + esc(r.description) + '</p>' : '') + '</div>');
@@ -545,14 +548,14 @@ function buildReport() {
     '。状态与预计复出日期来自最新公开伤病快照，会随球队更新而变化。本站为独立数据项目，仅作信息参考，非 NBA 官方发布或医疗建议。';
 
   const notableBody = notable.map((x) =>
-    '<tr><td class="strong">' + esc(x.r.name) + ' <span class="muted-sm">· ' + esc(x.p.zh) + '</span></td>' +
+    '<tr><td class="strong">' + bi(x.r.name, x.p.zh) + '</td>' +
     '<td>' + bi(SEO.teamFull(x.r.team), teamZh(x.r.team)) + '</td><td>' + pill(x.r.status) + '</td>' +
-    '<td>' + esc(x.r.bodyPart || '—') + '</td><td>' + dateBi(x.r.expectedReturn) + '</td></tr>'
+    '<td>' + bi(x.r.bodyPart || '—', ZH_NAMES ? (ZH_NAMES.zhInjury(x.r.bodyPart) || x.r.bodyPart || '—') : (x.r.bodyPart || '—')) + '</td><td>' + dateBi(x.r.expectedReturn) + '</td></tr>'
   ).join('');
 
   const byTeam = TEAMS.map((t) => ({ t, rows: teamRows(t.codes) })).sort((a, b) => b.rows.length - a.rows.length);
   const teamBody = byTeam.map((x) =>
-    '<tr><td class="strong">' + esc(x.t.en) + ' <span class="muted-sm">· ' + esc(x.t.zh) + '</span></td>' +
+    '<tr><td class="strong">' + bi(x.t.en, x.t.zh) + '</td>' +
     '<td class="num">' + x.rows.length + '</td><td class="num" style="color:var(--accent-rose)">' + x.rows.filter((r) => r.status === 'OUT').length + '</td>' +
     '<td><a class="dt-link" href="injuries/teams/' + x.t.slug + '/">' + bi('View team report →', '查看球队报告 →') + '</a></td></tr>'
   ).join('');
