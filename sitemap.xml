@@ -613,15 +613,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/de-anthony-melton/</loc>
-    <lastmod>2026-12-23</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/de-anthony-melton/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/de-anthony-melton/?lang=zh" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/de-anthony-melton/" />
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/al-horford/</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/al-horford/" />
@@ -631,20 +622,29 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/draymond-green/</loc>
-    <lastmod>2026-12-23</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/draymond-green/" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/draymond-green/?lang=zh" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/draymond-green/" />
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/stephen-curry/</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/stephen-curry/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/stephen-curry/?lang=zh" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/stephen-curry/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/de-anthony-melton/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/de-anthony-melton/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/de-anthony-melton/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/de-anthony-melton/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tianzhilan2016.github.io/NBAPlayHub/players/draymond-green/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/players/draymond-green/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/players/draymond-green/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tianzhilan2016.github.io/NBAPlayHub/players/draymond-green/" />
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
