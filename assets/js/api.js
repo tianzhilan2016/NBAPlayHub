@@ -532,6 +532,38 @@
     });
   }
 
+  /* fetch() is not available in every runtime (older embedded webviews, some
+     preview panels and headless DOM implementations). XMLHttpRequest works
+     everywhere, so use it as the fallback instead of dropping straight to the
+     seed and showing an empty board. */
+  function fetchJson(url) {
+    if (typeof global.fetch === 'function') {
+      return global.fetch(url, { cache: 'no-store' }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      });
+    }
+    if (typeof global.XMLHttpRequest === 'function') {
+      return new Promise(function (resolve, reject) {
+        var xhr = new global.XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.setRequestHeader('Accept', 'application/json');
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try { resolve(JSON.parse(xhr.responseText)); }
+            catch (e) { reject(new Error('JSON parse failed')); }
+          } else {
+            reject(new Error('HTTP ' + xhr.status));
+          }
+        };
+        xhr.onerror = function () { reject(new Error('network error')); };
+        xhr.ontimeout = function () { reject(new Error('timeout')); };
+        try { xhr.send(null); } catch (e) { reject(e); }
+      });
+    }
+    return Promise.reject(new Error('no fetch or XHR available'));
+  }
+
   function ensureDataReady() {
     if (_dataReady) return _dataReady;
     if (!API_CONFIG.dataFile || isRemote()) { _dataReady = Promise.resolve(); return _dataReady; }
@@ -543,11 +575,7 @@
     }
 
     var url = API_CONFIG.dataFile + '?v=' + Date.now(); // cache-bust each load
-    _dataReady = fetch(url, { cache: 'no-store' })
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
+    _dataReady = fetchJson(url)
       .then(function (json) {
         return applySnapshot(json, 'data.json');
       })
