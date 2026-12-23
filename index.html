@@ -12,8 +12,8 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="assets/img/og-image.png">
 <link rel="manifest" href="manifest.json">
-<title data-i18n="Player Hub — Every NBA player. One complete data profile.">Player Hub — Every NBA player. One complete data profile.</title>
-<meta name="description" data-i18n-content="A structured data terminal for NBA players: injuries, transactions, contracts and career production in one profile. Sample dataset, not official NBA data." content="A structured data terminal for NBA players: injuries, transactions, contracts and career production in one profile. Sample dataset, not official NBA data.">
+<title data-i18n="NBA Player Stats, Injury Report &amp; Contracts | Player Hub">NBA Player Stats, Injury Report &amp; Contracts | Player Hub</title>
+<meta name="description" data-i18n-content="Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data." content="Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data.">
 <link rel="stylesheet" href="assets/css/style.css">
 <script defer src="assets/js/ga4.js"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/">
@@ -41,8 +41,19 @@
       "@type": "WebPage",
       "@id": "https://tianzhilan2016.github.io/NBAPlayHub/#webpage",
       "url": "https://tianzhilan2016.github.io/NBAPlayHub/",
-      "name": "Player Hub — Every NBA player. One complete data profile.",
-      "description": "A structured data terminal for NBA players: injuries, transactions, contracts and career production in one profile. Sample dataset, not official NBA data.",
+      "name": "NBA Player Stats, Injury Report & Contracts | Player Hub",
+      "description": "Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data.",
+      "inLanguage": "en",
+      "dateModified": "2026-12-19",
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://tianzhilan2016.github.io/NBAPlayHub/assets/img/og-image.png"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Player Hub",
+        "url": "https://tianzhilan2016.github.io/NBAPlayHub/"
+      },
       "isPartOf": {
         "@id": "https://tianzhilan2016.github.io/NBAPlayHub/#website"
       }
@@ -71,8 +82,8 @@
 <meta property="og:site_name" content="Player Hub">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tianzhilan2016.github.io/NBAPlayHub/">
-<meta property="og:title" data-i18n-content="Player Hub — Every NBA player. One complete data profile." content="Player Hub — Every NBA player. One complete data profile.">
-<meta property="og:description" data-i18n-content="A structured data terminal for NBA players: injuries, transactions, contracts and career production in one profile. Sample dataset, not official NBA data." content="A structured data terminal for NBA players: injuries, transactions, contracts and career production in one profile. Sample dataset, not official NBA data.">
+<meta property="og:title" data-i18n-content="NBA Player Stats, Injury Report &amp; Contracts | Player Hub" content="NBA Player Stats, Injury Report &amp; Contracts | Player Hub">
+<meta property="og:description" data-i18n-content="Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data." content="Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data.">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:image" content="https://tianzhilan2016.github.io/NBAPlayHub/assets/img/og-image.png">
@@ -80,8 +91,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Player Hub - NBA Player Data Terminal">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" data-i18n-content="Player Hub — Every NBA player. One complete data profile." content="Player Hub — Every NBA player. One complete data profile.">
-<meta name="twitter:description" data-i18n-content="A structured data terminal for NBA players: injuries, transactions, contracts and career production in one profile. Sample dataset, not official NBA data." content="A structured data terminal for NBA players: injuries, transactions, contracts and career production in one profile. Sample dataset, not official NBA data.">
+<meta name="twitter:title" data-i18n-content="NBA Player Stats, Injury Report &amp; Contracts | Player Hub" content="NBA Player Stats, Injury Report &amp; Contracts | Player Hub">
+<meta name="twitter:description" data-i18n-content="Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data." content="Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data.">
 <meta name="twitter:image" content="https://tianzhilan2016.github.io/NBAPlayHub/assets/img/og-image.png">
 </head>
 <body>
@@ -224,14 +235,28 @@
   </div>
 </div>
 
-<script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
-<script src="assets/js/api.js"></script>
-<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script><script src="assets/js/share.js"></script>
+<script src="assets/js/i18n.js?v=20261223b"></script><script src="assets/js/data.js?v=20261223b"></script>
+<script src="assets/js/api.js?v=20261223b"></script>
+<script src="assets/data/home-player-links.js?v=20261223b"></script>
+<script src="assets/data/player-career-teams.js?v=20261223b"></script>
+<script src="assets/js/zh-names.js?v=20261223b"></script><script src="assets/js/app.js?v=20261223b"></script><script src="assets/js/share.js?v=20261223b"></script>
 <script>
 (function () {
   var U = window.UI;
   var I = U.I;
   var leaguePlayers = []; // full ESPN league roster (not the 10-player curated sample)
+
+  // Static href lookup — mirrors injuries.html's featured-injuries.js cards.
+  // hrefs are pre-generated at build time in home-player-links.js so homepage
+  // player clicks never depend on app.js's runtime playerHref() (which a cached
+  // app.js could resolve to a bare directory URL that fails under file://).
+  var HOME_LINKS = window.__HOME_PLAYER_LINKS__ || {};
+  function pslug(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  function profileHref(idOrName) {
+    return HOME_LINKS[pslug(idOrName)] || null;
+  }
   document.getElementById('hero-arrow').innerHTML = U.icon('arrowRight', 16);
   document.getElementById('hero-arrow2').innerHTML = U.icon('arrowUpRight', 15);
   document.getElementById('all-arrow').innerHTML = U.icon('arrowRight', 14);
@@ -272,7 +297,7 @@
   if (orbit) {
     var nodes = starNames.map(function (s) {
       var a = document.createElement('a');
-      a.href = U.playerHref(s.id);
+      a.href = profileHref(s.id) || ('players/' + pslug(s.id) + '/index.html');
       a.className = 'star-node';
       a.textContent = zhUi ? (s.zh || s.short) : s.short;
       orbit.appendChild(a);
@@ -375,7 +400,7 @@
     document.getElementById('featured-grid').innerHTML = featured.map(function (id, i) {
       var p = players.find(function (x) { return x.id === id; });
       var vals = stats.filter(function (s) { return s.playerId === id; }).map(function (s) { return s.ppg; });
-      return '<a href="' + U.playerHref(p.id) + '" class="card player-card reveal" data-delay="' + (i * 50) + '">' +
+      return '<a href="' + (profileHref(p.id) || ('players/' + pslug(p.id) + '/index.html')) + '" class="card player-card reveal" data-delay="' + (i * 50) + '">' +
         '<div class="pc-head"><div class="pc-avatar">' + U.esc(U.initials(p.name)) + '</div>' + U.statusPill(p.currentInjuryStatus) + '</div>' +
         '<div class="pc-name">' + U.esc(U.pname(p)) + '</div><div class="pc-team">' + U.esc(U.teamName(p.team)) + ' · ' + U.esc(U.posName(p.position)) + '</div>' +
         '<div class="pc-stats"><div class="pc-stat"><b>' + p.careerAvg.ppg.toFixed(1) + '</b><span>' + I('PPG') + '</span></div><div class="pc-stat"><b>' + p.careerAvg.apg.toFixed(1) + '</b><span>' + I('APG') + '</span></div><div class="pc-stat"><b>' + p.careerAvg.rpg.toFixed(1) + '</b><span>' + I('RPG') + '</span></div></div>' +
@@ -421,11 +446,11 @@
       document.getElementById('insight-bars').innerHTML = slice.map(function (x, i) {
         var r = Math.max(0, Math.min(100, x.riskScore));
         var rank = start + i + 1;
-        // ESPN player ids are not curated profile ids — only link rows that
-        // actually have a profile page, keep the rest visually identical.
-        var hasProfile = players.some(function (p) { return p.id === x.playerId; });
-        var tag = hasProfile ? 'a' : 'div';
-        var href = hasProfile ? ' href="' + U.playerHref(x.playerId) + '"' : '';
+        // Link rows that actually have a generated profile page (by player
+        // name slug); keep the rest visually identical.
+        var rowHref = profileHref(x.name);
+        var tag = rowHref ? 'a' : 'div';
+        var href = rowHref ? ' href="' + U.esc(rowHref) + '"' : '';
         return '<' + tag + href + ' class="cr-row">' +
           '<div class="cr-player">' +
             '<span class="cr-rank mono">' + (rank < 10 ? '0' : '') + rank + '</span>' +
@@ -445,7 +470,7 @@
             scoreBar('Risk score', r, true) +
             riskParts(x.riskParts) +
           '</div>' +
-          '<span class="cr-arrow">' + (hasProfile ? U.icon('arrowUpRight', 15) : '') + '</span>' +
+          '<span class="cr-arrow">' + (profileHref ? U.icon('arrowUpRight', 15) : '') + '</span>' +
         '</' + tag + '>';
       }).join('') || U.emptyState(I('No injuries found'), I('Try again later.'));
 
@@ -485,7 +510,14 @@
     players.forEach(function (p) { playerById[p.id] = p; });
     function pLink(p) {
       if (!p) return '—';
-      return '<a href="' + U.playerHref(p.id) + '" class="dt-link">' + U.esc(U.pname(p)) + ' ' + U.icon('arrowUpRight', 11) + '</a>';
+      var href = profileHref(p.name || p.id) || profileHref(p.id);
+      if (!href) return U.esc(U.pname(p));
+      return '<a href="' + U.esc(href) + '" class="dt-link">' + U.esc(U.pname(p)) + ' ' + U.icon('arrowUpRight', 11) + '</a>';
+    }
+    function nameLink(name) {
+      var href = profileHref(name);
+      var label = U.esc(U.pname({ name: name }));
+      return href ? '<a href="' + U.esc(href) + '" class="dt-link">' + label + ' ' + U.icon('arrowUpRight', 11) + '</a>' : label;
     }
     function statCard(value, label) {
       return '<div class="kpi-detail-stat"><b>' + value + '</b><span>' + U.esc(I(label)) + '</span></div>';
@@ -527,7 +559,7 @@
           statCard(U.fmtMoney(paidRoster.reduce(function (s, p) { return s + rosterSalary(p); }, 0) / (paidRoster.length || 1)), 'Avg salary')
         ],
         cols: [
-          { label: 'Player', strong: true, html: true, get: function (r) { return playerById[r.id] ? pLink(r) : U.esc(U.pname(r)); } },
+          { label: 'Player', strong: true, html: true, get: function (r) { return nameLink(r.name); } },
           { label: 'Team', get: function (r) { return U.teamName(r.team); } },
           { label: 'Position', get: function (r) { return U.posName(r.position); } },
           { label: 'Status', html: true, get: function (r) { return U.statusPill(rosterStatus(r)); } },
@@ -550,7 +582,7 @@
           statCard(new Set(leagueInj.map(function (i) { return i.team; })).size, 'Teams affected')
         ],
         cols: [
-          { label: 'Player', strong: true, html: true, get: function (r) { return '<span title="' + U.esc(r.description || '') + '">' + U.esc(U.pname(r)) + '</span>'; } },
+          { label: 'Player', strong: true, html: true, get: function (r) { return '<span title="' + U.esc(r.description || '') + '">' + nameLink(r.name) + '</span>'; } },
           { label: 'Team', get: function (r) { return U.teamName(r.team); } },
           { label: 'Status', html: true, get: function (r) { return U.statusPill(r.status); } },
           { label: 'Body part', get: function (r) { return U.esc(U.zhInjury(r.bodyPart)); } },
@@ -618,7 +650,7 @@
           statCard(U.fmtMoney(leagueSalaries.length ? leagueSalaries[0].salary : 0), 'Highest annual')
         ],
         cols: [
-          { label: 'Player', strong: true, html: true, get: function (r) { return U.esc(U.pname(r)); } },
+          { label: 'Player', strong: true, html: true, get: function (r) { return nameLink(r.name); } },
           { label: 'Team', get: function (r) { return U.teamName(r.team); } },
           { label: 'Position', get: function (r) { return U.posName(r.position); } },
           { label: 'Annual salary', num: true, get: function (r) { return U.fmtMoney(r.salary); } },

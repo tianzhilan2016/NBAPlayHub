@@ -12,8 +12,8 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="assets/img/og-image.png">
 <link rel="manifest" href="manifest.json">
-<title data-i18n="All Players — Player Hub">All Players — Player Hub</title>
-<meta name="description" data-i18n-content="Full NBA player directory across all 30 teams. Search, filter and sort every player by position, team and availability." content="Full NBA player directory across all 30 teams. Search, filter and sort every player by position, team and availability.">
+<title data-i18n="NBA Player Stats &amp; Profiles Directory | Player Hub">NBA Player Stats &amp; Profiles Directory | Player Hub</title>
+<meta name="description" data-i18n-content="Browse NBA player profiles and season stats across all 30 teams. Search, filter and sort players by position, team and availability. Independent, not official NBA data." content="Browse NBA player profiles and season stats across all 30 teams. Search, filter and sort players by position, team and availability. Independent, not official NBA data.">
 <link rel="stylesheet" href="assets/css/style.css">
 <script defer src="assets/js/ga4.js"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/players.html">
@@ -41,8 +41,19 @@
       "@type": "WebPage",
       "@id": "https://tianzhilan2016.github.io/NBAPlayHub/players.html#webpage",
       "url": "https://tianzhilan2016.github.io/NBAPlayHub/players.html",
-      "name": "All Players — Player Hub",
-      "description": "Full NBA player directory across all 30 teams. Search, filter and sort every player by position, team and availability.",
+      "name": "NBA Player Stats & Profiles Directory | Player Hub",
+      "description": "Browse NBA player profiles and season stats across all 30 teams. Search, filter and sort players by position, team and availability. Independent, not official NBA data.",
+      "inLanguage": "en",
+      "dateModified": "2026-12-19",
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://tianzhilan2016.github.io/NBAPlayHub/assets/img/og-image.png"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Player Hub",
+        "url": "https://tianzhilan2016.github.io/NBAPlayHub/"
+      },
       "isPartOf": {
         "@id": "https://tianzhilan2016.github.io/NBAPlayHub/#website"
       }
@@ -53,8 +64,8 @@
 <meta property="og:site_name" content="Player Hub">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tianzhilan2016.github.io/NBAPlayHub/players.html">
-<meta property="og:title" data-i18n-content="All Players — Player Hub" content="All Players — Player Hub">
-<meta property="og:description" data-i18n-content="Full NBA player directory across all 30 teams. Search, filter and sort every player by position, team and availability." content="Full NBA player directory across all 30 teams. Search, filter and sort every player by position, team and availability.">
+<meta property="og:title" data-i18n-content="NBA Player Stats &amp; Profiles Directory | Player Hub" content="NBA Player Stats &amp; Profiles Directory | Player Hub">
+<meta property="og:description" data-i18n-content="Browse NBA player profiles and season stats across all 30 teams. Search, filter and sort players by position, team and availability. Independent, not official NBA data." content="Browse NBA player profiles and season stats across all 30 teams. Search, filter and sort players by position, team and availability. Independent, not official NBA data.">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:image" content="https://tianzhilan2016.github.io/NBAPlayHub/assets/img/og-image.png">
@@ -62,8 +73,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Player Hub - NBA Player Data Terminal">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" data-i18n-content="All Players — Player Hub" content="All Players — Player Hub">
-<meta name="twitter:description" data-i18n-content="Full NBA player directory across all 30 teams. Search, filter and sort every player by position, team and availability." content="Full NBA player directory across all 30 teams. Search, filter and sort every player by position, team and availability.">
+<meta name="twitter:title" data-i18n-content="NBA Player Stats &amp; Profiles Directory | Player Hub" content="NBA Player Stats &amp; Profiles Directory | Player Hub">
+<meta name="twitter:description" data-i18n-content="Browse NBA player profiles and season stats across all 30 teams. Search, filter and sort players by position, team and availability. Independent, not official NBA data." content="Browse NBA player profiles and season stats across all 30 teams. Search, filter and sort players by position, team and availability. Independent, not official NBA data.">
 <meta name="twitter:image" content="https://tianzhilan2016.github.io/NBAPlayHub/assets/img/og-image.png">
 </head>
 <body>
@@ -84,7 +95,7 @@
         <option value="ALL" data-i18n="All availability">All availability</option><option value="true" data-i18n="Injured / listed">Injured / listed</option><option value="false" data-i18n="Healthy">Healthy</option>
       </select>
       <select class="select" id="sort-select" aria-label="Sort players">
-        <option value="name" data-i18n="Sort: Name">Sort: Name</option><option value="team" data-i18n="Sort: Team">Sort: Team</option><option value="position" data-i18n="Sort: Position">Sort: Position</option><option value="jersey" data-i18n="Sort: Jersey">Sort: Jersey</option>
+        <option value="ppg" data-i18n="Sort: Points per game">Sort: Points per game</option><option value="name" data-i18n="Sort: Name">Sort: Name</option><option value="team" data-i18n="Sort: Team">Sort: Team</option><option value="position" data-i18n="Sort: Position">Sort: Position</option><option value="jersey" data-i18n="Sort: Jersey">Sort: Jersey</option>
       </select>
     </div>
   </div>
@@ -105,15 +116,30 @@
 
 <script src="assets/js/i18n.js"></script><script src="assets/js/data.js"></script>
 <script src="assets/js/api.js"></script>
-<script src="assets/js/zh-names.js"></script><script src="assets/js/app.js"></script><script src="assets/js/share.js"></script>
+<script src="assets/data/home-player-links.js"></script>
+<script src="assets/js/zh-names.js"></script><script src="assets/data/player-career-teams.js"></script>
+<script src="assets/js/app.js"></script><script src="assets/js/share.js"></script>
 <script>
 (function () {
   var U = window.UI;
   var I = U.I;
   document.getElementById('search-icon').innerHTML = U.icon('search', 16);
 
-  var state = { q:'', pos:'ALL', team:'ALL', health:'ALL', sort:'name', page:1, perPage:30 };
+  var state = { q:'', pos:'ALL', team:'ALL', health:'ALL', sort:'ppg', page:1, perPage:30 };
   var roster = [], profiles = [];
+  // Current-season scoring leaders, used to sort by points per game.
+  var ppgByName = {};
+
+  // Static href table (build-time generated) — same mechanism as the injury
+  // page's featured-injuries.js, so every roster row opens a real profile
+  // page even under file:// (no runtime slug guessing).
+  var HOME_LINKS = window.__HOME_PLAYER_LINKS__ || {};
+  function pslug(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  function profileHref(idOrName) {
+    return HOME_LINKS[pslug(idOrName)] || null;
+  }
 
   // ESPN rosters use G / F / C; posName() gives Chinese labels in zh mode.
   var positions = ['ALL','G','F','C'];
@@ -143,6 +169,15 @@
     var l2 = await window.DataService.getScoringLeaders();
     profiles = t2.concat(l2);
 
+    // Current season (2026-27) scoring table -> points per game per player.
+    // Used both for the PPG sort key and for the PPG column.
+    try {
+      var seasonStats = await window.DataService.getLeagueSeasonStats();
+      (seasonStats || []).forEach(function (s) {
+        if (s && s.name && typeof s.ppg === 'number') ppgByName[pslug(s.name)] = s;
+      });
+    } catch (e) { /* fall back to name sorting */ }
+
     var teams = Array.from(new Set(roster.map(function (r) { return r.team; }))).sort();
     document.getElementById('team-filter').innerHTML = '<option value="ALL">' + I('All teams') + '</option>' +
       teams.map(function (t) { return '<option value="' + U.esc(t) + '">' + U.esc(U.teamName(t)) + '</option>'; }).join('');
@@ -155,9 +190,14 @@
   })();
 
   function renderHead() {
-    var labels = [I('#'), I('Player'), I('Team'), I('Position'), I('Jersey'), I('Status'), I('Salary')];
+    var labels = [I('#'), I('Player'), I('Team'), I('Position'), I('PPG'), I('Jersey'), I('Status'), I('Salary')];
     document.getElementById('roster-head').innerHTML = '<tr>' +
       labels.map(function (l) { return '<th>' + U.esc(l) + '</th>'; }).join('') + '</tr>';
+  }
+
+  function ppgOf(r) {
+    var s = ppgByName[pslug(r.name)];
+    return s && typeof s.ppg === 'number' ? s.ppg : null;
   }
 
   function filtered() {
@@ -178,6 +218,16 @@
     }[state.sort];
     var locale = U.curLang() === 'zh' ? 'zh-Hans-CN' : 'en';
     list.sort(function (a, b) {
+      // Points per game: highest first. Players without a season stat row
+      // (bench / two-way) sink to the bottom.
+      if (state.sort === 'ppg') {
+        var pa = ppgOf(a), pb = ppgOf(b);
+        if (pa == null && pb == null) return U.pname(a).localeCompare(U.pname(b), locale);
+        if (pa == null) return 1;
+        if (pb == null) return -1;
+        if (pb !== pa) return pb - pa;
+        return U.pname(a).localeCompare(U.pname(b), locale);
+      }
       var c = String(key(a)).localeCompare(String(key(b)), locale, { numeric: true });
       return c || String(a.name).localeCompare(String(b.name));
     });
@@ -189,12 +239,17 @@
       return String(p.name).toLowerCase() === String(r.name).toLowerCase();
     });
     var nameHtml = U.esc(U.pname(r));
-    if (detail) nameHtml = '<a href="' + U.esc(window.I18N.localizeUrl(U.playerHref(detail.id))) + '">' + nameHtml + '</a>';
+    // Prefer the curated profile id, fall back to the name-slug lookup so
+    // every roster row (all 530 league players) links to its own page.
+    var href = (detail && profileHref(detail.id)) || profileHref(r.name);
+    if (href) nameHtml = '<a href="' + U.esc(window.I18N.localizeUrl(href)) + '">' + nameHtml + '</a>';
+    var ppg = ppgOf(r);
     return '<tr>' +
       '<td class="num">' + (idx + 1) + '</td>' +
       '<td class="strong">' + nameHtml + '</td>' +
       '<td>' + U.esc(U.teamName(r.team)) + '</td>' +
       '<td>' + U.esc(U.posName(r.position)) + '</td>' +
+      '<td class="num">' + (ppg == null ? '—' : ppg.toFixed(1)) + '</td>' +
       '<td class="num">' + U.esc(r.jersey || '—') + '</td>' +
       '<td>' + U.statusPill(r.status) + '</td>' +
       '<td>' + (r.salary ? U.esc(U.fmtMoney(r.salary)) : '—') + '</td>' +

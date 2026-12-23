@@ -45,8 +45,16 @@ on:
     paths-ignore:
       - 'assets/data/data.json'
       - 'assets/data/snapshot.js'
-      # Bot-generated player pages must not re-trigger a data refresh.
+      - 'assets/data/featured-injuries.js'
+      - 'assets/data/player-alias.js'
+      - 'assets/data/home-player-links.js'
+      - 'assets/data/player-career-teams.js'
+      # Bot-generated pages must not re-trigger a data refresh.
       - 'players/**'
+      - 'injuries/**'
+      - 'injury-report.html'
+      - 'faq.html'
+      - 'injury-data-guide.html'
       - 'sitemap.xml'
 
 permissions:
@@ -74,20 +82,34 @@ jobs:
           NBA_SEASON: '2026'
         run: node scripts/update-data.mjs
 
+      # Refresh the per-player career team history (ESPN core API, key-free).
+      # Player profile pages render their team timeline from this file, so the
+      # timeline always reflects ESPN's own records. On failure the previous
+      # successful file is kept.
+      - name: Refresh career team history
+        run: node scripts/fetch-career-teams.mjs
+
       # Regenerate the path-style, prerendered player pages from the fresh
       # snapshot so their baked core data + structured data stay in sync.
       - name: Build player pages
         run: node scripts/build-player-pages.mjs
 
+      # Regenerate the injury topic pages (team / player / weekly report / FAQ /
+      # data guide) from the fresh snapshot so rosters, statuses and date stamps
+      # stay in sync, then merge their URLs into sitemap.xml.
+      - name: Build injury topic pages
+        run: node scripts/build-injury-pages.mjs
+
       - name: Commit if changed
         run: |
           git config user.name  "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          if [ -n "$(git status --porcelain assets/data/data.json assets/data/snapshot.js players sitemap.xml)" ]; then
-            git add assets/data/data.json assets/data/snapshot.js players sitemap.xml
-            git commit -m "chore(data): refresh NBA snapshot + player pages $(date -u +%Y-%m-%d)"
+          TARGETS="assets/data/data.json assets/data/snapshot.js assets/data/featured-injuries.js assets/data/player-alias.js assets/data/home-player-links.js assets/data/player-career-teams.js players injuries injury-report.html faq.html injury-data-guide.html sitemap.xml"
+          if [ -n "$(git status --porcelain $TARGETS)" ]; then
+            git add $TARGETS
+            git commit -m "chore(data): refresh NBA snapshot + player & injury pages $(date -u +%Y-%m-%d)"
             git push
-            echo "Committed updated data.json and player pages."
+            echo "Committed updated data.json and generated pages."
           else
             echo "No data change; nothing to commit."
           fi

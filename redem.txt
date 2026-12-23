@@ -1,0 +1,88 @@
+PLAYER HUB 网站介绍文案 · 5 条（口语版，中英双语，发帖时任选一条，末尾都带网址）
+用法：直接复制一整条去发。Reddit / X 用英文，中文社区用中文。
+提醒：这是个人做的独立站，数据来自公开渠道，不是 NBA 官方的 —— 文案里都如实写了，发帖更稳妥。
+
+================================================================
+【1】随手安利 / What it is
+----------------------------------------------------------------
+中文：
+给 NBA 球迷安利一个我最近常刷的站：PLAYER HUB。
+说白了就是把球员的伤病、交易、薪资、生涯数据都凑到一个页面里，想查谁搜一下就行，不用几个网站来回跳。伤病榜、薪资榜、得分榜都有，中文英文还能一键切，数据每天自己更新，挺省心的。
+先说清楚：个人做的独立站，数据来自公开渠道，不是 NBA 官方的哈。
+
+EN:
+Wanted to share a site I've been using a lot lately — PLAYER HUB.
+Basically it puts a player's injuries, transactions, salary and career stats on one page, so you just search a name and it's all there instead of jumping between five sites. There's a league-wide injury board, salary rankings and scoring leaders, and you can flip between English and 中文. Data refreshes daily on its own, which is nice.
+Quick heads up: it's an independent project using public data, not official NBA stuff.
+
+🔗 https://tianzhilan2016.github.io/NBAPlayHub
+
+
+
+Wanted to share a site I've been using a lot lately — PLAYER HUB.
+Basically it puts a player's injuries, transactions, salary and career stats on one page
+🔗 tianzhilan2016.github.io/NBAPl…  
+
+
+================================================================
+【2】追伤病的球迷 / If you follow injuries
+----------------------------------------------------------------
+中文：
+你是不是也经常想知道：这哥们到底伤成啥样了、啥时候能回来？
+PLAYER HUB 把全联盟的伤病名单都汇总了，谁是 Out、谁是大概率缺阵，伤的哪个部位、预计啥时候复出，一眼就能看完。再点进球员档案，把生涯数据对着一看，缺阵影响心里大概就有数了。每天更新，不用你自己去翻新闻。
+非官方数据，看看就好，别当成官方通告。
+
+EN:
+Ever find yourself wondering "how bad is this injury, and when is the guy actually back?"
+PLAYER HUB pulls the whole league's injury board into one place — who's out, who's doubtful, what they hurt and when they're expected back. Click into a player and you can eyeball their career stats next to it, which gives you a decent feel for what an absence might mean. It updates daily, so you're not digging through news posts yourself.
+Not official data — take it as a handy reference, not a league announcement.
+
+🔗 https://tianzhilan2016.github.io/NBAPlayHub
+
+================================================================
+【3】喜欢琢磨数据的 / For the data nerds
+----------------------------------------------------------------
+中文：
+如果你跟我一样，看到整齐的数据就舒服，那这个站可以看看。
+PLAYER HUB 走的是「数据工具」的路子，不是那种花花绿绿的体育门户。球员档案里生涯得分、命中率、薪资走势、交易记录是连着看的，还有球员对比、全联盟得分前 100、薪资区间分布这些维度。纯静态站，打开快，也没广告弹来弹去。
+独立项目，数据来自公开来源，非 NBA 官方。
+
+EN:
+If you're like me and get weirdly satisfied by clean, organized data, give this a look.
+PLAYER HUB is built more like a data tool than one of those flashy sports portals. Each player profile links up career scoring, shooting splits, salary trends and transaction history, and there's player comparison, the league's top 100 scorers, salary-band breakdowns and so on. It's a plain static site, so it loads fast and there are no ads jumping at you.
+Independent project, public data, not official NBA.
+
+🔗 https://tianzhilan2016.github.io/NBAPlayHub
+
+================================================================
+【4】中文球迷 / For Chinese-speaking fans
+----------------------------------------------------------------
+中文：
+中文球迷也有能用的 NBA 数据站了 —— PLAYER HUB 默认就是中文，右上角一下就能切英文。
+球员名、伤病部位、球队、金额都做了中文处理，薪资用「万美元」显示，看着比一长串数字直观多了。伤病、交易、薪资、生涯数据一个地方查完，每天自动更新。
+再说一遍：独立站，公开数据，非 NBA 官方哈。
+
+EN:
+Chinese-speaking fans finally get a NBA data site too — PLAYER HUB defaults to 中文, and you can switch to English in one click up top.
+Player names, injury details, teams and salaries are all localized, with money shown in 万美元 so you're not staring at a giant string of zeros. Injuries, transactions, salaries and career stats are all in one spot, updated daily.
+And yeah — independent site, public data, not official NBA.
+
+🔗 https://tianzhilan2016.github.io/NBAPlayHub
+
+================================================================
+【5】短帖版 / Quick post for X
+----------------------------------------------------------------
+中文：
+NBA 球迷看过来 👀 PLAYER HUB 把伤病、交易、薪资、生涯数据都放一个页面里，中英双语、每天更新、打开还快。个人独立站，非官方数据。
+https://tianzhilan2016.github.io/NBAPlayHub
+
+EN:
+NBA fans 👀 PLAYER HUB puts injuries, transactions, salaries & career stats on one page. Bilingual, updates daily, loads fast. Independent project, not official NBA data.
+https://tianzhilan2016.github.io/NBAPlayHub
+
+================================================================
+发帖小提醒：
+- Reddit 发英文版更合适（【1】【2】【3】的 EN 段），语气就像跟人分享一个好用工具，别太像广告。
+- X 直接抄【5】就行；想配图可以用站里那个「生成图片」的分享卡片。
+- 记得留着「非官方数据」这句，既诚实也不容易踩平台规则。
+- 各版块自推规则不一样，发之前扫一眼版规更保险。

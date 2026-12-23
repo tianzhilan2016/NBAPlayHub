@@ -155,9 +155,10 @@
         'mainEntity': { '@id': personId }
       },
       {
-        '@type': 'Person', '@id': personId,
+        '@type': 'SportsPerson', '@id': personId,
         'name': name,
         'alternateName': zhName || undefined,
+        'sport': 'Basketball',
         'url': url,
         'image': SITE + 'assets/img/og-image.png',
         'birthDate': player.birthDate || undefined,

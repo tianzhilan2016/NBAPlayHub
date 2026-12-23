@@ -83,6 +83,10 @@
       .replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ')
       .replace(/\b(iii|ii|iv|jr|sr)$/, '').trim();
   }
+  // Matches SEO.slug(): canonical key for /players/<slug>/ URLs.
+  function slug(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
   function liveSalaryIndex() {
     var idx = {};
     (global.MOCK_DATA.leaguePlayers || []).forEach(function (r) {
@@ -140,12 +144,55 @@
       if (isRemote()) return request(API_CONFIG.endpoints.player(id));
       var pool = global.MOCK_DATA.players.concat(global.MOCK_DATA.scoringLeaders || []);
       var hit = pool.find(function (p) { return p.id === id; });
-      return hit ? applyLiveSalary([clone(hit)])[0] : null;
+      if (hit) return applyLiveSalary([clone(hit)])[0];
+      // League-wide roster/injury players without a curated profile: synthesize a
+      // minimal player object keyed by name slug so /players/<slug>/ pages load.
+      var roster = (global.MOCK_DATA.leaguePlayers || []).find(function (r) {
+        return slug(r.name) === slug(id) || slug(r.id) === slug(id);
+      });
+      if (!roster) return null;
+      var inj = (global.MOCK_DATA.leagueInjuries || []).find(function (x) {
+        return slug(x.name) === slug(roster.name);
+      });
+      var Z = global.ZH_NAMES;
+      return {
+        id: slug(roster.name),
+        // Keep the ESPN athlete id so the profile page can look up the real
+        // career team history in window.__PLAYER_CAREER_TEAMS__.
+        espnId: roster.id,
+        name: roster.name,
+        nameZh: Z ? Z.toZh(roster.name) : '',
+        shortZh: Z ? Z.toShort(roster.name) : '',
+        team: roster.team,
+        position: roster.position,
+        jersey: roster.jersey || '',
+        status: roster.status || 'ACTIVE',
+        currentInjuryStatus: inj ? inj.status : (roster.status || 'HEALTHY'),
+        currentSalary: roster.salary || null,
+        careerAvg: { ppg: 0, rpg: 0, apg: 0 },
+        careerTotals: { games: 0, points: 0 }
+      };
     },
 
     async getInjuries(playerId) {
       var rows = isRemote() ? await request(API_CONFIG.endpoints.injuries) : clone(global.MOCK_DATA.injuries);
-      return playerId ? rows.filter(function (r) { return r.playerId === playerId; }) : rows;
+      var hits = playerId ? rows.filter(function (r) { return r.playerId === playerId; }) : rows;
+      if (playerId && !hits.length) {
+        // Curated seed has no row for this league-wide player; pull the ESPN
+        // injury record by name slug so the profile's injury module stays real.
+        var league = (global.MOCK_DATA.leagueInjuries || []).filter(function (x) {
+          return slug(x.name) === slug(playerId);
+        });
+        hits = league.map(function (x) {
+          return {
+            playerId: playerId, status: x.status || 'QUESTIONABLE',
+            bodyPart: x.bodyPart || '', description: x.description || '',
+            reportedAt: x.reportedAt || '', expectedReturn: x.expectedReturn || null,
+            gamesMissed: 0, history: []
+          };
+        });
+      }
+      return hits;
     },
 
     // League-wide injury board from ESPN (Scheme A snapshot). Returns [] when

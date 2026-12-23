@@ -25,7 +25,7 @@
         { h: 'Season box-score fields', p: 'GP = games played. GS = games started. MPG / PPG / RPG / APG / SPG / BPG / TOV = per-game minutes, points, rebounds, assists, steals, blocks and turnovers. FG%, 3P% and FT% are shooting percentages stored as decimals and displayed to one decimal place.' },
         { h: 'True shooting percentage', p: 'TS% is a shooting-efficiency metric that accounts for two-pointers, three-pointers and free throws. Values in this sample are illustrative and are shown to one decimal place.' },
         { h: 'Salary & contract', p: 'All amounts are in USD and stored as integers. Annual average is total value divided by contract years. Guaranteed amount is the protected portion of the total. Option years (team or player) are labeled where present. Contract figures are compiled from public reporting and are not official contract documents.' },
-        { h: 'Derived scores', p: 'Value score approximates points produced per $10M of annual salary. Risk score combines recent games missed and current injury designation. Availability is estimated from recorded absences. All three are illustrative calculations over sample data, not predictive or official metrics.' },
+        { h: 'Derived scores', p: 'Value score approximates points produced per $10M of annual salary. Risk score is an illustrative weighted estimate from annual salary (30%), availability status (30%) and injury designation (40%); the public injury feed does not publish games missed. Availability is estimated from recorded absences. All three are illustrative calculations over compiled public data, not predictive or official metrics, and may be delayed or change without notice. Compiled from public reporting, not official NBA data.' },
         { h: 'Missing data', p: 'Missing fields are rendered as an em dash (—). The sample dataset is intentionally partial in places to validate empty states.' }
       ]
     },
@@ -34,8 +34,8 @@
       title: 'Disclaimer',
       intro: 'All data on this site is provided for informational purposes only and is compiled from public sources. Injury, transaction, contract and statistical information may be delayed, incomplete or inaccurate. Contract figures are not official documents.',
       body: [
-        { h: 'No professional advice', p: 'Nothing on this site constitutes medical, financial, betting, or professional advice. Do not use this site as the sole basis for fantasy sports, wagering, medical or financial decisions.' },
-        { h: 'No affiliation', p: 'This site is not affiliated with, endorsed by, or sponsored by the NBA, any team, or any player. Team abbreviations are used for identification purposes only. No official logos, player photography or protected visual assets are used.' },
+        { h: 'No professional advice', p: 'Nothing on this site constitutes medical, financial, betting, or professional advice. This site does not provide odds, betting recommendations, or guaranteed returns. Users should independently verify key information before making any decision and should not use this site as the sole basis for fantasy sports, wagering, medical or financial decisions.' },
+        { h: 'No affiliation', p: 'This site is not affiliated with, endorsed by, or sponsored by the NBA, any team, or any player. NBA, team and player names and abbreviations are used solely for factual identification; all trademarks belong to their respective owners. No official logos, player photography or protected visual assets are used.' },
         { h: 'Sample data', p: 'The current version uses a curated sample dataset. It is not a live feed and may not reflect current reality.' },
         { h: 'External sources', p: 'Where public reporting is referenced, accuracy is not guaranteed. Corrections can be requested through the contact page.' }
       ]

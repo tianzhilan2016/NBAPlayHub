@@ -26,6 +26,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -51,6 +52,18 @@ function lastToken(name) {
 function displayName(p, lang) {
   return lang === 'zh' ? (p.shortZh || lastToken(p.name)) : lastToken(p.name);
 }
+function slug(s) {
+  return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+// Same resolver as assets/js/zh-names.js so generated profiles match the UI.
+const ZH_NAMES = (() => {
+  try {
+    const src = fs.readFileSync(path.join(ROOT, 'assets/js/zh-names.js'), 'utf8');
+    const sandbox = { window: {} };
+    vm.runInNewContext(src, sandbox);
+    return sandbox.window.ZH_NAMES || null;
+  } catch (e) { return null; }
+})();
 function money(n) { return SEO.money(n); }
 function fmtPct(x) { return ((Number(x) || 0) * 100).toFixed(1) + '%'; }
 function fmtDate(v) {
@@ -79,9 +92,125 @@ function seasonsFor(d, id) {
 function contractFor(d, id) {
   return [...(d.contracts || []), ...(d.leaderContracts || [])].find((c) => c && c.playerId === id) || null;
 }
-function injuryFor(d, id) { return (d.injuries || []).find((i) => i && i.playerId === id) || null; }
+function injuryFor(d, id) {
+  const curated = (d.injuries || []).find((i) => i && i.playerId === id);
+  if (curated) return curated;
+  // Synthesized league-wide injured players have no curated injury row; map
+  // the ESPN leagueInjuries record by name slug so the profile shows real data.
+  const row = (d.leagueInjuries || []).find((i) => i && slug(i.name) === id);
+  if (!row) return null;
+  return {
+    playerId: id, status: row.status || 'QUESTIONABLE',
+    bodyPart: row.bodyPart || '', description: row.description || '',
+    reportedAt: row.reportedAt || '', expectedReturn: row.expectedReturn || null,
+    gamesMissed: 0, history: []
+  };
+}
 function txFor(d, id) { return (d.transactions || []).find((t) => t && t.playerId === id) || null; }
 function salariesFor(d, id) { return (d.careerSalaries || []).filter((r) => r && r.playerId === id); }
+
+/* ---- Real career team history (ESPN) --------------------------------------
+ * assets/data/player-career-teams.js holds window.__PLAYER_CAREER_TEAMS__,
+ * keyed by the ESPN athlete id, with one entry per team stint:
+ *   { team: 'CLE', startSeason: '2003-04', endSeason: '2009-10', ppg: 29.1 }
+ * Fetched by scripts/fetch-career-teams.mjs from ESPN's public core API.
+ * This replaces the hand-written timeline so the page never invents stints. */
+let CAREER_TEAMS = {};
+try {
+  const raw = fs.readFileSync(path.join(ROOT, 'assets/data/player-career-teams.js'), 'utf8');
+  const m = raw.match(/window\.__PLAYER_CAREER_TEAMS__\s*=\s*([\s\S]*?);\s*$/);
+  if (m) CAREER_TEAMS = JSON.parse(m[1]);
+} catch (e) {
+  console.warn('[build-player-pages] career team history unavailable: ' + e.message);
+}
+
+/* Normalise a name for matching: strip diacritics ("Jokić" -> "Jokic") and
+ * trailing name suffixes ("Butler III" -> "Butler"), so a curated profile can
+ * be matched against the ESPN roster spelling. */
+function nameKey(s) {
+  return String(s == null ? '' : s)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/\s+(iii|ii|iv|jr|sr)\b/g, '').trim();
+}
+
+/* Look up a player's real team stints. League players carry the ESPN athlete
+ * id ("espn-1966"); curated players are matched by name slug.
+ *
+ * ESPN's per-season log records the team a player was on when that season
+ * started, while the roster feed carries the team they are on right now. For
+ * a mid-season trade the two disagree, so the current-season stint is
+ * reconciled against the roster: the roster team is authoritative. */
+function careerTeamsFor(d, p) {
+  if (!p) return [];
+  const espnId = String(p.id || '').replace(/^espn-/, '');
+  let stints = (/^\d+$/.test(espnId) && CAREER_TEAMS[espnId]) ? CAREER_TEAMS[espnId] : null;
+
+  // Curated players are matched by name against the league roster.
+  if (!stints) {
+    const nameSlug = slug(p.name || '');
+    const wanted = nameKey(p.name);
+    const rosterHit = (d.leaguePlayers || []).find((r) =>
+      slug(r.name) === nameSlug || nameKey(r.name) === wanted);
+    if (rosterHit) {
+      const rid = String(rosterHit.id || '').replace(/^espn-/, '');
+      if (/^\d+$/.test(rid) && CAREER_TEAMS[rid]) stints = CAREER_TEAMS[rid];
+    }
+  }
+  if (!stints || !stints.length) return [];
+
+  // Copy before reconciling — CAREER_TEAMS holds shared arrays, and mutating
+  // them in place would corrupt the timeline for every other player.
+  stints = stints.map((s) => Object.assign({}, s));
+
+  // Reconcile the latest stint with the player's current roster team.
+  // ESPN's log may not yet contain a row for the current season (the player
+  // was traded mid-season and has no completed season on the new team). The
+  // roster feed always reflects where the player is right now, so the current
+  // season is appended whenever it is missing.
+  const currentSeason = (d.meta && d.meta.season) || '';
+  const rosterTeam = rosterTeamFor(d, p);
+  if (rosterTeam && currentSeason) {
+    const last = stints[stints.length - 1];
+    const coversCurrent = last.startSeason <= currentSeason && last.endSeason >= currentSeason;
+    if (last.team === rosterTeam) {
+      // Already correct — make sure the stint reaches the current season.
+      if (last.endSeason < currentSeason) last.endSeason = currentSeason;
+    } else if (coversCurrent) {
+      // The stint spans the current season but names the old team: the roster
+      // is the truth, so rename the team for the current season.
+      last.team = rosterTeam;
+    } else {
+      // The current season is missing entirely (mid-season move): close the
+      // previous stint and open one on the player's current team.
+      if (last.endSeason >= currentSeason) last.endSeason = previousSeasonLabel(currentSeason);
+      stints = stints.concat([{
+        team: rosterTeam, startSeason: currentSeason, endSeason: currentSeason, ppg: last.ppg
+      }]);
+    }
+  }
+  return stints;
+}
+
+/* The team a player is on right now, from the league roster feed. */
+function rosterTeamFor(d, p) {
+  const espnId = String(p.id || '').replace(/^espn-/, '');
+  const byId = (d.leaguePlayers || []).find((r) => String(r.id).replace(/^espn-/, '') === espnId);
+  if (byId && byId.team) return byId.team;
+  const nameSlug = slug(p.name || '');
+  const wanted = nameKey(p.name);
+  const byName = (d.leaguePlayers || []).find((r) => slug(r.name) === nameSlug || nameKey(r.name) === wanted);
+  return byName && byName.team ? byName.team : null;
+}
+
+/* "2026-27" -> "2025-26" */
+function previousSeasonLabel(label) {
+  const m = String(label).match(/^(\d{4})-(\d{2})$/);
+  if (!m) return label;
+  const start = parseInt(m[1], 10) - 1;
+  return start + '-' + String((start + 1) % 100).padStart(2, '0');
+}
+
+
 
 function crossInsight(d, p) {
   const inj = injuryFor(d, p.id);
@@ -215,15 +344,26 @@ function renderPrerender(d, p, allPlayers) {
   // Transactions / team timeline
   h += '<section class="module-panel"><div class="module-panel-head"><div class="module-panel-title" style="--module-color:var(--mod-transaction)">' +
     '<h2>Transactions &amp; Teams</h2></div></div>';
-  const nodes = (tx && tx.timeline && tx.timeline.length) ? tx.timeline :
-    [{ team: p.team, start: String(p.draftYear || ''), end: 'Present', ppg: ca.ppg, sign: 'DRAFT' }];
-  h += '<div class="card panel"><h3 style="font-size:16px;margin-bottom:18px">Team timeline</h3><div class="timeline-h"><div class="th-track">' +
-    nodes.map((n) => '<div class="th-node">' +
-      '<span class="th-team">' + esc(SEO.teamFull(n.team)) + '</span>' +
-      '<span class="th-year">' + esc(n.start) + ' — ' + esc(n.end) + '</span>' +
-      '<span class="th-sign">' + esc(String(n.sign || 'TRADE')) + '</span>' +
-      '<span class="th-avg">' + (n.ppg || 0).toFixed(1) + ' PPG</span></div>').join('') +
-    '</div></div></div>';
+
+  /* Team timeline comes from ESPN's per-season team history (see
+   * careerTeamsFor). Never invent stints: if ESPN has no history for this
+   * player, say so instead of showing a single fabricated "DRAFT" node. */
+  const stints = careerTeamsFor(d, p);
+  if (stints.length) {
+    h += '<div class="card panel"><h3 style="font-size:16px;margin-bottom:18px">Team timeline</h3><div class="timeline-h"><div class="th-track">' +
+      stints.map((s) => '<div class="th-node">' +
+        '<span class="th-team">' + esc(SEO.teamFull(s.team)) + '</span>' +
+        '<span class="th-year">' + esc(s.startSeason) + ' — ' + esc(s.endSeason) + '</span>' +
+        '<span class="th-sign">' + (s.startSeason === s.endSeason ? '1 SEASON' : 'PLAYED') + '</span>' +
+        '<span class="th-avg">' + (s.ppg != null ? s.ppg.toFixed(1) + ' PPG' : '—') + '</span></div>').join('') +
+      '</div>' +
+      '<p class="muted-sm" style="margin-top:18px">Team stints and season averages from ESPN player career records.</p>' +
+      '</div>';
+  } else {
+    h += '<div class="card panel"><h3 style="font-size:16px;margin-bottom:12px">Team timeline</h3>' +
+      '<p class="muted-sm">ESPN does not publish a career team history for this player yet. Current team: ' +
+      esc(SEO.teamFull(p.team)) + '.</p></div>';
+  }
   h += '</section>';
 
   // Cross insight
@@ -350,14 +490,12 @@ function updateSitemap(slugs) {
       '  </url>';
   }).join('\n');
 
-  // Replace the generic player.html <url> block with the per-player entries.
-  const generic = /  <url>\s*<loc>[^<]*player\.html<\/loc>[\s\S]*?<\/url>/;
-  if (generic.test(xml)) {
-    xml = xml.replace(generic, entries);
-  } else if (xml.indexOf('/players/') === -1) {
-    // No player entries yet: insert before </urlset>.
-    xml = xml.replace('</urlset>', entries + '\n</urlset>');
-  }
+  // Idempotently sync all /players/<slug>/ entries (keep injuries/players/
+  // topic pages untouched — their path starts with SITE + 'injuries/').
+  const playerLoc = 'https://tianzhilan2016.github.io/NBAPlayHub/players/';
+  xml = xml.replace(/  <url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>\n?/g, (block, loc) =>
+    loc.indexOf(playerLoc) === 0 ? '' : block);
+  xml = xml.replace('</urlset>', entries + '\n</urlset>');
 
   fs.writeFileSync(file, xml, 'utf8');
 }
@@ -370,6 +508,69 @@ function main() {
   const allPlayers = [...(d.players || []), ...(d.scoringLeaders || [])];
   const seen = new Set();
   let count = 0;
+
+  // Include every injured player from the ESPN league-wide board as a full
+  // player profile so any player clicked on the home risk card, the injury
+  // center or the featured-team rails resolves to a real /players/<slug>/ page.
+  // Curated profiles match by name slug (e.g. "Jimmy Butler III" -> jimmy-butler),
+  // so only those without a curated profile are synthesized.
+  const PROFILE_ALIAS = { 'jimmy-butler-iii': 'jimmy-butler' };
+  const curatedSlugs = new Set(allPlayers.map((p) => slug(p.id)));
+  const rosterByName = new Map((d.leaguePlayers || []).map((r) => [slug(r.name), r]));
+  // name-slug -> canonical profile slug, shipped to the runtime so playerHref()
+  // resolves ESPN names (e.g. "Jimmy Butler III") to the real page directory.
+  const aliasMap = Object.assign({}, PROFILE_ALIAS);
+  // Season stat rows (2026-27) carry real ppg/rpg/apg — use them so the
+  // synthesized profiles are not empty shells.
+  const statsByName = new Map((d.leagueSeasonStats || []).map((s) => [slug(s.name), s]));
+  (d.leagueInjuries || []).forEach((i) => {
+    if (!i || !i.name) return;
+    const s = slug(i.name);
+    const canonical = PROFILE_ALIAS[s] || s;
+    aliasMap[s] = canonical;
+    if (curatedSlugs.has(canonical) || seen.has(canonical)) return;
+    const roster = rosterByName.get(s) || {};
+    const st = statsByName.get(s) || {};
+    allPlayers.push({
+      id: canonical,
+      name: i.name,
+      nameZh: ZH_NAMES ? ZH_NAMES.toZh(i.name) : '',
+      shortZh: ZH_NAMES ? ZH_NAMES.toShort(i.name) : '',
+      team: i.team,
+      position: i.position || roster.position || '',
+      jersey: roster.jersey || '',
+      status: roster.status || 'ACTIVE',
+      currentInjuryStatus: i.status || 'QUESTIONABLE',
+      currentSalary: typeof roster.salary === 'number' ? roster.salary : null,
+      careerAvg: { ppg: st.ppg || 0, rpg: st.rpg || 0, apg: st.apg || 0 },
+      careerTotals: { games: st.gp || 0, points: 0 }
+    });
+  });
+
+  // Every remaining roster player also gets a profile page, so the player
+  // index (530 names) has no dead rows — each one opens its own detail page.
+  (d.leaguePlayers || []).forEach((r) => {
+    if (!r || !r.name) return;
+    const s = slug(r.name);
+    const canonical = PROFILE_ALIAS[s] || s;
+    aliasMap[s] = canonical;
+    if (curatedSlugs.has(canonical) || seen.has(canonical)) return;
+    const st = statsByName.get(s) || {};
+    allPlayers.push({
+      id: canonical,
+      name: r.name,
+      nameZh: ZH_NAMES ? ZH_NAMES.toZh(r.name) : '',
+      shortZh: ZH_NAMES ? ZH_NAMES.toShort(r.name) : '',
+      team: r.team,
+      position: r.position || '',
+      jersey: r.jersey || '',
+      status: r.status || 'ACTIVE',
+      currentInjuryStatus: r.status === 'HEALTHY' ? 'HEALTHY' : 'QUESTIONABLE',
+      currentSalary: typeof r.salary === 'number' ? r.salary : null,
+      careerAvg: { ppg: st.ppg || 0, rpg: st.rpg || 0, apg: st.apg || 0 },
+      careerTotals: { games: st.gp || 0, points: 0 }
+    });
+  });
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
@@ -384,6 +585,25 @@ function main() {
     fs.writeFileSync(path.join(dir, 'index.html'), buildPage(template, d, p, allPlayers), 'utf8');
     count++;
   }
+
+  // Ship the set of canonical profile slugs to the runtime so any player name
+  // shown on the home page (risk card, KPI detail tables) can be turned into a
+  // real link only when a profile page actually exists (no dead links).
+  fs.writeFileSync(path.join(ROOT, 'assets/data/player-alias.js'),
+    '/* Auto-generated by scripts/build-player-pages.mjs — do not edit by hand. */\n' +
+    'window.__PLAYER_ALIAS__ = ' + JSON.stringify(aliasMap) + ';\n' +
+    'window.__PLAYER_SLUGS__ = ' + JSON.stringify(slugs) + ';\n');
+
+  // Static slug -> explicit index.html href table, identical in spirit to
+  // featured-injuries.js on injuries.html. Home-page player clicks read this
+  // table directly (no runtime playerHref() dependency, no cache issues with
+  // app.js), so every link resolves to a real profile page under file:// too.
+  const homeLinks = {};
+  slugs.forEach((s) => { homeLinks[s] = 'players/' + s + '/index.html'; });
+  Object.keys(aliasMap).forEach((a) => { homeLinks[a] = 'players/' + aliasMap[a] + '/index.html'; });
+  fs.writeFileSync(path.join(ROOT, 'assets/data/home-player-links.js'),
+    '/* Auto-generated by scripts/build-player-pages.mjs — do not edit by hand. */\n' +
+    'window.__HOME_PLAYER_LINKS__ = ' + JSON.stringify(homeLinks) + ';\n');
 
   updateSitemap(slugs);
   console.log('[build-player-pages] wrote ' + count + ' player pages to players/<slug>/index.html + sitemap.xml');

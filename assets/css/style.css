@@ -1155,6 +1155,55 @@ body.detail-open { overflow: hidden; }
 @keyframes dataSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .data-loading-spinner { animation-duration: 2.4s; } }
 
+/* ---------- Injury topic hub (entry links on injuries.html) ---------- */
+.ihub-group { margin-bottom: 18px; }
+.ihub-group:last-child { margin-bottom: 0; }
+.ihub-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 10px; }
+.ihub-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ihub-link { display: flex; flex-direction: column; gap: 4px; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--fill-1); text-decoration: none; transition: border-color .18s, background .18s, transform .18s; }
+.ihub-link b { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.ihub-link span { font-size: 11px; color: var(--text-tertiary); }
+.ihub-link.accent { border-color: rgba(var(--rgb-rose), .32); background: rgba(var(--rgb-rose), .06); }
+.ihub-link.accent b { color: var(--accent-rose); }
+.ihub-link:hover { border-color: rgba(var(--rgb-cyan), .5); background: rgba(var(--rgb-cyan), .08); transform: translateY(-1px); }
+.ihub-links.compact { display: flex; flex-wrap: wrap; gap: 8px; }
+.ihub-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--fill-1); font-size: 12px; font-weight: 600; color: var(--text-primary); text-decoration: none; transition: border-color .18s, background .18s, color .18s; }
+.ihub-chip span { font-size: 11px; font-weight: 400; color: var(--text-tertiary); }
+.ihub-chip:hover { border-color: rgba(var(--rgb-cyan), .5); background: rgba(var(--rgb-cyan), .08); color: var(--accent-cyan); }
+@media (max-width: 720px) { .ihub-links { grid-template-columns: 1fr; } }
+
+/* Featured-team injury rails: team name as heading, horizontal player cards below */
+.ft-rails { display: flex; flex-direction: column; gap: 16px; }
+.ft-team { border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--fill-1); padding: 14px 16px 16px; }
+.ft-team-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.ft-team-title { font-size: 15px; font-weight: 700; color: var(--text-primary); display: inline-flex; align-items: baseline; gap: 7px; }
+.ft-team-title .ft-team-en { color: var(--text-tertiary); font-weight: 500; font-size: 12px; }
+.ft-team-count { font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; color: var(--accent-rose); background: rgba(var(--rgb-rose), .1); border: 1px solid rgba(var(--rgb-rose), .28); border-radius: 999px; padding: 2px 9px; }
+.ft-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; scrollbar-width: thin; }
+.ft-rail::-webkit-scrollbar { height: 6px; }
+.ft-rail::-webkit-scrollbar-track { background: transparent; }
+.ft-rail::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+.ft-card { flex: 0 0 186px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 7px; padding: 12px 13px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--fill-2); text-decoration: none; transition: border-color .18s, background .18s, transform .18s; }
+.ft-card:hover { border-color: rgba(var(--rgb-cyan), .55); background: rgba(var(--rgb-cyan), .08); transform: translateY(-2px); }
+.ft-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ft-card-name { font-size: 14px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ft-card .pill { flex: none; font-size: 10px; padding: 2px 7px; }
+.ft-card-part { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Roster tag on each injury card: makes the player's current team explicit so
+   a name shared by two players (LeBron / Bronny James) is never misread. */
+.ft-card-team { display: inline-block; margin-left: 6px; padding: 1px 5px; border: 1px solid var(--border-subtle); border-radius: 4px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .04em; color: var(--text-tertiary); vertical-align: 1px; white-space: nowrap; }
+.ft-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 7px; border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); }
+.ft-card-meta .ft-arrow { color: var(--accent-cyan); font-size: 12px; }
+.ft-empty { font-size: 12px; color: var(--text-tertiary); padding: 6px 0; }
+
+/* ---------- Bilingual prerendered topic pages ----------
+   Injury topic pages ship both en/zh text in .i18n-en / .i18n-zh spans;
+   i18n.js sets <html lang="zh-CN"> when ?lang=zh is active, so this toggles
+   which copy is visible without any runtime DOM rewriting. */
+.i18n-zh { display: none; }
+html[lang="zh-CN"] .i18n-en { display: none; }
+html[lang="zh-CN"] .i18n-zh { display: inline; }
+
 /* ---------- Share: always-on footer bar ---------- */
 .share-strip { margin: 8px 0 0; padding: 20px 22px; border: 1px solid var(--border-subtle); border-radius: var(--r-card); background: var(--fill-1); }
 .share-strip + .footer-grid { padding-top: var(--s-6); }

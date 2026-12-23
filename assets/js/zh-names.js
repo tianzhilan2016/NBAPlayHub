@@ -66,6 +66,10 @@
     'ayo dosunmu': ['阿约·多苏穆', '多苏穆'],
     'kyshawn george': ['凯肖恩·乔治', '乔治'],
     'lebron james': ['勒布朗·詹姆斯', '詹姆斯'],
+    // Bronny James must not share the short name "詹姆斯" with LeBron —
+    // the injury board lists both, and a Lakers row reading "詹姆斯" reads
+    // as if LeBron were still on the Lakers.
+    'bronny james': ['布朗尼·詹姆斯', '布朗尼'],
     'naz reid': ['纳兹·里德', '里德'],
     'stephon castle': ['斯蒂芬·卡斯尔', '卡斯尔'],
     'trae young': ['特雷·杨', '杨'],
@@ -266,7 +270,14 @@
   var INJ_PHRASE = {
     'not specified': '未说明', 'not specified rest': '未说明·轮休',
     'lower leg': '小腿', 'foot plantar fasciitis': '足底筋膜炎',
-    'pinched nerve': '神经压迫', 'personal': '个人事务', 'rest': '轮休'
+    'pinched nerve': '神经压迫', 'personal': '个人事务', 'rest': '轮休',
+    'not injury related': '非伤病原因',
+    'right knee · patellar tendon': '右膝·髌腱',
+    'left fibula / ankle': '左腓骨/脚踝',
+    'right knee · mcl': '右膝·内侧副韧带',
+    'right knee · acl': '右膝·前十字韧带',
+    'right oblique strain': '右腹斜肌拉伤',
+    'neck': '颈部'
   };
   var INJ_WORD = {
     'left':'左','right':'右','ankle':'脚踝','knee':'膝','hamstring':'腿筋',
@@ -281,7 +292,14 @@
     'concussion':'脑震荡','protocol':'保护程序','rib':'肋骨','abdomen':'腹部',
     'head':'头部','elbow':'肘部','quad':'股四头肌','shin':'胫骨',
     'finger':'手指','covid':'新冠','swelling':'肿胀','tendinitis':'肌腱炎',
-    'rupture':'断裂','stress':'应力性','rehabilitation':'康复'
+    'rupture':'断裂','stress':'应力性','rehabilitation':'康复',
+    'patellar':'髌腱','tendon':'肌腱','fibula':'腓骨','mcl':'内侧副韧带',
+    'acl':'前十字韧带','oblique':'腹斜肌','related':'原因','neck':'颈部',
+    'face':'面部','pectoral':'胸肌','nose':'鼻部','orbital':'眼眶',
+    'sternum':'胸骨','collarbone':'锁骨','pelvis':'骨盆',
+    'ruptured':'撕裂','teared':'撕裂','sprained':'扭伤','strained':'拉伤',
+    'torn':'撕裂','fractured':'骨折','bruised':'挫伤','soreness':'酸痛',
+    'tendinitis':'肌腱炎','injur':'受伤'
   };
   var INJ_PHRASES = Object.keys(INJ_PHRASE).sort(function (a, b) { return b.length - a.length; });
 
