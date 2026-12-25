@@ -1179,12 +1179,21 @@ body.detail-open { overflow: hidden; }
 .ft-team-title { font-size: 15px; font-weight: 700; color: var(--text-primary); display: inline-flex; align-items: baseline; gap: 7px; }
 .ft-team-title .ft-team-en { color: var(--text-tertiary); font-weight: 500; font-size: 12px; }
 .ft-team-count { font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; color: var(--accent-rose); background: rgba(var(--rgb-rose), .1); border: 1px solid rgba(var(--rgb-rose), .28); border-radius: 999px; padding: 2px 9px; }
-.ft-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; scrollbar-width: thin; }
-.ft-rail::-webkit-scrollbar { height: 6px; }
-.ft-rail::-webkit-scrollbar-track { background: transparent; }
-.ft-rail::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+.ft-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 0 14px; scrollbar-width: thin; scrollbar-color: rgba(var(--rgb-cyan), 0.45) rgba(var(--rgb-cyan), 0.06); }
+.ft-rail::-webkit-scrollbar { height: 8px; }
+.ft-rail::-webkit-scrollbar-track { background: rgba(var(--rgb-cyan), 0.06); border-radius: 99px; margin: 0 4px; }
+.ft-rail::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, rgba(var(--rgb-cyan), 0.65), rgba(var(--rgb-blue), 0.55));
+  border: 1px solid rgba(var(--rgb-cyan), 0.35);
+  border-radius: 99px;
+  box-shadow: 0 0 10px rgba(var(--rgb-cyan), 0.22);
+}
+.ft-rail::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+  box-shadow: 0 0 14px rgba(var(--rgb-cyan), 0.5);
+}
 .ft-card { flex: 0 0 186px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 7px; padding: 12px 13px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--fill-2); text-decoration: none; transition: border-color .18s, background .18s, transform .18s; }
-.ft-card:hover { border-color: rgba(var(--rgb-cyan), .55); background: rgba(var(--rgb-cyan), .08); transform: translateY(-2px); }
+.ft-card:hover { border-color: rgba(var(--rgb-cyan), .55); background: rgba(var(--rgb-cyan), .08); transform: translateY(2px); }
 .ft-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ft-card-name { font-size: 14px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ft-card .pill { flex: none; font-size: 10px; padding: 2px 7px; }
@@ -1460,6 +1469,8 @@ body.share-open { overflow: hidden; }
 :root[data-theme="light"] ::selection { color: #ffffff; }
 :root[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(11, 18, 32, 0.18); }
 :root[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(var(--rgb-cyan), 0.55); }
+:root[data-theme="light"] .ft-rail::-webkit-scrollbar-thumb { background: linear-gradient(90deg, rgba(var(--rgb-cyan), 0.55), rgba(var(--rgb-blue), 0.45)); border-color: rgba(var(--rgb-cyan), 0.3); }
+:root[data-theme="light"] .ft-rail::-webkit-scrollbar-thumb:hover { background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue)); }
 
 /* Cards — swap the heavy black shadows for diffuse slate ones */
 :root[data-theme="light"] .card { box-shadow: 0 1px 2px rgba(16, 30, 54, 0.04); }
