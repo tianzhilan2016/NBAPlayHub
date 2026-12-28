@@ -167,10 +167,15 @@ function compute(scores, leaders) {
     .map(([name, v]) => ({ name, pts: v.pts }))
     .sort((a, b) => b.pts - a.pts);
 
-  // Christmas Day (12-25) games, if present
+  // Christmas Day (12-25) games, if present — all marquee-game stats below are
+  // computed ONLY from these games, so no other day's result is ever attributed
+  // to Christmas Day.
   const xmas = games.filter(g => (g.day || '').slice(5) === '12-25');
+  const xmasBlowouts = xmas.map(g => ({ diff: Math.abs(g.away.score - g.home.score), g })).sort((a, b) => b.diff - a.diff);
+  const xmasClosest = xmas.map(g => ({ diff: Math.abs(g.away.score - g.home.score), g })).sort((a, b) => a.diff - b.diff);
+  const xmasHighest = xmas.map(g => ({ pts: g.away.score + g.home.score, g })).sort((a, b) => b.pts - a.pts);
 
-  return { total, byDay, topWins, blowouts, closest, highest, topScorers, xmas };
+  return { total, byDay, topWins, blowouts, closest, highest, topScorers, xmas, xmasBlowouts, xmasClosest, xmasHighest };
 }
 
 function scoreLine(g, zh) {
@@ -213,18 +218,19 @@ function fatherSonGame(games, pair) {
 function buildZh(scores, st, fsPair, fsGame) {
   const maxW = st.topWins[0][1];
   const bestTeams = st.topWins.filter(x => x[1] === maxW).map(x => teamZh(x[0]));
-  const blow = st.blowouts[0].g;
+  // When describing Christmas Day, ONLY use games played on 12-25.
+  const xmas = st.xmas.length > 0;
+  const blow = (xmas ? st.xmasBlowouts[0] : st.blowouts[0]).g;
   const blowWin = blow.winner === 'away' ? blow.away.abbr : blow.home.abbr;
   const blowLose = blow.winner === 'away' ? blow.home.abbr : blow.away.abbr;
   const closeG = st.closest[0].g;
   const hi = st.highest[0].g;
   const top = st.topScorers.slice(0, 3);
-  const xmas = st.xmas.length > 0;
   const range = `${fmtZh(scores.weekStart)}至${fmtZh(scores.weekEnd).replace(/^\d+年/, '')}`;
 
   const parts = [];
   // 导语 + 球队战绩
-  parts.push(`【上周战报综述】${range}，联盟共进行 ${st.total} 场比赛。${listPhrase(bestTeams, true)}以 ${maxW} 胜并列胜场榜首，整体表现最为稳定${xmas ? `；圣诞大战中，${teamZh(blowWin)}大胜${teamZh(blowLose)}，打出本周最具统治力的一战` : `；其中${teamZh(blowWin)}一度大比分取胜，为本周最具统治力的一场`}。`);
+  parts.push(`【上周战报综述】${range}，联盟共进行 ${st.total} 场比赛。${listPhrase(bestTeams, true)}以 ${maxW} 胜并列胜场榜首，整体表现最为稳定${xmas ? `；圣诞大战中，${teamZh(blowWin)}大胜${teamZh(blowLose)}，打出当天最具统治力的一战` : `；其中${teamZh(blowWin)}一度大比分取胜，为本周最具统治力的一场`}。`);
   // 球员表现
   if (top.length) {
     const names = top.map(x => playerZh(x.name));
@@ -232,21 +238,33 @@ function buildZh(scores, st, fsPair, fsGame) {
     if (names.length > 1) s += `，${names.slice(1).join('、')}亦有高分进账`;
     parts.push(`球员方面，${s}。`);
   }
-  // 焦点战：父子对决 + 胶着 + 对攻
+  // 焦点战：圣诞大战语境下只引用 12-25 当天的比赛，绝不混入其它日期
   const bits = [];
-  if (fsGame && fsPair) {
-    const lebronAway = fsGame.away.abbr === fsPair.lebron;
-    const visitor = teamZh(lebronAway ? fsPair.lebron : fsPair.bronny);
-    const host = teamZh(lebronAway ? fsPair.bronny : fsPair.lebron);
-    bits.push(`${visitor}客场挑战${host}成为圣诞大战焦点：勒布朗·詹姆斯效力${teamZh(fsPair.lebron)}，布朗尼·詹姆斯身披${teamZh(fsPair.bronny)}战袍，父子二人同场竞技，实属罕见`);
-  } else if (xmas) {
-    bits.push('圣诞大战依旧是本周赛程的重头戏');
-  }
-  if (!fsGame || !closeG || closeG.id !== fsGame.id) {
-    bits.push(`${teamZh(closeG.away.abbr)}与${teamZh(closeG.home.abbr)}鏖战至最后一刻才分出胜负`);
-  }
-  if (!fsGame || !hi || hi.id !== fsGame.id) {
-    bits.push(`${teamZh(hi.away.abbr)}对${teamZh(hi.home.abbr)}则打出一场高比分的对攻大战`);
+  const fsOnXmas = fsGame && fsPair && (fsGame.day || '').slice(5) === '12-25';
+  if (xmas) {
+    if (fsOnXmas) {
+      const lebronAway = fsGame.away.abbr === fsPair.lebron;
+      const visitor = teamZh(lebronAway ? fsPair.lebron : fsPair.bronny);
+      const host = teamZh(lebronAway ? fsPair.bronny : fsPair.lebron);
+      bits.push(`${visitor}客场挑战${host}成为圣诞大战焦点：勒布朗·詹姆斯效力${teamZh(fsPair.lebron)}，布朗尼·詹姆斯身披${teamZh(fsPair.bronny)}战袍，父子二人同场竞技，实属罕见`);
+    }
+    const xc = st.xmasClosest.find(x => x.g.id !== blow.id && (!fsOnXmas || x.g.id !== fsGame.id));
+    if (xc) {
+      bits.push(`${teamZh(xc.g.away.abbr)}与${teamZh(xc.g.home.abbr)}鏖战至最后一刻才分出胜负`);
+    }
+  } else {
+    if (fsGame && fsPair) {
+      const lebronAway = fsGame.away.abbr === fsPair.lebron;
+      const visitor = teamZh(lebronAway ? fsPair.lebron : fsPair.bronny);
+      const host = teamZh(lebronAway ? fsPair.bronny : fsPair.lebron);
+      bits.push(`${visitor}客场挑战${host}：勒布朗·詹姆斯效力${teamZh(fsPair.lebron)}，布朗尼·詹姆斯身披${teamZh(fsPair.bronny)}战袍，父子二人同场竞技，实属罕见`);
+    }
+    if (!fsGame || closeG.id !== fsGame.id) {
+      bits.push(`${teamZh(closeG.away.abbr)}与${teamZh(closeG.home.abbr)}鏖战至最后一刻才分出胜负`);
+    }
+    if (!fsGame || hi.id !== fsGame.id) {
+      bits.push(`${teamZh(hi.away.abbr)}对${teamZh(hi.home.abbr)}则打出一场高比分的对攻大战`);
+    }
   }
   parts.push(bits.join('；') + '。');
   return parts.join('');
@@ -255,35 +273,47 @@ function buildZh(scores, st, fsPair, fsGame) {
 function buildEn(scores, st, fsPair, fsGame) {
   const maxW = st.topWins[0][1];
   const bestTeams = st.topWins.filter(x => x[1] === maxW).map(x => teamEn(x[0]));
-  const blow = st.blowouts[0].g;
+  const xmas = st.xmas.length > 0;
+  const blow = (xmas ? st.xmasBlowouts[0] : st.blowouts[0]).g;
   const blowWin = blow.winner === 'away' ? blow.away.abbr : blow.home.abbr;
   const blowLose = blow.winner === 'away' ? blow.home.abbr : blow.away.abbr;
   const closeG = st.closest[0].g;
   const hi = st.highest[0].g;
   const top = st.topScorers.slice(0, 3);
-  const xmas = st.xmas.length > 0;
 
   const parts = [];
-  parts.push(`[Weekly Recap] ${st.total} games were completed across the league. ${listPhrase(bestTeams, false)} tied for the league lead with ${maxW} wins apiece, the most consistent teams of the week${xmas ? `, while the ${teamEn(blowWin)} routed the ${teamEn(blowLose)} on Christmas Day in the week's most dominant showing` : `, with the ${teamEn(blowWin)} posting the week's most lopsided win`}.`);
+  parts.push(`[Weekly Recap] ${st.total} games were completed across the league. ${listPhrase(bestTeams, false)} tied for the league lead with ${maxW} wins apiece, the most consistent teams of the week${xmas ? `, while the ${teamEn(blowWin)} routed the ${teamEn(blowLose)} on Christmas Day in the day's most dominant showing` : `, with the ${teamEn(blowWin)} posting the week's most lopsided win`}.`);
   if (top.length) {
     let s = `${top[0].name} led the week with a ${top[0].pts}-point game`;
     if (top.length > 1) s += `, while ${top.slice(1).map(x => x.name).join(' and ')} also chipped in big scoring nights`;
     parts.push(`On the individual front, ${s}.`);
   }
   const bits = [];
-  if (fsGame && fsPair) {
-    const lebronAway = fsGame.away.abbr === fsPair.lebron;
-    const visitor = teamEn(lebronAway ? fsPair.lebron : fsPair.bronny);
-    const host = teamEn(lebronAway ? fsPair.bronny : fsPair.lebron);
-    bits.push(`the ${visitor}' visit to the ${host} drew extra attention on Christmas, with LeBron James on the ${teamEn(fsPair.lebron)} and Bronny James on the ${teamEn(fsPair.bronny)} sharing the floor in a rare father-son matchup`);
-  } else if (xmas) {
-    bits.push('Christmas Day remained the centerpiece of the schedule');
-  }
-  if (!fsGame || !closeG || closeG.id !== fsGame.id) {
-    bits.push(`the ${teamEn(closeG.away.abbr)} and ${teamEn(closeG.home.abbr)} went down to the wire`);
-  }
-  if (!fsGame || !hi || hi.id !== fsGame.id) {
-    bits.push(`the ${teamEn(hi.away.abbr)} and ${teamEn(hi.home.abbr)} combined for the week's highest-scoring up-tempo battle`);
+  const fsOnXmas = fsGame && fsPair && (fsGame.day || '').slice(5) === '12-25';
+  if (xmas) {
+    if (fsOnXmas) {
+      const lebronAway = fsGame.away.abbr === fsPair.lebron;
+      const visitor = teamEn(lebronAway ? fsPair.lebron : fsPair.bronny);
+      const host = teamEn(lebronAway ? fsPair.bronny : fsPair.lebron);
+      bits.push(`the ${visitor}' visit to the ${host} drew extra attention on Christmas, with LeBron James on the ${teamEn(fsPair.lebron)} and Bronny James on the ${teamEn(fsPair.bronny)} sharing the floor in a rare father-son matchup`);
+    }
+    const xc = st.xmasClosest.find(x => x.g.id !== blow.id && (!fsOnXmas || x.g.id !== fsGame.id));
+    if (xc) {
+      bits.push(`the ${teamEn(xc.g.away.abbr)} and ${teamEn(xc.g.home.abbr)} went down to the wire`);
+    }
+  } else {
+    if (fsGame && fsPair) {
+      const lebronAway = fsGame.away.abbr === fsPair.lebron;
+      const visitor = teamEn(lebronAway ? fsPair.lebron : fsPair.bronny);
+      const host = teamEn(lebronAway ? fsPair.bronny : fsPair.lebron);
+      bits.push(`the ${visitor}' visit to the ${host} featured LeBron James on the ${teamEn(fsPair.lebron)} and Bronny James on the ${teamEn(fsPair.bronny)} sharing the floor in a rare father-son matchup`);
+    }
+    if (!fsGame || closeG.id !== fsGame.id) {
+      bits.push(`the ${teamEn(closeG.away.abbr)} and ${teamEn(closeG.home.abbr)} went down to the wire`);
+    }
+    if (!fsGame || hi.id !== fsGame.id) {
+      bits.push(`the ${teamEn(hi.away.abbr)} and ${teamEn(hi.home.abbr)} combined for the week's highest-scoring up-tempo battle`);
+    }
   }
   const tail = bits.join('; ');
   parts.push(tail.charAt(0).toUpperCase() + tail.slice(1) + '.');
