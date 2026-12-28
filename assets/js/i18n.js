@@ -97,6 +97,14 @@
     'Summary copied': '摘要已复制',
     'Image generated': '图片已生成',
 
+    /* ---------- homepage weekly scoreboard ---------- */
+    'This week\'s latest scores': '本周最新战报',
+    'Refreshed every Sunday afternoon': '每周日下午自动更新',
+    'Scoreboard updated': '战报更新于',
+    'Final': '已结束',
+    'No completed games this week': '本周暂无已结束比赛',
+    'Weekly scores': '本周战报',
+
     'Loading...': '加载中...',
     'Loading data...': '数据加载中...',
     'Loading data, please wait...': '正在加载数据，请稍候...',

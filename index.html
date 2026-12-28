@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <title data-i18n="NBA Player Stats, Injury Report &amp; Contracts | Player Hub">NBA Player Stats, Injury Report &amp; Contracts | Player Hub</title>
 <meta name="description" data-i18n-content="Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data." content="Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data.">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=20261228a">
 <script defer src="assets/js/ga4.js?v=20261223c"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/">
 <link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/">
@@ -161,6 +161,15 @@
     </div>
   </section>
 
+  <!-- ================= WEEKLY SCOREBOARD ================= -->
+  <section class="section ws-section reveal" id="weekly-scores">
+    <div class="ws-head">
+      <div class="ws-title"><span class="ws-dot"></span><h2 data-i18n="This week's latest scores">This week's latest scores</h2><span class="ws-updated" id="ws-updated"></span></div>
+      <span class="ws-cadence" data-i18n="Refreshed every Sunday afternoon">Refreshed every Sunday afternoon</span>
+    </div>
+    <div class="ws-rail" id="ws-rail"></div>
+  </section>
+
   <!-- ================= MODULES ================= -->
   <section class="section">
     <div class="section-head reveal">
@@ -235,10 +244,11 @@
   </div>
 </div>
 
-<script src="assets/js/i18n.js?v=20261223c"></script><script src="assets/js/data.js?v=20261223c"></script>
+<script src="assets/js/i18n.js?v=20261228a"></script><script src="assets/js/data.js?v=20261223c"></script>
 <script src="assets/js/api.js?v=20261223c"></script>
 <script src="assets/data/home-player-links.js?v=20261223c"></script>
 <script src="assets/data/player-career-teams.js?v=20261223c"></script>
+<script src="assets/data/weekly-scores.js?v=20261228a"></script>
 <script src="assets/js/zh-names.js?v=20261223c"></script><script src="assets/js/app.js?v=20261223c"></script><script src="assets/js/share.js?v=20261223c"></script>
 <script>
 (function () {
@@ -261,6 +271,43 @@
   document.getElementById('hero-arrow2').innerHTML = U.icon('arrowUpRight', 15);
   document.getElementById('all-arrow').innerHTML = U.icon('arrowRight', 14);
   document.getElementById('cmp-arrow').innerHTML = U.icon('arrowUpRight', 14);
+
+  // ===== Weekly latest scoreboard (ESPN public final scores, Sundays) =====
+  (function renderWeeklyScores() {
+    var box = document.getElementById('weekly-scores');
+    var rail = document.getElementById('ws-rail');
+    var updated = document.getElementById('ws-updated');
+    if (!box || !rail) return;
+    var payload = window.__WEEKLY_SCORES__;
+    var games = payload && Array.isArray(payload.games) ? payload.games : [];
+    if (!games.length) {
+      rail.innerHTML = '<div class="ws-empty">' + U.esc(I('No completed games this week')) + '</div>';
+      if (updated) updated.textContent = '';
+      return;
+    }
+    if (updated && payload.updatedAt) {
+      updated.textContent = I('Scoreboard updated') + ' ' + U.fmtDate(payload.updatedAt);
+    }
+    function teamRow(side, isWin) {
+      var logo = side.logo
+        ? '<img class="ws-logo" src="' + U.esc(side.logo) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
+        : '<span class="ws-logo ws-logo-ph"></span>';
+      return '<div class="ws-team' + (isWin ? ' is-win' : '') + '">' +
+        logo +
+        '<span class="ws-name">' + U.esc(U.teamName(side.abbr)) + '</span>' +
+        '<b class="ws-score">' + (side.score != null ? side.score : '—') + '</b>' +
+        '</div>';
+    }
+    rail.innerHTML = games.slice(0, 10).map(function (g) {
+      return '<div class="ws-card">' +
+        '<div class="ws-card-top"><span class="ws-date">' + U.esc(U.fmtDate(g.date)) + '</span>' +
+        '<span class="ws-final">' + I('Final') + '</span></div>' +
+        teamRow(g.away, g.winner === 'away') +
+        teamRow(g.home, g.winner === 'home') +
+        '</div>';
+    }).join('');
+    U.observeElements([box]);
+  })();
 
   // Hero dual CTA behaves like a single-select switch: hover moves the active
   // (solid) state to the hovered button; leaving restores the default (Players).

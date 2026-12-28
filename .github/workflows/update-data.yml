@@ -21,6 +21,7 @@
 #     directory used by the player index. On failure the previous good
 #     leaguePlayers snapshot is retained.
 #   - Curated 10-player dashboard / contracts / transactions stay in the seed.
+#   - Weekly final scores are handled separately by weekly-scores.yml (Sundays).
 #
 # Schedule notes:
 #   - GitHub cron uses UTC. '0 3 * * *' = every day at 03:00 UTC
@@ -49,6 +50,8 @@ on:
       - 'assets/data/player-alias.js'
       - 'assets/data/home-player-links.js'
       - 'assets/data/player-career-teams.js'
+      - 'assets/data/weekly-scores.js'
+      - 'assets/data/weekly-scores.json'
       # Bot-generated pages must not re-trigger a data refresh.
       - 'players/**'
       - 'injuries/**'

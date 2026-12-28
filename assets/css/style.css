@@ -1205,6 +1205,37 @@ body.detail-open { overflow: hidden; }
 .ft-card-meta .ft-arrow { color: var(--accent-cyan); font-size: 12px; }
 .ft-empty { font-size: 12px; color: var(--text-tertiary); padding: 6px 0; }
 
+/* Homepage weekly scoreboard: horizontal final-score cards below hero CTAs */
+.ws-section { padding-top: 4px; }
+.ws-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.ws-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ws-title h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
+.ws-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-cyan); box-shadow: 0 0 12px var(--accent-cyan); flex: none; }
+.ws-updated { font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono); }
+.ws-cadence { font-size: 11px; color: var(--text-tertiary); border: 1px solid var(--border-subtle); background: var(--fill-1); border-radius: 999px; padding: 4px 11px; }
+.ws-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 0 14px; scrollbar-width: thin; scrollbar-color: rgba(var(--rgb-cyan), 0.45) rgba(var(--rgb-cyan), 0.06); }
+.ws-rail::-webkit-scrollbar { height: 8px; }
+.ws-rail::-webkit-scrollbar-track { background: rgba(var(--rgb-cyan), 0.06); border-radius: 99px; margin: 0 4px; }
+.ws-rail::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, rgba(var(--rgb-cyan), 0.65), rgba(var(--rgb-blue), 0.55));
+  border: 1px solid rgba(var(--rgb-cyan), 0.35);
+  border-radius: 99px;
+  box-shadow: 0 0 10px rgba(var(--rgb-cyan), 0.22);
+}
+.ws-card { flex: 0 0 208px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; padding: 12px 13px 13px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--fill-2); transition: border-color .18s, transform .18s; }
+.ws-card:hover { border-color: rgba(var(--rgb-cyan), .5); transform: translateY(2px); }
+.ws-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 7px; border-bottom: 1px solid var(--border-subtle); }
+.ws-date { font-size: 11px; color: var(--text-secondary); font-family: var(--font-mono); }
+.ws-final { font-size: 10px; letter-spacing: .04em; color: var(--accent-cyan); background: rgba(var(--rgb-cyan), .1); border: 1px solid rgba(var(--rgb-cyan), .28); border-radius: 999px; padding: 1px 7px; }
+.ws-team { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+.ws-logo { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.ws-logo-ph { border-radius: 50%; background: var(--fill-3); }
+.ws-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-score { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--text-secondary); letter-spacing: -0.02em; }
+.ws-team.is-win .ws-name, .ws-team.is-win .ws-score { color: var(--text-primary); }
+.ws-team.is-win .ws-score { color: var(--accent-cyan); }
+.ws-empty { font-size: 12px; color: var(--text-tertiary); padding: 12px 0; }
+
 /* ---------- Bilingual prerendered topic pages ----------
    Injury topic pages ship both en/zh text in .i18n-en / .i18n-zh spans;
    i18n.js sets <html lang="zh-CN"> when ?lang=zh is active, so this toggles
@@ -1471,6 +1502,8 @@ body.share-open { overflow: hidden; }
 :root[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(var(--rgb-cyan), 0.55); }
 :root[data-theme="light"] .ft-rail::-webkit-scrollbar-thumb { background: linear-gradient(90deg, rgba(var(--rgb-cyan), 0.55), rgba(var(--rgb-blue), 0.45)); border-color: rgba(var(--rgb-cyan), 0.3); }
 :root[data-theme="light"] .ft-rail::-webkit-scrollbar-thumb:hover { background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue)); }
+:root[data-theme="light"] .ws-rail::-webkit-scrollbar-thumb { background: linear-gradient(90deg, rgba(var(--rgb-cyan), 0.55), rgba(var(--rgb-blue), 0.45)); border-color: rgba(var(--rgb-cyan), 0.3); }
+:root[data-theme="light"] .ws-rail::-webkit-scrollbar-thumb:hover { background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue)); }
 
 /* Cards — swap the heavy black shadows for diffuse slate ones */
 :root[data-theme="light"] .card { box-shadow: 0 1px 2px rgba(16, 30, 54, 0.04); }
