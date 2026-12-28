@@ -1232,6 +1232,19 @@ body.detail-open { overflow: hidden; }
 .ws-team.is-win .ws-name, .ws-team.is-win .ws-score { color: var(--text-primary); }
 .ws-team.is-win .ws-score { color: var(--accent-cyan); }
 .ws-empty { font-size: 12px; color: var(--text-tertiary); padding: 12px 0; }
+/* Weekly recap SEO article — below all scorecards inside the scoreboard block */
+.ws-recap { margin-top: 22px; padding: 18px 20px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--fill-1); }
+.ws-recap-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 11px; }
+.ws-recap-bar { width: 3px; height: 18px; border-radius: 2px; background: linear-gradient(180deg, var(--accent-cyan), var(--accent-blue)); flex: none; }
+.ws-recap-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.01em; }
+.ws-recap-range { font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono); }
+.ws-recap-body { margin: 0; font-size: 13px; line-height: 1.9; color: var(--text-secondary); letter-spacing: 0.01em; }
+/* Bilingual gating for the recap block: block-level, not inline */
+.recap-en { display: none; }
+html[lang="zh-CN"] .recap-en { display: none; }
+html[lang="zh-CN"] .recap-zh { display: block; }
+:root:not([lang="zh-CN"]) .recap-en { display: block; }
+:root:not([lang="zh-CN"]) .recap-zh { display: none; }
 
 /* ---------- Bilingual prerendered topic pages ----------
    Injury topic pages ship both en/zh text in .i18n-en / .i18n-zh spans;

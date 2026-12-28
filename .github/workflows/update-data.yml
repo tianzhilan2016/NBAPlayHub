@@ -52,6 +52,7 @@ on:
       - 'assets/data/player-career-teams.js'
       - 'assets/data/weekly-scores.js'
       - 'assets/data/weekly-scores.json'
+      - 'assets/data/weekly-recap.json'
       # Bot-generated pages must not re-trigger a data refresh.
       - 'players/**'
       - 'injuries/**'

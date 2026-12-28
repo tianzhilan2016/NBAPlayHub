@@ -38,14 +38,17 @@ jobs:
       - name: Refresh weekly scores
         run: node scripts/fetch-weekly-scores.mjs
 
+      - name: Refresh weekly recap SEO article
+        run: node scripts/fetch-weekly-recap.mjs
+
       - name: Commit if changed
         run: |
           git config user.name  "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          TARGETS="assets/data/weekly-scores.js assets/data/weekly-scores.json"
+          TARGETS="assets/data/weekly-scores.js assets/data/weekly-scores.json assets/data/weekly-recap.json index.html"
           if [ -n "$(git status --porcelain $TARGETS)" ]; then
             git add $TARGETS
-            git commit -m "chore(data): refresh weekly NBA scores $(date -u +%Y-%m-%d)"
+            git commit -m "chore(data): refresh weekly NBA scores + recap $(date -u +%Y-%m-%d) [skip ci]"
             git push
             echo "Committed updated weekly scores."
           else

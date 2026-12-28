@@ -1,0 +1,646 @@
+{
+  "updatedAt": "2026-12-28T09:32:15.702Z",
+  "weekStart": "2026-12-21",
+  "weekEnd": "2026-12-27",
+  "gamesCount": 53,
+  "leaders": [
+    {
+      "pts": 22,
+      "name": "Grayson Allen",
+      "homeAway": "home",
+      "gameId": "401910159"
+    },
+    {
+      "pts": 25,
+      "name": "Jaylen Brown",
+      "homeAway": "away",
+      "gameId": "401910159"
+    },
+    {
+      "pts": 26,
+      "name": "Sam Merrill",
+      "homeAway": "home",
+      "gameId": "401910160"
+    },
+    {
+      "pts": 22,
+      "name": "Karl-Anthony Towns",
+      "homeAway": "away",
+      "gameId": "401910160"
+    },
+    {
+      "pts": 30,
+      "name": "Desmond Bane",
+      "homeAway": "home",
+      "gameId": "401910161"
+    },
+    {
+      "pts": 18,
+      "name": "De'Andre Hunter",
+      "homeAway": "away",
+      "gameId": "401910161"
+    },
+    {
+      "pts": 19,
+      "name": "Tyler Bilodeau",
+      "homeAway": "home",
+      "gameId": "401910162"
+    },
+    {
+      "pts": 14,
+      "name": "Jrue Holiday",
+      "homeAway": "away",
+      "gameId": "401910162"
+    },
+    {
+      "pts": 24,
+      "name": "Giannis Antetokounmpo",
+      "homeAway": "home",
+      "gameId": "401910163"
+    },
+    {
+      "pts": 40,
+      "name": "Norman Powell",
+      "homeAway": "away",
+      "gameId": "401910163"
+    },
+    {
+      "pts": 39,
+      "name": "LaMelo Ball",
+      "homeAway": "home",
+      "gameId": "401910164"
+    },
+    {
+      "pts": 40,
+      "name": "Devin Booker",
+      "homeAway": "away",
+      "gameId": "401910164"
+    },
+    {
+      "pts": 16,
+      "name": "Jalen Green",
+      "homeAway": "home",
+      "gameId": "401910165"
+    },
+    {
+      "pts": 18,
+      "name": "Cedric Coward",
+      "homeAway": "away",
+      "gameId": "401910165"
+    },
+    {
+      "pts": 30,
+      "name": "Dylan Harper",
+      "homeAway": "home",
+      "gameId": "401910166"
+    },
+    {
+      "pts": 20,
+      "name": "Ryan Rollins",
+      "homeAway": "away",
+      "gameId": "401910166"
+    },
+    {
+      "pts": 39,
+      "name": "Luka Doncic",
+      "homeAway": "home",
+      "gameId": "401910167"
+    },
+    {
+      "pts": 23,
+      "name": "Aaron Nesmith",
+      "homeAway": "away",
+      "gameId": "401910167"
+    },
+    {
+      "pts": 13,
+      "name": "Aaron Gordon",
+      "homeAway": "home",
+      "gameId": "401910168"
+    },
+    {
+      "pts": 23,
+      "name": "Rui Hachimura",
+      "homeAway": "away",
+      "gameId": "401910168"
+    },
+    {
+      "pts": 23,
+      "name": "AJ Dybantsa",
+      "homeAway": "home",
+      "gameId": "401910169"
+    },
+    {
+      "pts": 40,
+      "name": "Immanuel Quickley",
+      "homeAway": "away",
+      "gameId": "401910169"
+    },
+    {
+      "pts": 31,
+      "name": "Shai Gilgeous-Alexander",
+      "homeAway": "home",
+      "gameId": "401910170"
+    },
+    {
+      "pts": 22,
+      "name": "Duncan Robinson",
+      "homeAway": "away",
+      "gameId": "401910170"
+    },
+    {
+      "pts": 29,
+      "name": "Brandin Podziemski",
+      "homeAway": "home",
+      "gameId": "401910171"
+    },
+    {
+      "pts": 29,
+      "name": "Cooper Flagg",
+      "homeAway": "away",
+      "gameId": "401910171"
+    },
+    {
+      "pts": 27,
+      "name": "Luguentz Dort",
+      "homeAway": "home",
+      "gameId": "401910172"
+    },
+    {
+      "pts": 17,
+      "name": "Isaiah Joe",
+      "homeAway": "away",
+      "gameId": "401910172"
+    },
+    {
+      "pts": 28,
+      "name": "Desmond Bane",
+      "homeAway": "home",
+      "gameId": "401910173"
+    },
+    {
+      "pts": 35,
+      "name": "Brandon Miller",
+      "homeAway": "away",
+      "gameId": "401910173"
+    },
+    {
+      "pts": 26,
+      "name": "Kyshawn George",
+      "homeAway": "home",
+      "gameId": "401910174"
+    },
+    {
+      "pts": 26,
+      "name": "James Harden",
+      "homeAway": "away",
+      "gameId": "401910174"
+    },
+    {
+      "pts": 26,
+      "name": "Jayson Tatum",
+      "homeAway": "home",
+      "gameId": "401910175"
+    },
+    {
+      "pts": 27,
+      "name": "Deni Avdija",
+      "homeAway": "away",
+      "gameId": "401910175"
+    },
+    {
+      "pts": 19,
+      "name": "Julius Randle",
+      "homeAway": "home",
+      "gameId": "401910176"
+    },
+    {
+      "pts": 25,
+      "name": "Victor Wembanyama",
+      "homeAway": "away",
+      "gameId": "401910176"
+    },
+    {
+      "pts": 28,
+      "name": "Giannis Antetokounmpo",
+      "homeAway": "home",
+      "gameId": "401910177"
+    },
+    {
+      "pts": 25,
+      "name": "Buddy Hield",
+      "homeAway": "away",
+      "gameId": "401910177"
+    },
+    {
+      "pts": 29,
+      "name": "Jalen Brunson",
+      "homeAway": "home",
+      "gameId": "401910178"
+    },
+    {
+      "pts": 30,
+      "name": "Lauri Markkanen",
+      "homeAway": "away",
+      "gameId": "401910178"
+    },
+    {
+      "pts": 20,
+      "name": "Jaylen Brown",
+      "homeAway": "home",
+      "gameId": "401910179"
+    },
+    {
+      "pts": 27,
+      "name": "Alperen Sengun",
+      "homeAway": "away",
+      "gameId": "401910179"
+    },
+    {
+      "pts": 24,
+      "name": "Cedric Coward",
+      "homeAway": "home",
+      "gameId": "401910180"
+    },
+    {
+      "pts": 20,
+      "name": "Nate Bittle",
+      "homeAway": "away",
+      "gameId": "401910180"
+    },
+    {
+      "pts": 23,
+      "name": "Kyle Kuzma",
+      "homeAway": "home",
+      "gameId": "401910181"
+    },
+    {
+      "pts": 23,
+      "name": "Rudy Gobert",
+      "homeAway": "away",
+      "gameId": "401910181"
+    },
+    {
+      "pts": 24,
+      "name": "Jeremiah Fears",
+      "homeAway": "home",
+      "gameId": "401910182"
+    },
+    {
+      "pts": 25,
+      "name": "Aday Mara",
+      "homeAway": "away",
+      "gameId": "401910182"
+    },
+    {
+      "pts": 26,
+      "name": "Devin Booker",
+      "homeAway": "home",
+      "gameId": "401910183"
+    },
+    {
+      "pts": 25,
+      "name": "Obi Toppin",
+      "homeAway": "away",
+      "gameId": "401910183"
+    },
+    {
+      "pts": 24,
+      "name": "Luka Doncic",
+      "homeAway": "home",
+      "gameId": "401910184"
+    },
+    {
+      "pts": 39,
+      "name": "Jamal Murray",
+      "homeAway": "away",
+      "gameId": "401910184"
+    },
+    {
+      "pts": 28,
+      "name": "Darius Acuff Jr.",
+      "homeAway": "home",
+      "gameId": "401910185"
+    },
+    {
+      "pts": 39,
+      "name": "Cooper Flagg",
+      "homeAway": "away",
+      "gameId": "401910185"
+    },
+    {
+      "pts": 19,
+      "name": "Aaron Gordon",
+      "homeAway": "home",
+      "gameId": "401910186"
+    },
+    {
+      "pts": 32,
+      "name": "Stephen Curry",
+      "homeAway": "away",
+      "gameId": "401910186"
+    },
+    {
+      "pts": 32,
+      "name": "Jalen Brunson",
+      "homeAway": "home",
+      "gameId": "401909097"
+    },
+    {
+      "pts": 41,
+      "name": "Victor Wembanyama",
+      "homeAway": "away",
+      "gameId": "401909097"
+    },
+    {
+      "pts": 30,
+      "name": "Jayson Tatum",
+      "homeAway": "home",
+      "gameId": "401909098"
+    },
+    {
+      "pts": 21,
+      "name": "Giannis Antetokounmpo",
+      "homeAway": "away",
+      "gameId": "401909098"
+    },
+    {
+      "pts": 25,
+      "name": "Austin Reaves",
+      "homeAway": "home",
+      "gameId": "401909099"
+    },
+    {
+      "pts": 29,
+      "name": "Tyrese Maxey",
+      "homeAway": "away",
+      "gameId": "401909099"
+    },
+    {
+      "pts": 22,
+      "name": "Jaden McDaniels",
+      "homeAway": "home",
+      "gameId": "401909100"
+    },
+    {
+      "pts": 38,
+      "name": "Shai Gilgeous-Alexander",
+      "homeAway": "away",
+      "gameId": "401909100"
+    },
+    {
+      "pts": 23,
+      "name": "Stephen Curry",
+      "homeAway": "home",
+      "gameId": "401909101"
+    },
+    {
+      "pts": 27,
+      "name": "Jamal Murray",
+      "homeAway": "away",
+      "gameId": "401909101"
+    },
+    {
+      "pts": 25,
+      "name": "AJ Dybantsa",
+      "homeAway": "home",
+      "gameId": "401910187"
+    },
+    {
+      "pts": 35,
+      "name": "Ja Morant",
+      "homeAway": "away",
+      "gameId": "401910187"
+    },
+    {
+      "pts": 29,
+      "name": "Onyeka Okongwu",
+      "homeAway": "home",
+      "gameId": "401910188"
+    },
+    {
+      "pts": 31,
+      "name": "Naz Reid",
+      "homeAway": "away",
+      "gameId": "401910188"
+    },
+    {
+      "pts": 19,
+      "name": "Lauri Markkanen",
+      "homeAway": "home",
+      "gameId": "401910189"
+    },
+    {
+      "pts": 20,
+      "name": "Pascal Siakam",
+      "homeAway": "away",
+      "gameId": "401910189"
+    },
+    {
+      "pts": 33,
+      "name": "Julius Randle",
+      "homeAway": "home",
+      "gameId": "401910190"
+    },
+    {
+      "pts": 29,
+      "name": "Zion Williamson",
+      "homeAway": "away",
+      "gameId": "401910190"
+    },
+    {
+      "pts": 29,
+      "name": "Desmond Bane",
+      "homeAway": "home",
+      "gameId": "401910191"
+    },
+    {
+      "pts": 28,
+      "name": "RJ Barrett",
+      "homeAway": "away",
+      "gameId": "401910191"
+    },
+    {
+      "pts": 21,
+      "name": "Norman Powell",
+      "homeAway": "home",
+      "gameId": "401910192"
+    },
+    {
+      "pts": 28,
+      "name": "Isaiah Joe",
+      "homeAway": "away",
+      "gameId": "401910192"
+    },
+    {
+      "pts": 41,
+      "name": "Cooper Flagg",
+      "homeAway": "home",
+      "gameId": "401910193"
+    },
+    {
+      "pts": 31,
+      "name": "Devin Booker",
+      "homeAway": "away",
+      "gameId": "401910193"
+    },
+    {
+      "pts": 19,
+      "name": "Brandon Ingram",
+      "homeAway": "home",
+      "gameId": "401910194"
+    },
+    {
+      "pts": 23,
+      "name": "Taylor Hendricks",
+      "homeAway": "away",
+      "gameId": "401910194"
+    },
+    {
+      "pts": 36,
+      "name": "Alperen Sengun",
+      "homeAway": "home",
+      "gameId": "401910195"
+    },
+    {
+      "pts": 29,
+      "name": "Jared McCain",
+      "homeAway": "away",
+      "gameId": "401910195"
+    },
+    {
+      "pts": 34,
+      "name": "Donovan Mitchell",
+      "homeAway": "home",
+      "gameId": "401910196"
+    },
+    {
+      "pts": 24,
+      "name": "Trae Young",
+      "homeAway": "away",
+      "gameId": "401910196"
+    },
+    {
+      "pts": 27,
+      "name": "Giannis Antetokounmpo",
+      "homeAway": "home",
+      "gameId": "401910197"
+    },
+    {
+      "pts": 33,
+      "name": "Brandon Miller",
+      "homeAway": "away",
+      "gameId": "401910197"
+    },
+    {
+      "pts": 27,
+      "name": "Jalen Brunson",
+      "homeAway": "home",
+      "gameId": "401910198"
+    },
+    {
+      "pts": 23,
+      "name": "Julius Randle",
+      "homeAway": "away",
+      "gameId": "401910198"
+    },
+    {
+      "pts": 27,
+      "name": "Kevin Porter Jr.",
+      "homeAway": "home",
+      "gameId": "401910199"
+    },
+    {
+      "pts": 16,
+      "name": "Kel'el Ware",
+      "homeAway": "away",
+      "gameId": "401910199"
+    },
+    {
+      "pts": 37,
+      "name": "Darius Acuff Jr.",
+      "homeAway": "home",
+      "gameId": "401910200"
+    },
+    {
+      "pts": 25,
+      "name": "Lauri Markkanen",
+      "homeAway": "away",
+      "gameId": "401910200"
+    },
+    {
+      "pts": 19,
+      "name": "Kevin Huerter",
+      "homeAway": "home",
+      "gameId": "401910201"
+    },
+    {
+      "pts": 24,
+      "name": "Toumani Camara",
+      "homeAway": "away",
+      "gameId": "401910201"
+    },
+    {
+      "pts": 26,
+      "name": "Dylan Harper",
+      "homeAway": "home",
+      "gameId": "401910202"
+    },
+    {
+      "pts": 16,
+      "name": "Jalen Wilson",
+      "homeAway": "away",
+      "gameId": "401910202"
+    },
+    {
+      "pts": 38,
+      "name": "Jamal Murray",
+      "homeAway": "home",
+      "gameId": "401910203"
+    },
+    {
+      "pts": 21,
+      "name": "Jay Huff",
+      "homeAway": "away",
+      "gameId": "401910203"
+    },
+    {
+      "pts": 28,
+      "name": "Yaxel Lendeborg",
+      "homeAway": "home",
+      "gameId": "401910204"
+    },
+    {
+      "pts": 22,
+      "name": "Jaden McDaniels",
+      "homeAway": "away",
+      "gameId": "401910204"
+    },
+    {
+      "pts": 21,
+      "name": "Brook Lopez",
+      "homeAway": "home",
+      "gameId": "401910205"
+    },
+    {
+      "pts": 39,
+      "name": "Tyrese Maxey",
+      "homeAway": "away",
+      "gameId": "401910205"
+    },
+    {
+      "pts": 40,
+      "name": "Austin Reaves",
+      "homeAway": "home",
+      "gameId": "401910206"
+    },
+    {
+      "pts": 16,
+      "name": "Cedric Coward",
+      "homeAway": "away",
+      "gameId": "401910206"
+    }
+  ],
+  "zhText": "上周美职篮战报总结（2026年12月21日—2026年12月27日）：按美东比赛日统计，上周共结束 53 场常规赛，其中 2026年12月23日 单日 15 场最为密集。圣诞大战成为焦点，5 场对决中马刺93∶91尼克斯；热火85∶131凯尔特人；76人126∶104湖人等结果陆续出炉。分差方面，热火85∶131凯尔特人 的 46 分差距为本周最大；进攻端 公牛143∶110热火 双方合计 253 分，领跑本周得分榜，黄蜂129∶123热火 以 252 分紧随其后。整周 黄蜂、马刺、掘金 各取 4 胜，胜场并列最多。球员场上表现同样亮眼：砍下 40+ 的有 库珀·弗拉格 41 分、维克托·文班亚马 41 分、诺曼·鲍威尔 40 分、德文·布克 40 分、伊曼纽尔·奎克利 40 分、奥斯汀·里夫斯 40 分；拉梅洛·鲍尔 39 分、卢卡·东契奇 39 分、贾马尔·穆雷 39 分 等也交出高分表现。以上单场得分与比分均取自公开赛事数据。本周战报按周日自动更新，点击上方「上周战报」可查看逐日完整比分，或进入球员档案了解本赛季数据与伤病动态。",
+  "enText": "Last week's NBA recap (Dec 21, 2026–Dec 27, 2026): 53 regular-season games were completed by Eastern-Time game day, with 15 games on Dec 23, 2026 making it the busiest day. Christmas Day featured 5 matchups, including SA 93-91 NY and MIA 85-131 BOS. The largest margin was MIA 85-131 BOS, a 46-point blowout, while CHI 143-110 MIA led the week with 253 combined points. CHA, SA and DEN tied for the most wins with 4. On the player side, Cooper Flagg (41), Victor Wembanyama (41), Norman Powell (40), Devin Booker (40), Immanuel Quickley (40) and Austin Reaves (40) each scored 40 or more points in a single game. All scores and leaders come from ESPN's public data and refresh automatically every Sunday afternoon. Scroll up for the full day-by-day scoreboard, or open a player profile for season stats and injury status."
+}
