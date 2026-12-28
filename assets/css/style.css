@@ -1213,8 +1213,13 @@ body.detail-open { overflow: hidden; }
 .ws-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-cyan); box-shadow: 0 0 12px var(--accent-cyan); flex: none; }
 .ws-updated { font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono); }
 .ws-cadence { font-size: 11px; color: var(--text-tertiary); border: 1px solid var(--border-subtle); background: var(--fill-1); border-radius: 999px; padding: 4px 11px; }
-.ws-rail { display: flex; flex-wrap: wrap; gap: 10px; }
-.ws-card { flex: 1 1 190px; min-width: 170px; display: flex; flex-direction: column; gap: 8px; padding: 12px 13px 13px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--fill-2); transition: border-color .18s, transform .18s; }
+.ws-rail { display: flex; flex-direction: column; gap: 16px; }
+.ws-day { display: flex; flex-direction: column; gap: 9px; }
+.ws-day-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ws-day-label { font-size: 13px; font-weight: 700; color: var(--text-primary); font-family: var(--font-mono); letter-spacing: .01em; }
+.ws-day-count { font-size: 11px; color: var(--text-tertiary); border: 1px solid var(--border-subtle); background: var(--fill-1); border-radius: 999px; padding: 1px 9px; }
+.ws-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.ws-card { flex: 1 1 190px; min-width: 170px; display: flex; flex-direction: column; gap: 8px; padding: 11px 13px 12px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--fill-2); transition: border-color .18s, transform .18s; }
 .ws-card:hover { border-color: rgba(var(--rgb-cyan), .5); transform: translateY(2px); }
 .ws-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 7px; border-bottom: 1px solid var(--border-subtle); }
 .ws-date { font-size: 11px; color: var(--text-secondary); font-family: var(--font-mono); }

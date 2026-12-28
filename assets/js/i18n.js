@@ -98,12 +98,16 @@
     'Image generated': '图片已生成',
 
     /* ---------- homepage weekly scoreboard ---------- */
-    'This week\'s latest scores': '本周最新战报',
+    'Last week\'s scores (Mon–Sun)': '上周战报（周一至周日）',
     'Refreshed every Sunday afternoon': '每周日下午自动更新',
     'Scoreboard updated': '战报更新于',
     'Final': '已结束',
+    'games': '场',
     'No completed games this week': '本周暂无已结束比赛',
+    'No games': '当日无比赛',
     'Weekly scores': '本周战报',
+    'Mon': '周一', 'Tue': '周二', 'Wed': '周三', 'Thu': '周四',
+    'Fri': '周五', 'Sat': '周六', 'Sun': '周日',
 
     'Loading...': '加载中...',
     'Loading data...': '数据加载中...',

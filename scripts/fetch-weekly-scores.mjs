@@ -48,15 +48,44 @@ function log(msg) { console.log('[weekly-scores] ' + msg); }
 function pad2(n) { return String(n).padStart(2, '0'); }
 function ymd(d) { return '' + d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()); }
 
-// Default window: last 7 days ending today (UTC). The Sunday-afternoon
-// scheduled run therefore captures the full week of games.
+// NBA game days follow Eastern Time (a Sunday night game is UTC Monday).
+// Attribute each game to its America/New_York calendar date so "Mon–Sun"
+// matches the official schedule rather than drifting by a day in UTC.
+const ET_TZ = 'America/New_York';
+function etDateStr(date) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: ET_TZ, year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(date); // en-CA => YYYY-MM-DD
+}
+function addDays(iso, n) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d) + n * 86400000).toISOString().slice(0, 10);
+}
+function dowOf(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0=Sun, 1=Mon, ...
+}
+const compact = (iso) => iso.replace(/-/g, '');
+
+// Default window: the LAST COMPLETE calendar week (Mon–Sun, Eastern Time).
+// On a Monday run (e.g. 2026-12-28) this yields 2026-12-21 .. 2026-12-27.
+// On the Sunday-afternoon scheduled run it yields the week that just ended.
+// ESPN's `dates` filter is UTC-based, so fetch a padded UTC range and then
+// filter by each game's Eastern-Time date below.
 function windowDates() {
-  const now = new Date();
-  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const start = new Date(end.getTime() - 6 * 86400000);
+  const todayEt = etDateStr(new Date());
+  const daysSinceMonday = (dowOf(todayEt) + 6) % 7; // Mon=0 .. Sun=6
+  const thisMonday = addDays(todayEt, -daysSinceMonday);
+  const lastMonday = addDays(thisMonday, -7);
+  const lastSunday = addDays(thisMonday, -1);
+
+  const weekStart = compact(process.env.WEEKLY_SCORES_START || lastMonday);
+  const weekEnd = compact(process.env.WEEKLY_SCORES_END || lastSunday);
   return {
-    start: process.env.WEEKLY_SCORES_START || ymd(start),
-    end: process.env.WEEKLY_SCORES_END || ymd(end)
+    weekStartIso: weekStart.slice(0, 4) + '-' + weekStart.slice(4, 6) + '-' + weekStart.slice(6, 8),
+    weekEndIso: weekEnd.slice(0, 4) + '-' + weekEnd.slice(4, 6) + '-' + weekEnd.slice(6, 8),
+    start: compact(addDays(weekStart.slice(0, 4) + '-' + weekStart.slice(4, 6) + '-' + weekStart.slice(6, 8), -1)),
+    end: compact(addDays(weekEnd.slice(0, 4) + '-' + weekEnd.slice(4, 6) + '-' + weekEnd.slice(6, 8), 1))
   };
 }
 
@@ -203,8 +232,9 @@ function readPrevious() {
 }
 
 (async function main() {
-  const { start, end } = windowDates();
-  log('window ' + start + ' -> ' + end);
+  const w = windowDates();
+  const { start, end, weekStartIso, weekEndIso } = w;
+  log('week ' + weekStartIso + ' -> ' + weekEndIso + ' (Mon–Sun ET), UTC fetch ' + start + ' -> ' + end);
   let games = null;
   let source = '';
 
@@ -223,23 +253,29 @@ function readPrevious() {
     }
   }
 
-  if (!games) {
+  // Keep only games whose Eastern-Time date falls in the target Mon–Sun week,
+  // and tag each with its ET date so the homepage can group by day.
+  games = games
+    .map((g) => Object.assign({}, g, { day: etDateStr(new Date(g.date)) }))
+    .filter((g) => g.day >= weekStartIso && g.day <= weekEndIso);
+
+  // Oldest day first (Mon -> Sun), kickoff ascending within each day.
+  games.sort((a, b) => String(a.day).localeCompare(String(b.day))
+    || String(a.date).localeCompare(String(b.date))
+    || String(a.id).localeCompare(String(b.id)));
+
+  if (!games.length) {
     const prev = readPrevious();
     if (prev.length) {
-      log('keeping previous ' + prev.length + ' games (both sources failed)');
+      log('keeping previous ' + prev.length + ' games (no completed games for ' + weekStartIso + '..' + weekEndIso + ')');
       return;
     }
-    games = [];
-    source = 'unavailable';
   }
-
-  // Newest first, then stable by id.
-  games.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)));
 
   const payload = {
     updatedAt: new Date().toISOString(),
-    weekStart: start,
-    weekEnd: end,
+    weekStart: weekStartIso,
+    weekEnd: weekEndIso,
     source: source,
     games: games
   };

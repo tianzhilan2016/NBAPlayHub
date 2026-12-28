@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <title data-i18n="NBA Player Stats, Injury Report &amp; Contracts | Player Hub">NBA Player Stats, Injury Report &amp; Contracts | Player Hub</title>
 <meta name="description" data-i18n-content="Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data." content="Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data.">
-<link rel="stylesheet" href="assets/css/style.css?v=20261228b">
+<link rel="stylesheet" href="assets/css/style.css?v=20261228c">
 <script defer src="assets/js/ga4.js?v=20261223c"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/">
 <link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/">
@@ -163,7 +163,7 @@
     <!-- ================= WEEKLY SCOREBOARD (right below hero CTAs) ================= -->
     <div class="ws-section reveal in" id="weekly-scores">
       <div class="ws-head">
-        <div class="ws-title"><span class="ws-dot"></span><h2 data-i18n="This week's latest scores">This week's latest scores</h2><span class="ws-updated" id="ws-updated"></span></div>
+        <div class="ws-title"><span class="ws-dot"></span><h2 data-i18n="Last week's scores (Mon–Sun)">Last week's scores (Mon–Sun)</h2><span class="ws-updated" id="ws-updated"></span></div>
         <span class="ws-cadence" data-i18n="Refreshed every Sunday afternoon">Refreshed every Sunday afternoon</span>
       </div>
       <div class="ws-rail" id="ws-rail"></div>
@@ -244,11 +244,11 @@
   </div>
 </div>
 
-<script src="assets/js/i18n.js?v=20261228a"></script><script src="assets/js/data.js?v=20261223c"></script>
+<script src="assets/js/i18n.js?v=20261228c"></script><script src="assets/js/data.js?v=20261223c"></script>
 <script src="assets/js/api.js?v=20261223c"></script>
 <script src="assets/data/home-player-links.js?v=20261223c"></script>
 <script src="assets/data/player-career-teams.js?v=20261223c"></script>
-<script src="assets/data/weekly-scores.js?v=20261228a"></script>
+<script src="assets/data/weekly-scores.js?v=20261228c"></script>
 <script src="assets/js/zh-names.js?v=20261223c"></script><script src="assets/js/app.js?v=20261223c"></script><script src="assets/js/share.js?v=20261223c"></script>
 <script>
 (function () {
@@ -272,7 +272,7 @@
   document.getElementById('all-arrow').innerHTML = U.icon('arrowRight', 14);
   document.getElementById('cmp-arrow').innerHTML = U.icon('arrowUpRight', 14);
 
-  // ===== Weekly latest scoreboard (ESPN public final scores, Sundays) =====
+  // ===== Weekly scoreboard: all completed games of last Mon–Sun, by day =====
   (function renderWeeklyScores() {
     var box = document.getElementById('weekly-scores');
     var rail = document.getElementById('ws-rail');
@@ -286,8 +286,12 @@
       return;
     }
     if (updated && payload.updatedAt) {
-      updated.textContent = I('Scoreboard updated') + ' ' + U.fmtDate(payload.updatedAt);
+      var range = payload.weekStart && payload.weekEnd
+        ? ' · ' + U.fmtDate(payload.weekStart) + ' – ' + U.fmtDate(payload.weekEnd)
+        : '';
+      updated.textContent = I('Scoreboard updated') + ' ' + U.fmtDate(payload.updatedAt) + range;
     }
+    var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     function teamRow(side, isWin) {
       var logo = side.logo
         ? '<img class="ws-logo" src="' + U.esc(side.logo) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
@@ -298,12 +302,40 @@
         '<b class="ws-score">' + (side.score != null ? side.score : '—') + '</b>' +
         '</div>';
     }
-    rail.innerHTML = games.slice(0, 10).map(function (g) {
+    function card(g) {
       return '<div class="ws-card">' +
-        '<div class="ws-card-top"><span class="ws-date">' + U.esc(U.fmtDate(g.date)) + '</span>' +
-        '<span class="ws-final">' + I('Final') + '</span></div>' +
+        '<div class="ws-card-top"><span class="ws-final">' + I('Final') + '</span></div>' +
         teamRow(g.away, g.winner === 'away') +
         teamRow(g.home, g.winner === 'home') +
+        '</div>';
+    }
+    // Group by Eastern-Time game day so every day of the week is shown.
+    var groups = [], byDay = {};
+    games.forEach(function (g) {
+      var day = g.day || String(g.date || '').slice(0, 10);
+      if (!byDay[day]) { byDay[day] = []; groups.push(day); }
+      byDay[day].push(g);
+    });
+    // Walk all 7 days of the week so a rest day (e.g. Christmas Eve) is
+    // shown explicitly as "no games" rather than looking like missing data.
+    var allDays = [];
+    if (payload.weekStart && payload.weekEnd) {
+      var cur = new Date(Date.UTC.apply(null, payload.weekStart.split('-').map(function (n, i) { return i === 1 ? n - 1 : +n; })));
+      var endMs = Date.UTC.apply(null, payload.weekEnd.split('-').map(function (n, i) { return i === 1 ? n - 1 : +n; }));
+      while (cur.getTime() <= endMs) {
+        allDays.push(cur.toISOString().slice(0, 10));
+        cur = new Date(cur.getTime() + 86400000);
+      }
+    }
+    if (!allDays.length) allDays = groups;
+    rail.innerHTML = allDays.map(function (day) {
+      var p = day.split('-').map(Number);
+      var dow = DOW[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
+      var list = byDay[day] || [];
+      return '<div class="ws-day">' +
+        '<div class="ws-day-head"><span class="ws-day-label">' + U.esc(U.fmtDate(day)) + ' · ' + I(dow) + '</span>' +
+        '<span class="ws-day-count">' + (list.length ? list.length + ' ' + I('games') : I('No games')) + '</span></div>' +
+        (list.length ? '<div class="ws-grid">' + list.map(card).join('') + '</div>' : '') +
         '</div>';
     }).join('');
     U.observeElements([box]);
