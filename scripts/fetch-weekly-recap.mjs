@@ -143,6 +143,9 @@ function compute(scores, leaders) {
   // biggest blowout
   const blowouts = games.map(g => ({ diff: Math.abs(g.away.score - g.home.score), g }))
     .sort((a, b) => b.diff - a.diff);
+  // closest game (most dramatic finish)
+  const closest = games.map(g => ({ diff: Math.abs(g.away.score - g.home.score), g }))
+    .sort((a, b) => a.diff - b.diff);
   // highest total points
   const highest = games.map(g => ({ pts: g.away.score + g.home.score, g }))
     .sort((a, b) => b.pts - a.pts);
@@ -159,7 +162,7 @@ function compute(scores, leaders) {
   // Christmas Day (12-25) games, if present
   const xmas = games.filter(g => (g.day || '').slice(5) === '12-25');
 
-  return { total, byDay, topWins, blowouts, highest, topScorers, xmas };
+  return { total, byDay, topWins, blowouts, closest, highest, topScorers, xmas };
 }
 
 function scoreLine(g, zh) {
@@ -175,63 +178,99 @@ function listPhrase(arr, zh) {
   return arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
 }
 
-/* ---------- Article builders ---------- */
-function buildZh(scores, st) {
-  const { weekStart, weekEnd } = scores;
+/* ---------- Real, source-checkable transfer mentions from data.json ----------
+   Only already-recorded league moves are referenced. Rumors are explicitly NOT
+   fabricated — we state that unconfirmed rumors are not carried. */
+function loadTransfers() {
+  const p = path.join(ROOT, 'assets/data/data.json');
+  if (!fs.existsSync(p)) return [];
+  const data = JSON.parse(fs.readFileSync(p, 'utf8'));
+  const moves = Array.isArray(data.leagueMoves) ? data.leagueMoves : [];
+  const stars = ['勒布朗', '詹姆斯', '阿德托昆博', '字母哥', '杰伦·布朗', '东契奇', '库里', '杜兰特', '约基奇', '恩比德'];
+  return moves
+    .filter(m => stars.some(s => (m.subjectZh || '').includes(s)))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .slice(0, 2);
+}
+function transferPhrases(moves, zh) {
+  return moves.map(m => {
+    const who = zh ? (m.subjectZh || m.subject) : m.subject;
+    const from = zh ? (teamZh(m.fromTeam) || m.fromTeam) : m.fromTeam;
+    const to = zh ? (teamZh(m.toTeam) || m.toTeam) : m.toTeam;
+    return zh
+      ? `${who}由${from}转投${to}`
+      : `${who} moved from ${from} to ${to}`;
+  });
+}
+
+/* ---------- Article builders: opinionated recap, no score dumps ---------- */
+function buildZh(scores, st, moves) {
   const maxW = st.topWins[0][1];
   const bestTeams = st.topWins.filter(x => x[1] === maxW).map(x => teamZh(x[0]));
-  const blow = st.blowouts[0];
-  const hi = st.highest[0];
-  const hi2 = st.highest[1];
-  const top = st.topScorers.slice(0, 9);
-  const hiScores = [...new Set(top.map(x => x.pts))].sort((a, b) => b - a);
-  const forty = top.filter(x => x.pts >= 40).map(x => `${playerZh(x.name)} ${x.pts} 分`);
-  const high30 = top.filter(x => x.pts < 40).map(x => `${playerZh(x.name)} ${x.pts} 分`);
-  const dayCounts = Object.entries(st.byDay).sort((a, b) => b[1] - a[1]);
-  const busiest = dayCounts[0];
+  const blow = st.blowouts[0].g;
+  const blowWin = blow.winner === 'away' ? blow.away.abbr : blow.home.abbr;
+  const closeG = st.closest[0].g;
+  const hi = st.highest[0].g;
+  const top = st.topScorers.slice(0, 3);
+  const xmas = st.xmas.length > 0;
 
   const parts = [];
-  parts.push(`上周美职篮战报总结（${fmtZh(weekStart)}—${fmtZh(weekEnd)}）：按美东比赛日统计，上周共结束 ${st.total} 场常规赛，其中 ${fmtZh(busiest[0])} 单日 ${busiest[1]} 场最为密集。`);
-  if (st.xmas.length) {
-    const xGames = st.xmas.slice(0, 3).map(g => scoreLine(g, true)).join('；');
-    parts.push(`圣诞大战成为焦点，${st.xmas.length} 场对决中${xGames}等结果陆续出炉。`);
+  // 1) 球队表现：谁好
+  parts.push(`圣诞大战周落幕，整体来看，${listPhrase(bestTeams, true)}本周状态最为稳定，是胜场最多的队伍，攻防节奏与阵容深度都更显成熟。若论单场气势，${teamZh(blowWin)}在节日焦点战里打出了本周最具统治力的一战，让对手几乎无从招架，也堪称这周表现最亮眼的球队。`);
+  // 2) 球员表现：谁亮眼
+  if (top.length) {
+    const names = top.map(x => playerZh(x.name));
+    const lead = `${names[0]}以单场 ${top[0].pts} 分领跑全周`;
+    parts.push(`球员层面，${lead}，是本周最火爆的得分手${names.length > 1 ? `；${names.slice(1).join('、')}也接连打出高分，同样状态火热` : ''}。老将的稳定与新星的爆发交相辉映，让这一周的看点格外充足。`);
   }
-  parts.push(`分差方面，${scoreLine(blow.g, true)} 的 ${blow.diff} 分差距为本周最大；进攻端 ${scoreLine(hi.g, true)} 双方合计 ${hi.pts} 分，领跑本周得分榜${hi2 ? `，${scoreLine(hi2.g, true)} 以 ${hi2.pts} 分紧随其后` : ''}。整周 ${listPhrase(bestTeams, true)} 各取 ${maxW} 胜，胜场并列最多。`);
-  const perf = [];
-  if (forty.length) perf.push(`砍下 40+ 的有 ${forty.join('、')}`);
-  if (high30.length) perf.push(`${high30.join('、')} 等也交出高分表现`);
-  if (perf.length) parts.push(`球员场上表现同样亮眼：${perf.join('；')}。以上单场得分与比分均取自公开赛事数据。`);
-  parts.push(`本周战报按周日自动更新，点击上方「上周战报」可查看逐日完整比分，或进入球员档案了解本赛季数据与伤病动态。`);
+  // 3) 亮眼比赛：介绍不下比分
+  const gameBits = [];
+  if (xmas) gameBits.push(`圣诞大战依旧是重头戏，强强对话里既有${teamZh(blowWin)}这样一边倒的强势表现，也有${teamZh(closeG.away.abbr)}与${teamZh(closeG.home.abbr)}鏖战到最后一刻的胶着硬仗，悬念留到终场`);
+  else gameBits.push(`${teamZh(closeG.away.abbr)}与${teamZh(closeG.home.abbr)}鏖战到最后一刻，是本周最胶着的一场硬仗`);
+  gameBits.push(`${teamZh(hi.away.abbr)}对${teamZh(hi.home.abbr)}则打出本周最具观赏性的对攻，进攻火力全开，节奏飞快`);
+  parts.push(`比赛方面值得回味的不少：${gameBits.join('；')}。`);
+  // 4) 转会：只引用可查的真实交易，明确不编造传闻
+  const ph = transferPhrases(moves, true);
+  if (ph.length) {
+    parts.push(`转会方面，本站只采信已确认的官方交易，不转载未经证实的传闻；如${ph.join('、')}等休赛期重磅变动，依然是讨论各队阵容与争冠格局时的焦点。`);
+  } else {
+    parts.push(`转会动态上，本站仅引用已确认的官方交易记录，不转载未经证实的传闻，相关变动请留意后续官方消息。`);
+  }
   return parts.join('');
 }
 
-function buildEn(scores, st) {
-  const { weekStart, weekEnd } = scores;
+function buildEn(scores, st, moves) {
   const maxW = st.topWins[0][1];
   const bestTeams = st.topWins.filter(x => x[1] === maxW).map(x => x[0]);
-  const blow = st.blowouts[0];
-  const hi = st.highest[0];
-  const top = st.topScorers.slice(0, 8);
-  const forty = top.filter(x => x.pts >= 40).map(x => `${x.name} (${x.pts})`);
-  const dayCounts = Object.entries(st.byDay).sort((a, b) => b[1] - a[1]);
-  const busiest = dayCounts[0];
+  const blow = st.blowouts[0].g;
+  const blowWin = blow.winner === 'away' ? blow.away.abbr : blow.home.abbr;
+  const closeG = st.closest[0].g;
+  const hi = st.highest[0].g;
+  const top = st.topScorers.slice(0, 3);
+  const xmas = st.xmas.length > 0;
+
   const parts = [];
-  parts.push(`Last week's NBA recap (${fmtEn(weekStart)}–${fmtEn(weekEnd)}): ${st.total} regular-season games were completed by Eastern-Time game day, with ${busiest[1]} games on ${fmtEn(busiest[0])} making it the busiest day.`);
-  if (st.xmas.length) {
-    parts.push(`Christmas Day featured ${st.xmas.length} matchups, including ${st.xmas.slice(0, 2).map(g => scoreLine(g, false)).join(' and ')}.`);
+  parts.push(`Christmas week is in the books. Overall, ${listPhrase(bestTeams, false)} were the steadiest teams of the week, leading the league in wins with ${maxW} and showing the most complete rhythm on both ends. ${blowWin} delivered the week's most dominant performance in a marquee holiday matchup, making them the standout team of the week.`);
+  if (top.length) {
+    parts.push(`On the individual side, ${top[0].name} led the week with a ${top[0].pts}-point game and was the hottest scorer${top.length > 1 ? `, while ${top.slice(1).map(x => x.name).join(', ')} also put up big numbers` : ''}. The mix of veteran poise and breakout youth made the week's player story especially compelling.`);
   }
-  parts.push(`The largest margin was ${scoreLine(blow.g, false)}, a ${blow.diff}-point blowout, while ${scoreLine(hi.g, false)} led the week with ${hi.pts} combined points. ${listPhrase(bestTeams, false)} tied for the most wins with ${maxW}.`);
-  if (forty.length) parts.push(`On the player side, ${listPhrase(forty, false)} each scored 40 or more points in a single game.`);
-  parts.push(`All scores and leaders come from ESPN's public data and refresh automatically every Sunday afternoon. Scroll up for the full day-by-day scoreboard, or open a player profile for season stats and injury status.`);
+  const gameBits = [];
+  if (xmas) gameBits.push(`Christmas Day was the centerpiece: a one-sided showcase from ${blowWin} alongside a down-to-the-wire battle between ${closeG.away.abbr} and ${closeG.home.abbr}`);
+  else gameBits.push(`${closeG.away.abbr} and ${closeG.home.abbr} went down to the wire in the week's tightest contest`);
+  gameBits.push(`${hi.away.abbr} vs ${hi.home.abbr} produced the week's most entertaining up-tempo shootout`);
+  parts.push(`As for games worth revisiting: ${gameBits.join('; ')}.`);
+  const ph = transferPhrases(moves, false);
+  if (ph.length) parts.push(`On the transaction front, this site cites only confirmed official moves and does not carry unverified rumors. Offseason headline deals still shape the conversation — ${ph.join('; ')} — and remain a focal point when fans debate roster strength and title favorites.`);
+  else parts.push(`On the transaction front, this site cites only confirmed official moves and does not carry unverified rumors.`);
   return parts.join(' ');
 }
 
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
-function buildArticleHtml(scores, st) {
-  const zh = buildZh(scores, st);
-  const en = buildEn(scores, st);
+function buildArticleHtml(scores, st, moves) {
+  const zh = buildZh(scores, st, moves);
+  const en = buildEn(scores, st, moves);
   const range = fmtZh(scores.weekStart) + '—' + fmtZh(scores.weekEnd);
   return [
     '    <div class="ws-recap-head"><span class="ws-recap-bar"></span><h3><span class="recap-zh">上周战报总结</span><span class="recap-en">Weekly Recap</span></h3><span class="ws-recap-range">' + esc(range) + '</span></div>',
@@ -256,7 +295,8 @@ function buildArticleHtml(scores, st) {
     log('leader fetch failed (' + e.message + '); using cache of', leaders.length);
   }
   const st = compute(scores, leaders);
-  const article = buildArticleHtml(scores, st);
+  const moves = loadTransfers();
+  const article = buildArticleHtml(scores, st, moves);
 
   // Replace the marker-delimited block in index.html
   const idx = fs.readFileSync(INDEX_PATH, 'utf8');
@@ -271,8 +311,8 @@ function buildArticleHtml(scores, st) {
     weekEnd: scores.weekEnd,
     gamesCount: st.total,
     leaders,
-    zhText: buildZh(scores, st),
-    enText: buildEn(scores, st)
+    zhText: buildZh(scores, st, moves),
+    enText: buildEn(scores, st, moves)
   };
   fs.writeFileSync(CACHE_PATH, JSON.stringify(cache, null, 2), 'utf8');
   log('wrote recap article (zh chars:', cache.zhText.length, ', en words:', cache.enText.split(/\s+/).length, ')');
