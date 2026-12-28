@@ -49,6 +49,14 @@ function loadTeamZh() {
 const ZH = loadZhNames();
 const TEAM_ZH = loadTeamZh();
 const teamZh = abbr => TEAM_ZH[abbr] || abbr;
+const EN_TEAM = {
+  ATL: 'Hawks', BOS: 'Celtics', BKN: 'Nets', CHA: 'Hornets', CHI: 'Bulls', CLE: 'Cavaliers',
+  DAL: 'Mavericks', DEN: 'Nuggets', DET: 'Pistons', GS: 'Warriors', HOU: 'Rockets', IND: 'Pacers',
+  LAC: 'Clippers', LAL: 'Lakers', MEM: 'Grizzlies', MIA: 'Heat', MIL: 'Bucks', MIN: 'Timberwolves',
+  NO: 'Pelicans', NY: 'Knicks', OKC: 'Thunder', ORL: 'Magic', PHI: '76ers', PHX: 'Suns',
+  POR: 'Trail Blazers', SAC: 'Kings', SA: 'Spurs', TOR: 'Raptors', UTAH: 'Jazz', WSH: 'Wizards'
+};
+const teamEn = abbr => EN_TEAM[abbr] || abbr;
 const playerZh = name => {
   const z = ZH.toZh ? ZH.toZh(name) : '';
   return z && z !== name ? z : name;
@@ -200,7 +208,8 @@ function fatherSonGame(games, pair) {
   ) || null;
 }
 
-/* ---------- Article builders: plain-spoken recap, no score dumps, no transfers ---------- */
+/* ---------- Article builders: professional sports-desk recap, no score dumps,
+   no transfers, data-driven so it refreshes with each week's real results ---------- */
 function buildZh(scores, st, fsPair, fsGame) {
   const maxW = st.topWins[0][1];
   const bestTeams = st.topWins.filter(x => x[1] === maxW).map(x => teamZh(x[0]));
@@ -211,36 +220,41 @@ function buildZh(scores, st, fsPair, fsGame) {
   const hi = st.highest[0].g;
   const top = st.topScorers.slice(0, 3);
   const xmas = st.xmas.length > 0;
+  const range = `${fmtZh(scores.weekStart)}至${fmtZh(scores.weekEnd).replace(/^\d+年/, '')}`;
 
   const parts = [];
-  // 球队：谁稳、谁最亮眼
-  parts.push(`圣诞大战这一周打完，挺热闹。整体看，${listPhrase(bestTeams, true)}这几队最稳，一周赢的场次最多，状态也齐整${xmas ? `；不过最抢眼的还得是${teamZh(blowWin)}，节日那场赢得太干脆，${teamZh(blowLose)}基本没招架住` : `，其中${teamZh(blowWin)}有一场赢得特别干脆`}。`);
-  // 球员：谁火
+  // 导语 + 球队战绩
+  parts.push(`【上周战报综述】${range}，联盟共进行 ${st.total} 场比赛。${listPhrase(bestTeams, true)}以 ${maxW} 胜并列胜场榜首，整体表现最为稳定${xmas ? `；圣诞大战中，${teamZh(blowWin)}大胜${teamZh(blowLose)}，打出本周最具统治力的一战` : `；其中${teamZh(blowWin)}一度大比分取胜，为本周最具统治力的一场`}。`);
+  // 球员表现
   if (top.length) {
     const names = top.map(x => playerZh(x.name));
-    let s = `${names[0]}一场拿了 ${top[0].pts} 分，是全周最高，手感烫得不行`;
-    if (names.length > 1) s += `；${names.slice(1).join('、')}也都打出过高分，状态挺火`;
-    parts.push(`个人这边，${s}。`);
+    let s = `${names[0]}单场砍下 ${top[0].pts} 分，领跑本周得分榜`;
+    if (names.length > 1) s += `，${names.slice(1).join('、')}亦有高分进账`;
+    parts.push(`球员方面，${s}。`);
   }
-  // 比赛：父子对决 + 胶着 + 对攻
+  // 焦点战：父子对决 + 胶着 + 对攻
   const bits = [];
-  if (xmas) bits.push('比赛里最值得聊的还是圣诞大战');
   if (fsGame && fsPair) {
-    bits.push(`${teamZh(fsPair.lebron)}对${teamZh(fsPair.bronny)}这场估计不少人专门蹲了——老詹现在在${teamZh(fsPair.lebron)}，布朗尼在${teamZh(fsPair.bronny)}，父子俩各穿一边球衣同场碰面，光这话题就够聊一阵`);
+    const lebronAway = fsGame.away.abbr === fsPair.lebron;
+    const visitor = teamZh(lebronAway ? fsPair.lebron : fsPair.bronny);
+    const host = teamZh(lebronAway ? fsPair.bronny : fsPair.lebron);
+    bits.push(`${visitor}客场挑战${host}成为圣诞大战焦点：勒布朗·詹姆斯效力${teamZh(fsPair.lebron)}，布朗尼·詹姆斯身披${teamZh(fsPair.bronny)}战袍，父子二人同场竞技，实属罕见`);
+  } else if (xmas) {
+    bits.push('圣诞大战依旧是本周赛程的重头戏');
   }
   if (!fsGame || !closeG || closeG.id !== fsGame.id) {
-    bits.push(`${teamZh(closeG.away.abbr)}跟${teamZh(closeG.home.abbr)}一直咬到最后一刻才分出胜负`);
+    bits.push(`${teamZh(closeG.away.abbr)}与${teamZh(closeG.home.abbr)}鏖战至最后一刻才分出胜负`);
   }
   if (!fsGame || !hi || hi.id !== fsGame.id) {
-    bits.push(`${teamZh(hi.away.abbr)}和${teamZh(hi.home.abbr)}干脆放开对攻，看着过瘾`);
+    bits.push(`${teamZh(hi.away.abbr)}对${teamZh(hi.home.abbr)}则打出一场高比分的对攻大战`);
   }
-  parts.push(bits.join('。') + '。');
+  parts.push(bits.join('；') + '。');
   return parts.join('');
 }
 
 function buildEn(scores, st, fsPair, fsGame) {
   const maxW = st.topWins[0][1];
-  const bestTeams = st.topWins.filter(x => x[1] === maxW).map(x => x[0]);
+  const bestTeams = st.topWins.filter(x => x[1] === maxW).map(x => teamEn(x[0]));
   const blow = st.blowouts[0].g;
   const blowWin = blow.winner === 'away' ? blow.away.abbr : blow.home.abbr;
   const blowLose = blow.winner === 'away' ? blow.home.abbr : blow.away.abbr;
@@ -250,24 +264,29 @@ function buildEn(scores, st, fsPair, fsGame) {
   const xmas = st.xmas.length > 0;
 
   const parts = [];
-  parts.push(`Christmas week is done, and it was a fun one. ${listPhrase(bestTeams, false)} were the steadiest teams, winning the most games and looking the most together${xmas ? `, but ${blowWin} stole the show on Christmas with a beating of ${blowLose} that was never really close` : `, while ${blowWin} had the week's most one-sided win`}.`);
+  parts.push(`[Weekly Recap] ${st.total} games were completed across the league. ${listPhrase(bestTeams, false)} tied for the league lead with ${maxW} wins apiece, the most consistent teams of the week${xmas ? `, while the ${teamEn(blowWin)} routed the ${teamEn(blowLose)} on Christmas Day in the week's most dominant showing` : `, with the ${teamEn(blowWin)} posting the week's most lopsided win`}.`);
   if (top.length) {
-    let s = `${top[0].name} was the hottest scorer, dropping ${top[0].pts} in a single game`;
-    if (top.length > 1) s += `, with ${top.slice(1).map(x => x.name).join(' and ')} also lighting it up`;
-    parts.push(`On the individual side, ${s}.`);
+    let s = `${top[0].name} led the week with a ${top[0].pts}-point game`;
+    if (top.length > 1) s += `, while ${top.slice(1).map(x => x.name).join(' and ')} also chipped in big scoring nights`;
+    parts.push(`On the individual front, ${s}.`);
   }
   const bits = [];
-  if (xmas) bits.push('The biggest storyline was Christmas Day');
   if (fsGame && fsPair) {
-    bits.push(`${fsPair.lebron} vs ${fsPair.bronny} — LeBron is with ${fsPair.lebron} and Bronny with ${fsPair.bronny}, so father and son shared the court in different jerseys, a sight you don't see every day`);
+    const lebronAway = fsGame.away.abbr === fsPair.lebron;
+    const visitor = teamEn(lebronAway ? fsPair.lebron : fsPair.bronny);
+    const host = teamEn(lebronAway ? fsPair.bronny : fsPair.lebron);
+    bits.push(`the ${visitor}' visit to the ${host} drew extra attention on Christmas, with LeBron James on the ${teamEn(fsPair.lebron)} and Bronny James on the ${teamEn(fsPair.bronny)} sharing the floor in a rare father-son matchup`);
+  } else if (xmas) {
+    bits.push('Christmas Day remained the centerpiece of the schedule');
   }
   if (!fsGame || !closeG || closeG.id !== fsGame.id) {
-    bits.push(`${closeG.away.abbr} and ${closeG.home.abbr} went down to the wire`);
+    bits.push(`the ${teamEn(closeG.away.abbr)} and ${teamEn(closeG.home.abbr)} went down to the wire`);
   }
   if (!fsGame || !hi || hi.id !== fsGame.id) {
-    bits.push(`${hi.away.abbr} and ${hi.home.abbr} turned it into a fun up-tempo shootout`);
+    bits.push(`the ${teamEn(hi.away.abbr)} and ${teamEn(hi.home.abbr)} combined for the week's highest-scoring up-tempo battle`);
   }
-  parts.push(bits.join('; ') + '.');
+  const tail = bits.join('; ');
+  parts.push(tail.charAt(0).toUpperCase() + tail.slice(1) + '.');
   return parts.join(' ');
 }
 
