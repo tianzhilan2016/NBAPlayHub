@@ -237,9 +237,12 @@
     G: '后卫', F: '前锋', 'G-F': '锋卫', 'F-C': '前锋/中锋'
   };
   var POS_SHORT_ZH = { PG: '控卫', SG: '分卫', SF: '小前', PF: '大前', C: '中锋', G: '后卫', F: '前锋' };
+  // ESPN feeds ship their own abbreviations (GS / NY / SA / NO / UTAH / WSH).
+  // Show the official NBA codes on the English UI instead of the feed's.
+  var TEAM_EN = { GS: 'GSW', NO: 'NOP', NY: 'NYK', SA: 'SAS', UTAH: 'UTA', WSH: 'WAS' };
   function teamName(code) {
     if (!code) return '—';
-    if (curLang() !== 'zh') return code;
+    if (curLang() !== 'zh') return TEAM_EN[code] || code;
     return TEAM_ZH[code] || code;
   }
   function posName(pos) {

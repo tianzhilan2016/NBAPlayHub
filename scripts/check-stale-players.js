@@ -1,0 +1,21 @@
+// 检查过期球员目录与 sitemap 对齐
+const fs = require('fs');
+const ROOT = 'E:/jianzhiwangzhan/nbawebsite/';
+const d = JSON.parse(fs.readFileSync(ROOT + 'assets/data/data.json', 'utf8'));
+const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const PROFILE_ALIAS = { 'jimmy-butler-iii': 'jimmy-butler' };
+const valid = new Set();
+[...(d.players || []), ...(d.scoringLeaders || [])].forEach(p => valid.add(slug(p.id)));
+const seen = new Set([...valid]);
+(d.leagueInjuries || []).forEach(i => { if (!i || !i.name) return; const s = slug(i.name); const c = PROFILE_ALIAS[s] || s; if (seen.has(c)) return; seen.add(c); valid.add(c); });
+(d.leaguePlayers || []).forEach(r => { if (!r || !r.name) return; const s = slug(r.name); const c = PROFILE_ALIAS[s] || s; if (seen.has(c)) return; seen.add(c); valid.add(c); });
+const dirs = fs.readdirSync(ROOT + 'players').filter(n => fs.statSync(ROOT + 'players/' + n).isDirectory());
+const stale = dirs.filter(x => !valid.has(x));
+console.log('现有目录:', dirs.length, '有效:', valid.size, '过期目录:', JSON.stringify(stale));
+const xml = fs.readFileSync(ROOT + 'sitemap.xml', 'utf8');
+const re = /<loc>https:\/\/tianzhilan2016\.github\.io\/NBAPlayHub\/players\/([^/<]+)\/<\/loc>/g;
+const locs = [...xml.matchAll(re)].map(m => m[1]);
+const smStale = locs.filter(x => !valid.has(x));
+const smMissing = [...valid].filter(x => !locs.includes(x));
+console.log('sitemap 过期条目:', JSON.stringify(smStale));
+console.log('sitemap 缺失条目:', JSON.stringify(smMissing));

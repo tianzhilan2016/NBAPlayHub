@@ -14,8 +14,8 @@
 <link rel="manifest" href="manifest.json">
 <title data-i18n="NBA Player Stats, Injury Report &amp; Contracts | Player Hub">NBA Player Stats, Injury Report &amp; Contracts | Player Hub</title>
 <meta name="description" data-i18n-content="Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data." content="Independent NBA player data hub: injury report, player stats, contracts, salaries and trade history in one profile. Compiled from public reporting, not official NBA data.">
-<link rel="stylesheet" href="assets/css/style.css?v=20261228h">
-<script defer src="assets/js/ga4.js?v=20261223c"></script>
+<link rel="stylesheet" href="assets/css/style.css?v=20270102b">
+<script defer src="assets/js/ga4.js?v=20270102b"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/">
 <link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/">
 <link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/?lang=zh">
@@ -208,7 +208,7 @@
     </div>
     <div class="card panel reveal" style="padding:0;overflow:hidden">
       <div style="padding:20px 24px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
-        <div><h3 style="font-size:16px" data-i18n="Salary, availability &amp; injury risk in one view">Salary, availability &amp; injury risk in one view</h3><p class="muted-sm" style="margin-top:5px" data-i18n="Risk = salary (30%) + availability status (30%) + injury designation (40%), estimated from ESPN's public injury board and roster salaries. The feed does not publish games missed. Bar length is the actual score; color runs from green (low) to red (high).">Risk = salary (30%) + availability status (30%) + injury designation (40%), estimated from ESPN's public injury board and roster salaries. The feed does not publish games missed. Bar length is the actual score; color runs from green (low) to red (high).</p></div>
+        <div><h3 style="font-size:16px" data-i18n="Salary, availability &amp; injury risk in one view">Salary, availability &amp; injury risk in one view</h3><p class="muted-sm" style="margin-top:5px" data-i18n="Risk = salary (30%) + availability status (30%) + injury designation (40%), estimated from ESPN's public injury board, expected return dates and roster salaries. Availability and games missed are estimated from the reported return date. Bar length is the actual score; color runs from green (low) to red (high).">Risk = salary (30%) + availability status (30%) + injury designation (40%), estimated from ESPN's public injury board, expected return dates and roster salaries. Availability and games missed are estimated from the reported return date. Bar length is the actual score; color runs from green (low) to red (high).</p></div>
         <div class="chart-legend" style="margin:0"><span class="legend-item"><i class="legend-ramp" style="--legend-color:linear-gradient(90deg,hsl(165,70%,48%),hsl(45,88%,55%),hsl(6,88%,55%))"></i><span data-i18n="Risk · low → high">Risk · low → high</span></span></div>
       </div>
       <div id="insight-bars" style="padding:24px"></div>
@@ -249,12 +249,13 @@
   </div>
 </div>
 
-<script src="assets/js/i18n.js?v=20261228h"></script><script src="assets/js/data.js?v=20261223c"></script>
-<script src="assets/js/api.js?v=20261223c"></script>
-<script src="assets/data/home-player-links.js?v=20261223c"></script>
-<script src="assets/data/player-career-teams.js?v=20261223c"></script>
-<script src="assets/data/weekly-scores.js?v=20261228h"></script>
-<script src="assets/js/zh-names.js?v=20261223c"></script><script src="assets/js/app.js?v=20261223c"></script><script src="assets/js/share.js?v=20261223c"></script>
+<script src="assets/js/i18n.js?v=20270102b"></script><script src="assets/js/data.js?v=20270102b"></script>
+<script src="assets/data/snapshot.js?v=20270102b"></script>
+<script src="assets/js/api.js?v=20270102b"></script>
+<script src="assets/data/home-player-links.js?v=20270102b"></script>
+<script src="assets/data/player-career-teams.js?v=20270102b"></script>
+<script src="assets/data/weekly-scores.js?v=20270102b"></script>
+<script src="assets/js/zh-names.js?v=20270102b"></script><script src="assets/js/app.js?v=20270102b"></script><script src="assets/js/share.js?v=20270102b"></script>
 <script>
 (function () {
   var U = window.UI;
@@ -545,10 +546,10 @@
           '</div>' +
           '<div class="cr-metrics">' +
             '<div class="cr-metric"><span>' + I('Annual salary') + '</span><b>' + U.fmtMoney(x.avgAnnual) + '</b></div>' +
-            '<div class="cr-metric"><span>' + I('Availability') + '</span><b>' + (x.availability != null ? Math.round(x.availability) + '%' : '—') + '</b></div>' +
-            '<div class="cr-metric"><span>' + I('PPG') + '</span><b>' + (x.ppg || 0).toFixed(1) + '</b></div>' +
-            '<div class="cr-metric"><span>' + I('RPG') + '</span><b>' + (x.rpg || 0).toFixed(1) + '</b></div>' +
-            '<div class="cr-metric"><span>' + I('APG') + '</span><b>' + (x.apg || 0).toFixed(1) + '</b></div>' +
+            '<div class="cr-metric"' + (x.expectedReturn ? ' title="' + U.esc(I('Expected return') + ': ' + U.fmtDate(x.expectedReturn)) + '"' : '') + '><span>' + I('Availability') + '</span><b>' + (x.availability != null ? Math.round(x.availability) + '%' : '—') + '</b></div>' +
+            '<div class="cr-metric"><span>' + I('PPG') + '</span><b>' + (x.ppg > 0 ? x.ppg.toFixed(1) : '—') + '</b></div>' +
+            '<div class="cr-metric"><span>' + I('RPG') + '</span><b>' + (x.rpg > 0 ? x.rpg.toFixed(1) : '—') + '</b></div>' +
+            '<div class="cr-metric"><span>' + I('APG') + '</span><b>' + (x.apg > 0 ? x.apg.toFixed(1) : '—') + '</b></div>' +
           '</div>' +
           '<div class="cr-scores">' +
             scoreBar('Risk score', r, true) +

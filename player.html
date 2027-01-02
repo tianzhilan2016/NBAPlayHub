@@ -10,12 +10,16 @@
 <meta name="apple-mobile-web-app-title" content="PlayerHub">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
+<!-- Runtime template shell: per-player content lives on the pre-rendered
+     /players/<slug>/ pages (all in the sitemap). Keep this JS-rendered shell
+     out of the index so Google never ranks an empty template. -->
+<meta name="robots" content="noindex,follow">
 <link rel="apple-touch-icon" href="assets/img/og-image.png">
 <link rel="manifest" href="manifest.json">
 <title data-i18n="Player Profile — Player Hub">Player Profile — Player Hub</title>
 <meta name="description" data-i18n-content="A complete player profile: career stats, contracts, injuries and transactions in one connected view. Curated sample data." content="A complete player profile: career stats, contracts, injuries and transactions in one connected view. Curated sample data.">
 <link rel="stylesheet" href="assets/css/style.css">
-<script defer src="assets/js/ga4.js?v=20261223c"></script>
+<script defer src="assets/js/ga4.js?v=20270102b"></script>
 <link rel="canonical" href="https://tianzhilan2016.github.io/NBAPlayHub/player.html">
 <link rel="alternate" hreflang="en" href="https://tianzhilan2016.github.io/NBAPlayHub/player.html">
 <link rel="alternate" hreflang="zh-CN" href="https://tianzhilan2016.github.io/NBAPlayHub/player.html?lang=zh">
@@ -80,13 +84,13 @@
 </div></main>
 <div id="site-footer"></div>
 
-<script src="assets/js/i18n.js?v=20261223c"></script><script src="assets/js/data.js?v=20261223c"></script>
-<script src="assets/js/api.js?v=20261223c"></script>
-<script src="assets/data/player-alias.js?v=20261223c"></script>
-<script src="assets/data/player-career-teams.js?v=20261223c"></script>
-<script src="assets/js/seo.js?v=20261223c"></script>
-<script src="assets/js/zh-names.js?v=20261223c"></script><script src="assets/js/app.js?v=20261223c"></script>
-<script src="assets/js/share.js?v=20261223c"></script>
+<script src="assets/js/i18n.js?v=20270102b"></script><script src="assets/js/data.js?v=20270102b"></script>
+<script src="assets/js/api.js?v=20270102b"></script>
+<script src="assets/data/player-alias.js?v=20270102b"></script>
+<script src="assets/data/player-career-teams.js?v=20270102b"></script>
+<script src="assets/js/seo.js?v=20270102b"></script>
+<script src="assets/js/zh-names.js?v=20270102b"></script><script src="assets/js/app.js?v=20270102b"></script>
+<script src="assets/js/share.js?v=20270102b"></script>
 <script>
 (function () {
   var U = window.UI;

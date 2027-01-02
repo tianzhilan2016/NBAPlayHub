@@ -124,11 +124,13 @@
     var faqId = url + '#faq';
     var eventId = url + '#season-' + str(last.season || 'current');
 
+    var ca = player.careerAvg || {};
+    var hasStats = Number(ca.ppg) > 0 || Number(ca.rpg) > 0 || Number(ca.apg) > 0;
     var desc = ctx.description || (
-      displayName + ' — ' + pos + ' for the ' + team + '. Career averages: ' +
-      (player.careerAvg ? player.careerAvg.ppg : '—') + ' PPG, ' +
-      (player.careerAvg ? player.careerAvg.rpg : '—') + ' RPG, ' +
-      (player.careerAvg ? player.careerAvg.apg : '—') + ' APG. ' +
+      displayName + ' — ' + pos + ' for the ' + team + '. ' +
+      (hasStats
+        ? 'Career averages: ' + (ca.ppg || 0) + ' PPG, ' + (ca.rpg || 0) + ' RPG, ' + (ca.apg || 0) + ' APG. '
+        : '') +
       (zh ? '球员数据中心提供的独立汇编数据，非 NBA 官方数据。'
           : 'Independent compiled player data, not official NBA data.')
     );

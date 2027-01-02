@@ -23,10 +23,11 @@
 
    NOTE ON CORS: the feedback form is public and sends no credentials, so
    every origin is allowed with a wildcard. No ALLOWED_ORIGIN secret is
-   needed. Spam is handled by the honeypot, length checks and server token.
+   needed. Spam is handled by the honeypot, length checks, a per-IP in-memory
+   rate limit and a hard cap on the stored file size.
 
    CHECK THE DEPLOY: open the Worker URL in a browser. The JSON response has
-   a "version" field — it must read "v3-open-cors". If it shows an older
+   a "version" field — it must read "v4-rate-limit". If it shows an older
    value (or no version at all), the new code has NOT been deployed yet.
    ========================================================================= */
 
@@ -35,9 +36,42 @@ var DEFAULT_BRANCH = 'main';
 var DEFAULT_FILE = 'feedback.txt';
 var MAX_LEN = 2000;
 var MIN_LEN = 5;
+// Hard cap on the stored feedback.txt (GitHub Contents API round-trips the
+// whole file on every submit; an unbounded file would slow every request and
+// bloat the repo).
+var MAX_FILE_BYTES = 512 * 1024;
 // Bump this string whenever the Worker is edited. Opening the Worker URL in
 // a browser shows it, which confirms a deploy actually went through.
-var VERSION = 'v3-open-cors';
+var VERSION = 'v4-rate-limit';
+
+/* ---- Per-IP rate limit (best effort, in-memory) --------------------------
+   One sliding window per Worker isolate. Cloudflare pools isolates, so this
+   is not a hard global guarantee — but it stops naive scripted bursts and
+   keeps a single IP from hammering the GitHub Contents API (each accepted
+   POST costs one repo commit). For a hard global limit, add a Durable
+   Object counter or Cloudflare Turnstile on the form. */
+var RATE_MAX = 3;                   // submissions per window per IP
+var RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+var rateHits = globalThis.__PH_RATE__ || (globalThis.__PH_RATE__ = new Map());
+
+function rateLimited(ip) {
+  if (!ip) return false;
+  var now = Date.now();
+  var arr = (rateHits.get(ip) || []).filter(function (t) { return now - t < RATE_WINDOW_MS; });
+  if (arr.length >= RATE_MAX) {
+    rateHits.set(ip, arr);
+    return true;
+  }
+  arr.push(now);
+  rateHits.set(ip, arr);
+  // Opportunistic cleanup so the map cannot grow unbounded.
+  if (rateHits.size > 10000) {
+    rateHits.forEach(function (times, key) {
+      if (!times.length || now - times[times.length - 1] > RATE_WINDOW_MS) rateHits.delete(key);
+    });
+  }
+  return false;
+}
 
 // Public, credential-free endpoint: allow every origin with a wildcard.
 // Access-Control-Allow-Origin: * is valid because the browser fetch does not
@@ -140,6 +174,13 @@ export default {
       return json({ ok: false, error: 'Method not allowed' }, 405, cors);
     }
 
+    // Rate limit before touching the GitHub API — every accepted submission
+    // costs one commit in the repository.
+    var earlyIp = request.headers.get('CF-Connecting-IP') || '';
+    if (rateLimited(earlyIp)) {
+      return json({ ok: false, error: 'Too many submissions. Please try again later.' }, 429, cors);
+    }
+
     var token = env.GITHUB_TOKEN || '';
     if (!token) return json({ ok: false, error: 'Server token not configured' }, 500, cors);
 
@@ -191,6 +232,9 @@ export default {
     try {
       var current = await readFile(repo, branch, path, token);
       var next = current.content + entry;
+      if (new TextEncoder().encode(next).length > MAX_FILE_BYTES) {
+        return json({ ok: false, error: 'Feedback storage is temporarily full. The maintainer will clear it soon.' }, 503, cors);
+      }
       await writeFile(repo, branch, path, token, next, current.sha);
       return json({ ok: true }, 200, cors);
     } catch (err) {

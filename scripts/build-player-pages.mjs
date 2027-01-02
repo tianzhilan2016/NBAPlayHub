@@ -403,15 +403,21 @@ function renderPrerender(d, p, allPlayers) {
 }
 
 /* ------------------- build one full HTML page ------------------- */
-function buildPage(template, d, p, allPlayers) {
+function buildPage(template, d, p, allPlayers, forcedTitle) {
   const id = p.id;
   const url = SEO.playerUrl(id);
-  const title = displayName(p, 'en') + ' — NBA Stats, Injury & Contract | Player Hub';
+  // Full name keeps <title> / description unique across same-surname players
+  // and consistent with the JSON-LD SportsPerson name (never surname-only).
+  const fullName = String(p.name || displayName(p, 'en') || '').trim();
+  const title = forcedTitle || (fullName + ' — NBA Stats, Injury & Contract | Player Hub');
   const pos = SEO.positionFull(p.position);
   const team = SEO.teamFull(p.team);
   const ca = p.careerAvg || {};
-  const description = displayName(p, 'en') + ' — ' + pos + ' for the ' + team + '. Career averages: ' +
-    (ca.ppg || 0) + ' PPG, ' + (ca.rpg || 0) + ' RPG, ' + (ca.apg || 0) + ' APG. ' +
+  const hasStats = Number(ca.ppg) > 0 || Number(ca.rpg) > 0 || Number(ca.apg) > 0;
+  const description = fullName + ' — ' + pos + ' for the ' + team + '. ' +
+    (hasStats
+      ? 'Career averages: ' + (ca.ppg || 0) + ' PPG, ' + (ca.rpg || 0) + ' RPG, ' + (ca.apg || 0) + ' APG. '
+      : '') +
     'Independent compiled player data, not official NBA data.';
   const graph = SEO.buildGraph(p, d, {
     lang: 'en',
@@ -423,6 +429,12 @@ function buildPage(template, d, p, allPlayers) {
   const prerender = renderPrerender(d, p, allPlayers);
 
   let html = template;
+
+  // The template ships a noindex meta because the runtime shell (player.html)
+  // must stay out of the index. Generated static pages ARE the indexed
+  // profiles, so strip that meta and its comment here.
+  html = html.replace(/<!-- Runtime template shell[\s\S]*?-->\s*/g, '');
+  html = html.replace(/<meta name="robots" content="noindex,follow">\s*/g, '');
 
   // <base> so scripts, assets and nav links resolve from the site root.
   html = html.replace(/<head>\s*/, '<head>\n<base href="../../">\n');
@@ -574,6 +586,16 @@ function main() {
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
+  // Pre-compute duplicate full-name counts so same-name roster entries
+  // (e.g. "Jaren Jackson Jr." appearing under two slugs) get a disambiguated
+  // <title> instead of an identical one — no duplicate titles in the sitemap.
+  const nameCount = new Map();
+  allPlayers.forEach((p) => {
+    if (!p || !p.id || seen.has(p.id)) return;
+    const nm = String(p.name || displayName(p, 'en') || '').trim();
+    nameCount.set(nm, (nameCount.get(nm) || 0) + 1);
+  });
+  const usedTitles = new Set();
   const slugs = [];
   for (const p of allPlayers) {
     if (!p || !p.id || seen.has(p.id)) continue;
@@ -582,7 +604,17 @@ function main() {
     slugs.push(slug);
     const dir = path.join(OUT_DIR, slug);
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'index.html'), buildPage(template, d, p, allPlayers), 'utf8');
+    const fullName = String(p.name || displayName(p, 'en') || '').trim();
+    let title = fullName + ' — NBA Stats, Injury & Contract | Player Hub';
+    if (nameCount.get(fullName) > 1) {
+      const team = SEO.teamFull(p.team);
+      title = fullName + ' (' + team + ') — NBA Stats, Injury & Contract | Player Hub';
+      if (usedTitles.has(title)) {
+        title = fullName + ' (' + team + ' · ' + SEO.positionFull(p.position) + ') — NBA Stats, Injury & Contract | Player Hub';
+      }
+    }
+    usedTitles.add(title);
+    fs.writeFileSync(path.join(dir, 'index.html'), buildPage(template, d, p, allPlayers, title), 'utf8');
     count++;
   }
 

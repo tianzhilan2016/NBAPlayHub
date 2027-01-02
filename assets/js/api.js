@@ -425,34 +425,123 @@
       if (!inj.length) return [];
       var roster = await this.getLeaguePlayers();
       var seasonStats = await this.getLeagueSeasonStats();
-      var rosterById = {}, rosterByName = {}, statsByName = {};
+      var d = global.MOCK_DATA;
+      var rosterById = {}, rosterByName = {}, statsByNorm = {};
       roster.forEach(function (p) {
         if (p.id) rosterById[p.id] = p;
-        if (p.name) rosterByName[String(p.name).toLowerCase()] = p;
+        if (p.name) rosterByName[normName(p.name)] = p;
+      });
+      // Per-game production for injured players: the ESPN injury feed carries
+      // no scoring columns, so match against every stats source available —
+      // current-season leaders, curated career averages, then latest season row.
+      // Without this fallback, injured stars outside the top-100 scorer board
+      // render as 0.0 / 0.0 / 0.0 and the risk card looks empty.
+      seasonStats.forEach(function (s) {
+        if (s.name) statsByNorm[normName(s.name)] = s;
+      });
+      var curatedAvgByNorm = {}, curatedIdByNorm = {}, zhByNorm = {};
+      (d.players || []).concat(d.scoringLeaders || []).forEach(function (c) {
+        var k = normName(c.name);
+        if (!k) return;
+        if (c.careerAvg && c.careerAvg.ppg) curatedAvgByNorm[k] = c.careerAvg;
+        if (c.id) curatedIdByNorm[k] = c.id;
+        if (c.nameZh || c.shortZh) zhByNorm[k] = { nameZh: c.nameZh || '', shortZh: c.shortZh || '' };
       });
       seasonStats.forEach(function (s) {
-        if (s.name) statsByName[String(s.name).toLowerCase()] = s;
+        var k = normName(s.name);
+        if (k && (s.nameZh || s.shortZh)) zhByNorm[k] = { nameZh: s.nameZh || '', shortZh: s.shortZh || '' };
+      });
+      var latestSeasonById = {};
+      (d.seasonStats || []).concat(d.leaderSeasonStats || []).forEach(function (s) {
+        var cur = latestSeasonById[s.playerId];
+        if (!cur || String(s.season) > String(cur.season)) latestSeasonById[s.playerId] = s;
       });
 
       var CAP_SALARY = 60000000;
-      var SNAPSHOT_GAMES = 22;
       var SEVERITY = { OUT:100, DOUBTFUL:80, QUESTIONABLE:65, DAY_TO_DAY:55, PROBABLE:30, HEALTHY:0 };
+      // Snapshot season length is estimated from the data refresh date: NBA
+      // teams play roughly one game every 2.1 days from the Oct 21 season tip,
+      // so a late-December refresh lands near 32 games (a hardcoded 22 would
+      // understate games played by January). Clamped to a sane 1-50 window.
+      var GAMES_PER_DAY = 2.1;
+      var SNAPSHOT_GAMES = 22;
+      if (snapshotDate) {
+        var tipYear = snapshotDate.getMonth() >= 7 ? snapshotDate.getFullYear() : snapshotDate.getFullYear() - 1;
+        var seasonTip = new Date(tipYear, 9, 21);
+        SNAPSHOT_GAMES = Math.max(1, Math.min(50, Math.round((snapshotDate - seasonTip) / 86400000 / GAMES_PER_DAY)));
+      }
+      // Estimated games missed, in decreasing order of trust:
+      //   1) the feed's own gamesMissed figure (rare, usually null);
+      //   2) the expected-return date — days out ÷ 2.1 games/day, so a
+      //      QUESTIONABLE tag returning tomorrow costs ~1 game, a two-week
+      //      absence ~7 (the old severity-ratio formula claimed 14);
+      //   3) status fallback when no date is published — QUESTIONABLE /
+      //      DAY_TO_DAY / DOUBTFUL are single-game designations, while OUT
+      //      with no timetable is assumed to miss the whole snapshot window.
+      function estimateGamesMissed(x) {
+        if (x.gamesMissed != null && !isNaN(Number(x.gamesMissed))) {
+          return Math.max(0, Math.min(SNAPSHOT_GAMES, Number(x.gamesMissed)));
+        }
+        if (x.expectedReturn && snapshotDate) {
+          var dt = Date.parse(x.expectedReturn);
+          if (!isNaN(dt)) {
+            var days = Math.round((dt - snapshotDate) / 86400000);
+            if (days <= 0) return 1;
+            return Math.max(1, Math.min(SNAPSHOT_GAMES, Math.round(days / GAMES_PER_DAY)));
+          }
+        }
+        if (x.status === 'OUT') return SNAPSHOT_GAMES;
+        if (x.status === 'DOUBTFUL') return 2;
+        if (x.status === 'QUESTIONABLE' || x.status === 'DAY_TO_DAY') return 1;
+        return 0;
+      }
+      // Availability is estimated from the reported expected-return date rather
+      // than being hardcoded to 0 for every OUT player. The public injury feed
+      // publishes no games-missed figure, so we derive a near-term availability
+      // outlook from how far out the expected return is, relative to the
+      // snapshot date. Fall back to the designation when no date is present.
+      var snapshotDate = null;
+      var lastUpdated = d && d.meta && d.meta.lastUpdated;
+      if (lastUpdated) {
+        var parsed = Date.parse(lastUpdated);
+        if (!isNaN(parsed)) snapshotDate = new Date(parsed);
+      }
+      function availabilityFromReturn(ret, status) {
+        if (ret) {
+          var dt = Date.parse(ret);
+          if (!isNaN(dt) && snapshotDate) {
+            var days = Math.round((dt - snapshotDate) / 86400000);
+            if (days <= 2) return 80;
+            if (days <= 7) return 60;
+            if (days <= 14) return 42;
+            if (days <= 30) return 25;
+            return 10;
+          }
+        }
+        return ({ OUT:15, DOUBTFUL:30, QUESTIONABLE:55, DAY_TO_DAY:70, PROBABLE:85, HEALTHY:100 })[status] != null
+          ? ({ OUT:15, DOUBTFUL:30, QUESTIONABLE:55, DAY_TO_DAY:70, PROBABLE:85, HEALTHY:100 })[status] : 50;
+      }
       var rows = inj.map(function (x) {
-        var key = String(x.name || '').toLowerCase();
+        var key = normName(x.name);
         var p = rosterById[x.id] || rosterByName[key] || {};
-        var s = statsByName[key] || {};
+        // Prefer real per-game averages attached to the injury row from ESPN's
+        // unqualified all-player season feed (98/119 injured players); fall back
+        // to top-100 scorer board / curated career averages / latest season row.
+        var s = (x.ppg != null ? x : null) || statsByNorm[key] || curatedAvgByNorm[key] || latestSeasonById[curatedIdByNorm[key]] || {};
+        var zh = zhByNorm[key] || {};
         var salary = p.salary || x.salary || 0;
         var severity = SEVERITY[x.status] != null ? SEVERITY[x.status] : 50;
         var salaryRisk = Math.min(100, Math.round(salary / CAP_SALARY * 100));
-        var gamesRisk = severity;
+        var availability = availabilityFromReturn(x.expectedReturn, x.status);
+        var gamesRisk = 100 - availability;
         var injuryRisk = severity;
         var riskScore = Math.min(100, Math.round(salaryRisk * 0.30 + gamesRisk * 0.30 + injuryRisk * 0.40));
-        var gamesMissed = Math.round(severity / 100 * SNAPSHOT_GAMES);
+        var gamesMissed = estimateGamesMissed(x);
         return {
           playerId: x.id || x.name,
           name: x.name,
-          nameZh: x.nameZh || p.nameZh || '',
-          shortZh: p.shortZh || '',
+          nameZh: x.nameZh || p.nameZh || zh.nameZh || '',
+          shortZh: zh.shortZh || p.shortZh || '',
           team: x.team || p.team || '',
           position: x.position || p.position || '',
           status: x.status || 'QUESTIONABLE',
@@ -469,7 +558,8 @@
           gamesMissed: gamesMissed,
           missedTotal: gamesMissed,
           snapshotGames: SNAPSHOT_GAMES,
-          availability: 100 - severity,
+          expectedReturn: x.expectedReturn || '',
+          availability: availability,
           valueScore: 0,
           riskScore: riskScore,
           riskParts: { salary: salaryRisk, games: gamesRisk, injury: injuryRisk }

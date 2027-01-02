@@ -290,6 +290,11 @@ function foldName(name) {
   return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
+// Same normalization as the front-end normName(): strip generational suffixes
+// so "Jimmy Butler III" matches "Jimmy Butler", etc.
+function normStatKey(name) {
+  return foldName(name).replace(/\b(iii|ii|iv|jr|sr)$/, '').trim();
+}
 
 function readPreviousLeagueSeasonStats() {
   try {
@@ -396,6 +401,60 @@ async function fetchEspnSeasonStats(scoringLeaders) {
 
   if (!rows.length) throw new Error('EMPTY_ROWS');
   return rows;
+}
+
+/* ---- ESPN all-player season averages (unqualified, ~500 rows) ----------
+   The qualified top-100 scorer feed above covers only ~1/3 of the injured
+   players on the league-wide board, so most injured stars had no PPG/RPG/APG
+   on the risk card. This key-free endpoint with isqualified=false returns
+   every player who has appeared this season. We attach real per-game numbers
+   to each leagueInjuries row by normalized name — no invented stats; players
+   with no 2026-27 stat row (0 games played) keep ppg/rpg/apg = null. */
+
+const ESPN_ALL_AVG_URL = (seasonYear) =>
+  'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete' +
+  '?region=us&lang=en&contentorigin=espn&isqualified=false&page=1&limit=600' +
+  '&sort=offensive.avgPoints:desc&season=' + seasonYear + '&seasontype=2';
+
+async function fetchEspnAllAverages() {
+  const res = await fetch(ESPN_ALL_AVG_URL(SEASON + 1), {
+    headers: { 'User-Agent': BROWSER_UA, 'Accept': 'application/json, text/plain, */*' },
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const ctype = res.headers.get('content-type') || '';
+  if (ctype.indexOf('json') === -1) throw new Error('NON_JSON_RESPONSE');
+  const raw = await res.json();
+  const athletes = Array.isArray(raw.athletes) ? raw.athletes : [];
+  if (!athletes.length) throw new Error('EMPTY_STATS');
+  const catNames = {};
+  (raw.categories || []).forEach((c) => { catNames[c.name] = c.names; });
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const byName = {};
+  athletes.forEach((entry) => {
+    const a = entry.athlete || {};
+    const displayName = a.displayName || [a.firstName, a.lastName].filter(Boolean).join(' ');
+    const key = normStatKey(displayName);
+    if (!key) return;
+    const bc = {};
+    (entry.categories || []).forEach((c) => { bc[c.name] = c.values || []; });
+    const stat = (cat, k) => {
+      const names = (catNames[cat] && catNames[cat].length ? catNames[cat] : STAT_FALLBACK_NAMES[cat]) || [];
+      const idx = names.indexOf(k);
+      if (idx < 0 || idx >= (bc[cat] || []).length) return null;
+      const num = Number(bc[cat][idx]);
+      return Number.isFinite(num) ? num : null;
+    };
+    const ppg = stat('offensive', 'avgPoints');
+    if (ppg == null) return;
+    byName[key] = {
+      ppg: r1(ppg),
+      rpg: stat('general', 'avgRebounds') == null ? null : r1(stat('general', 'avgRebounds')),
+      apg: stat('offensive', 'avgAssists') == null ? null : r1(stat('offensive', 'avgAssists')),
+      gp: stat('general', 'gamesPlayed') == null ? null : Math.round(stat('general', 'gamesPlayed'))
+    };
+  });
+  return byName;
 }
 
 async function main() {
@@ -511,9 +570,13 @@ async function main() {
   // ---- 4. League injuries: fetch ESPN public feed (key-free). ----
   // The curated 10-player `injuries` table (home dashboard risk cards) is left
   // untouched. This only fills the separate `leagueInjuries` board.
+  const SEVERITY_BY_STATUS = { OUT: 100, DOUBTFUL: 80, QUESTIONABLE: 65, DAY_TO_DAY: 55, PROBABLE: 30, HEALTHY: 0 };
   try {
     const rows = await fetchEspnInjuries();
     if (!rows.length) throw new Error('EMPTY_FEED');
+    // Stamp every row with a 0-100 severity so data consumers never have to
+    // re-derive it from status (same mapping as api.js SEVERITY).
+    rows.forEach((r) => { r.severity = SEVERITY_BY_STATUS[r.status] != null ? SEVERITY_BY_STATUS[r.status] : 50; });
     data.leagueInjuries = rows;
     liveMode = true;
     note('leagueInjuries', 'ok', rows.length + ' designations from ESPN');
@@ -561,6 +624,29 @@ async function main() {
     data.leagueSeasonStats = kept;
     note('leagueSeasonStats', kept.length ? 'keep-last' : 'fallback',
       (e.status ? 'HTTP ' + e.status : e.message) + (kept.length ? '; kept ' + kept.length + ' previous rows' : ''));
+  }
+
+  // ---- 4d. Attach real per-game averages to every injured player --------
+  // Uses the unqualified all-player season feed (key-free), so injured stars
+  // outside the top-100 scorer board still show real PPG/RPG/APG on the risk
+  // card. Only fields actually present in the feed are written; no invented
+  // stats. On failure, previous attached values on retained injuries stay.
+  try {
+    const averages = await fetchEspnAllAverages();
+    let matched = 0;
+    (data.leagueInjuries || []).forEach((x) => {
+      const a = averages[normStatKey(x.name)];
+      if (!a) return;
+      matched++;
+      x.ppg = a.ppg;
+      x.rpg = a.rpg;
+      x.apg = a.apg;
+      x.gp = a.gp;
+    });
+    note('leagueInjuries.stats', 'ok',
+      matched + '/' + (data.leagueInjuries || []).length + ' injured players matched to real season averages');
+  } catch (e) {
+    note('leagueInjuries.stats', 'fallback', e.status ? 'HTTP ' + e.status : e.message);
   }
 
   // Strip internal join keys so they never reach the front end.
